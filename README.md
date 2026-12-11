@@ -330,6 +330,11 @@ HTTPS anschließend z.B. per Certbot einrichten. (Apache: `ProxyPass / http://12
 > setzt die App selbst (`next.config.ts`, `proxy.ts`) — am Proxy nichts zusätzlich nötig.
 > Prüfen: `ss -ltnp | grep 8059` zeigt `127.0.0.1:8059`; `curl -sI https://<domain>/login`
 > zeigt `content-security-policy`. Details: [docs/audit-2026-12.md](docs/audit-2026-12.md).
+>
+> **Hosting-Panel statt eigenem nginx/Apache:** Das Proxy-Ziel muss `http://127.0.0.1:8059/`
+> sein — nicht die öffentliche Server-IP. Zeigt es auf eine andere Adresse, meldet der Proxy
+> 503 (Next lauscht dort nicht); vorübergehend hilft
+> `pm2 delete bandmate && BIND_HOST=0.0.0.0 pm2 start ecosystem.config.js && pm2 save`.
 
 ### 4. Updates einspielen
 

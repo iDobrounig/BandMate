@@ -6,7 +6,9 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
-_Noch nichts._
+### Doku
+- Deploy-Verlauf v2.4.0/v2.4.1 im Audit festgehalten; README: Proxy-Ziel im Hosting-Panel
+  muss `http://127.0.0.1:8059/` sein.
 
 ## [2.4.1] — 2026-12-11
 
