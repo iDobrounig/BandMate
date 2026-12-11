@@ -6,7 +6,15 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
-_Noch nichts._
+### Behoben
+- **PM2 startete Next nach `pm2 delete` mit dem System-Node (18)** statt Node 22 — die App lief
+  nicht an, Apache meldete 503. PM2 ignorierte den `interpreter`-Pfad still; `ecosystem.config.js`
+  startet das Node-Binary jetzt selbst (`interpreter: "none"`, Next als Argument) und nimmt ohne
+  `NODE_BIN` automatisch `/usr/local/node22/bin/node`, falls vorhanden.
+
+### Betrieb
+- Einmalig nach dem Deploy: `pm2 delete bandmate && pm2 start ecosystem.config.js && pm2 save`,
+  danach `pm2 describe bandmate` → `interpreter: none`, `script path: /usr/local/node22/bin/node`.
 
 ## [2.4.0] — 2026-12-11
 
@@ -28,7 +36,7 @@ Sicherheits-Audit Dezember 2026 — Befunde und Prüfschritte: [docs/audit-2026-
 
 ### Betrieb
 - Nach dem Deploy PM2 neu anlegen, damit die neuen Start-Argumente greifen:
-  `pm2 delete bandmate && pm2 start ecosystem.config.js && pm2 save`. Danach
+  `pm2 delete bandmate && NODE_BIN=/usr/local/node22/bin/node pm2 start ecosystem.config.js && pm2 save`. Danach
   `ss -ltnp | grep 8059` → `127.0.0.1:8059`.
 - Offene Passwort-Reset-Links aus der Zeit vor dem Update werden ungültig (neu anfordern).
 
