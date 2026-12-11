@@ -63,7 +63,7 @@ function buildBodyHtml(content: EmailContent): string {
       `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
         <tr>
           <td style="border-radius:8px; background:${COLORS.accent};">
-            <a href="${content.cta.url}" style="display:inline-block; padding:10px 20px; font-size:14px; font-weight:700; color:${COLORS.accentInk}; text-decoration:none;">${escapeHtml(content.cta.label)}</a>
+            <a href="${escapeHtml(content.cta.url)}" style="display:inline-block; padding:10px 20px; font-size:14px; font-weight:700; color:${COLORS.accentInk}; text-decoration:none;">${escapeHtml(content.cta.label)}</a>
           </td>
         </tr>
       </table>`

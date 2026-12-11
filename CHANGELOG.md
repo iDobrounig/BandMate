@@ -6,7 +6,27 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
-_Noch nichts._
+### Sicherheit
+Sicherheits-Audit Dezember 2026 — Befunde und Prüfschritte: [docs/audit-2026-12.md](docs/audit-2026-12.md).
+- **Open Redirect beim Login geschlossen**: Rücksprungziele wie `/\evil.com` führten nach dem
+  Login auf fremde Seiten.
+- **Security-Header**: Content-Security-Policy mit Nonce pro Seitenaufruf, HSTS,
+  Clickjacking-Schutz, `nosniff`, Referrer- und Permissions-Policy; kein `X-Powered-By` mehr.
+  Hochgeladene Dateien werden zusätzlich in einer Sandbox ausgeliefert.
+- **Nur noch über den Reverse-Proxy erreichbar**: Next lauscht auf `127.0.0.1` statt auf allen
+  Interfaces.
+- **Stimmen und Status nicht mehr manipulierbar**: Server Actions prüfen Enum-Werte zur Laufzeit
+  (z.B. war per manipuliertem Request eine Stimme mit Wert 1000 möglich).
+- Login-Antwortzeit verrät nicht mehr, ob eine Adresse registriert ist.
+- „Passwort ändern": höchstens 5 Fehlversuche beim aktuellen Passwort pro 15 Minuten.
+- Passwort-Reset-Tokens liegen nur noch gehasht in der Datenbank.
+- Song-Links nur noch `http(s)`; `/api/version` nur für Angemeldete.
+
+### Betrieb
+- Nach dem Deploy PM2 neu anlegen, damit die neuen Start-Argumente greifen:
+  `pm2 delete bandmate && pm2 start ecosystem.config.js && pm2 save`. Danach
+  `ss -ltnp | grep 8059` → `127.0.0.1:8059`.
+- Offene Passwort-Reset-Links aus der Zeit vor dem Update werden ungültig (neu anfordern).
 
 ## [2.3.1] — 2026-11-25
 

@@ -14,6 +14,7 @@ import {
   type AttendanceStatus,
 } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
+import { oneOf } from "@/lib/security";
 import { eventAktiv } from "@/lib/db/filters";
 import { notifyBand } from "@/lib/notify";
 import { describeEventChanges } from "@/lib/event-notify";
@@ -310,13 +311,15 @@ export async function setAttendance(
   comment?: string
 ) {
   const { user, bandId } = await requireBandContext();
+  if (!oneOf(status, eventAttendance.status.enumValues)) return;
   if (!(await eventInBand(eventId, bandId))) return;
+  const note = typeof comment === "string" ? comment.trim().slice(0, 500) || null : null;
   await db
     .insert(eventAttendance)
-    .values({ eventId, userId: user.id, status, comment: comment?.trim() || null })
+    .values({ eventId, userId: user.id, status, comment: note })
     .onConflictDoUpdate({
       target: [eventAttendance.eventId, eventAttendance.userId],
-      set: { status, comment: comment?.trim() || null },
+      set: { status, comment: note },
     });
   revalidatePath("/", "layout");
 }

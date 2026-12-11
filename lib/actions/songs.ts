@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { songs, songLinks, type SongStatus } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import { detectLinkKind } from "@/lib/links";
+import { isHttpUrl, oneOf } from "@/lib/security";
 import { parseDuration } from "@/lib/format";
 import { saveUpload } from "@/lib/files";
 import { notifyBand } from "@/lib/notify";
@@ -43,7 +44,11 @@ function readLinks(formData: FormData) {
   return urls
     .map((url, i) => ({ url: url.trim(), label: labels[i]?.trim() || null }))
     .filter((l) => l.url.length > 0)
-    .map((l) => ({ ...l, kind: detectLinkKind(l.url) }));
+    // „youtube.com/…" ohne Schema → https; danach nur http(s) speichern
+    // (kein `javascript:`/`data:` — Audit A8).
+    .map((l) => ({ ...l, url: /^[a-z][a-z0-9+.-]*:/i.test(l.url) ? l.url : `https://${l.url}` }))
+    .filter((l) => isHttpUrl(l.url) && l.url.length <= 2000)
+    .map((l) => ({ ...l, label: l.label?.slice(0, 200) ?? null, kind: detectLinkKind(l.url) }));
 }
 
 export type DuplicateMatch = {
@@ -163,6 +168,7 @@ export async function updateSong(
 
 export async function setSongStatus(songId: number, status: SongStatus) {
   const { bandId } = await requireBandContext();
+  if (!oneOf(status, songs.status.enumValues)) return;
   await db
     .update(songs)
     .set({ status, updatedAt: new Date() })

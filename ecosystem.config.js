@@ -13,7 +13,11 @@ module.exports = {
       cwd: __dirname,
       // Next-Binary direkt starten (sauberes Signal-Handling durch PM2)
       script: "./node_modules/next/dist/bin/next",
-      args: "start -p 8059",
+      // Nur auf localhost lauschen: Von außen ist die App ausschließlich über den
+      // Reverse-Proxy (HTTPS) erreichbar. Ohne -H lauscht Next auf allen
+      // Interfaces — dann ginge Port 8059 direkt, unverschlüsselt und mit
+      // fälschbarem X-Real-IP (Rate-Limit umgehbar). Abweichend per BIND_HOST.
+      args: `start -p 8059 -H ${process.env.BIND_HOST || "127.0.0.1"}`,
       // Bei mehreren Node-Versionen am Server die Laufzeit-Version festnageln
       // (Next.js braucht >= 20.9). Per Env NODE_BIN setzen, z.B.
       //   NODE_BIN=/usr/local/node22/bin/node pm2 start ecosystem.config.js

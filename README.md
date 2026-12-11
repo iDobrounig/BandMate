@@ -322,6 +322,15 @@ server {
 
 HTTPS anschließend z.B. per Certbot einrichten. (Apache: `ProxyPass / http://127.0.0.1:8059/` plus `LimitRequestBody 62914560`.)
 
+> **Sicherheit:** Die App lauscht nur auf `127.0.0.1:8059` (`-H` in `ecosystem.config.js`,
+> abweichend per `BIND_HOST`) und ist damit ausschließlich über den Proxy erreichbar. Die
+> `X-Real-IP`/`X-Forwarded-Proto`-Header oben sind Pflicht: Rate-Limits zählen pro
+> `X-Real-IP`, und `X-Forwarded-Proto: https` schaltet `Secure`-Cookie und
+> `upgrade-insecure-requests` ein. Security-Header (HSTS, CSP mit Nonce, Frame-Schutz …)
+> setzt die App selbst (`next.config.ts`, `proxy.ts`) — am Proxy nichts zusätzlich nötig.
+> Prüfen: `ss -ltnp | grep 8059` zeigt `127.0.0.1:8059`; `curl -sI https://<domain>/login`
+> zeigt `content-security-policy`. Details: [docs/audit-2026-12.md](docs/audit-2026-12.md).
+
 ### 4. Updates einspielen
 
 Nach einem Push auf `main` auf dem Server im App-Verzeichnis:

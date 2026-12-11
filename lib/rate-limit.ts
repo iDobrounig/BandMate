@@ -62,3 +62,5 @@ export async function clientIp(): Promise<string> {
 
 export const LOGIN_LIMIT = { perEmail: 10, perIp: 30, windowMs: 15 * 60 * 1000 };
 export const RESET_LIMIT = { perEmail: 3, perIp: 10, windowMs: 60 * 60 * 1000 };
+/** Aktuelles Passwort vor einer Änderung (pro Konto). */
+export const CURRENT_PASSWORD_LIMIT = { max: 5, windowMs: 15 * 60 * 1000 };

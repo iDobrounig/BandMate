@@ -6,7 +6,8 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { bands, users, bandMembers, type BandRole } from "@/lib/db/schema";
-import { requireSuperAdmin, setPassword } from "@/lib/auth";
+import { requireSuperAdmin, setPassword, verifyCurrentPassword } from "@/lib/auth";
+import { oneOf } from "@/lib/security";
 import { getSession } from "@/lib/session";
 import { makeInvite } from "@/lib/invites";
 import type { FormState } from "@/lib/actions/auth";
@@ -110,9 +111,11 @@ export async function changeOwnPassword(
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("next") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
-  if (!bcrypt.compareSync(current, admin.passwordHash)) {
-    return { error: "Das aktuelle Passwort ist falsch." };
+  const check = verifyCurrentPassword(admin, current);
+  if (check === "gesperrt") {
+    return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
   }
+  if (check === "falsch") return { error: "Das aktuelle Passwort ist falsch." };
   if (next.length < 8) return { error: "Das neue Passwort braucht mindestens 8 Zeichen." };
   if (next !== repeat) return { error: "Die Wiederholung stimmt nicht überein." };
   const session = await getSession();
@@ -174,6 +177,7 @@ export async function saRemoveMembership(bandId: number, userId: number) {
 
 export async function saSetMembershipRole(bandId: number, userId: number, role: BandRole) {
   await requireSuperAdmin();
+  if (!oneOf(role, bandMembers.role.enumValues)) return;
   await db
     .update(bandMembers)
     .set({ role })

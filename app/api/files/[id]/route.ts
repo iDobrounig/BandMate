@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { fileSecurityHeaders } from "@/lib/security";
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -39,6 +40,7 @@ export async function GET(
       filename
     )}`,
     "Cache-Control": "private, max-age=3600",
+    ...fileSecurityHeaders(attachment.mime),
   };
 
   // Range-Support, damit Audio-Seeking im Browser funktioniert

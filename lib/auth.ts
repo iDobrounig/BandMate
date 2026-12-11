@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { and, eq, ne, sql } from "drizzle-orm";
@@ -11,6 +12,7 @@ import {
   type BandRole,
 } from "@/lib/db/schema";
 import { getSession } from "@/lib/session";
+import { isLimited, record, reset, CURRENT_PASSWORD_LIMIT } from "@/lib/rate-limit";
 
 /** Liefert den eingeloggten, global aktiven User oder null. */
 export async function currentUser(): Promise<User | null> {
@@ -63,6 +65,39 @@ export async function setPassword(
     .where(eq(users.id, userId))
     .returning({ sessionVersion: users.sessionVersion });
   return row?.sessionVersion ?? 0;
+}
+
+/**
+ * bcrypt-Hash eines Zufallswerts (einmal pro Prozess erzeugt): Beim Login mit
+ * unbekannter Adresse wird trotzdem ein Vergleich gerechnet, damit die
+ * Antwortzeit nicht verrät, ob es das Konto gibt.
+ */
+let dummyHash: string | undefined;
+
+/** Passwortprüfung beim Login — gleiche Laufzeit, ob es den User gibt oder nicht. */
+export function checkLoginPassword(user: User | undefined, plain: string): boolean {
+  dummyHash ??= bcrypt.hashSync(crypto.randomUUID(), 10);
+  const ok = bcrypt.compareSync(plain, user?.passwordHash ?? dummyHash);
+  return !!user && user.active && ok;
+}
+
+/**
+ * Prüft das aktuelle Passwort vor einer Änderung — mit eigenem Rate-Limit pro
+ * Konto. Sonst könnte jemand mit einer geklauten Session das Passwort
+ * unbegrenzt durchprobieren und das Konto dann dauerhaft übernehmen.
+ */
+export function verifyCurrentPassword(
+  user: User,
+  plain: string
+): "ok" | "falsch" | "gesperrt" {
+  const key = `current-pw:${user.id}`;
+  if (isLimited(key, CURRENT_PASSWORD_LIMIT.max)) return "gesperrt";
+  if (!bcrypt.compareSync(plain, user.passwordHash)) {
+    record(key, CURRENT_PASSWORD_LIMIT.windowMs);
+    return "falsch";
+  }
+  reset(key);
+  return "ok";
 }
 
 /** Für Seiten/Actions: leitet zu /login um, wenn nicht eingeloggt. */

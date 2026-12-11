@@ -435,9 +435,25 @@ Befunde mit Fundstellen: [docs/audit-2026-11.md](docs/audit-2026-11.md). Patch-P
 - [x] Indizes auf Fremdschlüssel (`band_id`, `song_id`, `setlist_id`, `event_id` …) — C1 ·
   *erledigt 12.11.2026*: 16 Indizes, Migration `0013`
 - [ ] `deploy.sh`: `npm ci` statt `npm install`; Build ohne die laufende Instanz zu stören — B1/B2
-- [ ] Kleinkram: Enum-Argumente der Actions validieren, Links nur `http(s)`, Security-Header,
-  `requireBandContext` per `cache()`, `reorderSetlist` in Transaktion, eigene
+- [ ] Kleinkram: ~~Enum-Argumente der Actions validieren, Links nur `http(s)`, Security-Header~~
+  (*erledigt 11.12.2026, siehe Sicherheits-Audit Dezember*), `requireBandContext` per `cache()`, `reorderSetlist` in Transaktion, eigene
   `error.tsx`/`not-found.tsx`, Cron holt verpasste Aufgaben nach — A7–A9, B5, C2, C3, C5
+
+### Sicherheits-Audit Dezember 2026
+
+Befunde mit Fundstellen und Server-Prüfschritten: [docs/audit-2026-12.md](docs/audit-2026-12.md).
+
+- [x] Open Redirect beim Login (`/\evil.com`) — S1 · *erledigt 11.12.2026*: `safeNextPath()`
+- [x] Next nur auf `127.0.0.1` (`-H` in `ecosystem.config.js`) — S2 · *erledigt 11.12.2026*
+- [x] Security-Header + CSP mit Nonce (`next.config.ts`, `proxy.ts`), Sandbox-Header für Uploads
+  — S3/S4, war A9 · *erledigt 11.12.2026*
+- [x] Enum-/Wert-Prüfung in Server Actions (Votes, Status, Rollen, Anwesenheit) — S5, war A7 ·
+  *erledigt 11.12.2026*
+- [x] Login-Timing, Rate-Limit aufs aktuelle Passwort, Reset-Token gehasht, Links nur `http(s)`,
+  `/api/version` nur angemeldet — S6–S11, war A8/A10 · *erledigt 11.12.2026*
+- [ ] **Zwei-Faktor-Login (TOTP)** für Super-Admin und Band-Admins, mit Recovery-Codes — O1
+- [ ] Längenlimits für Freitextfelder (Body-Limit 60 MB gilt für alle Actions) — O2
+- [ ] Magic-Byte-Prüfung bei Uploads — O3
 
 ### Laufend — Konsistenz & Kleinkram
 

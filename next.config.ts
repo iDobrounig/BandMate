@@ -23,7 +23,33 @@ const appVersion = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8")
 ).version as string;
 
+/**
+ * Security-Header für alle Antworten (Audit 12/2026). Die CSP mit Nonce setzt
+ * proxy.ts pro Seitenaufruf; Uploads bekommen in der Datei-Route zusätzlich
+ * eine Sandbox-CSP (lib/security.ts → fileSecurityHeaders).
+ */
+const securityHeaders = [
+  // Nur HTTPS, auch für künftige Besuche (2 Jahre). Wirkt nur über HTTPS.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Fremde Seiten dürfen BandMate nicht einbetten (Clickjacking); eigene
+  // Einbettung (Noten-PDF per <object>) bleibt erlaubt.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // YouTube-Embeds brauchen den Origin als Referrer; Pfade mit Tokens
+  // (/einladung/…, ?token=…) verlassen die Seite so nie.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Mikrofon nur für die eigene Seite (Aufnahme), alles andere aus.
+  {
+    key: "Permissions-Policy",
+    value:
+      "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()",
+  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+];
+
 const nextConfig: NextConfig = {
+  // Kein „X-Powered-By: Next.js" — verrät unnötig den Stack.
+  poweredByHeader: false,
   serverExternalPackages: ["better-sqlite3"],
   experimental: {
     serverActions: {
@@ -35,6 +61,7 @@ const nextConfig: NextConfig = {
   // Version sofort greift; eng begrenzte CSP. Siehe Next.js-Guide „PWAs".
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders },
       {
         source: "/sw.js",
         headers: [

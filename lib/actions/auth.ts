@@ -1,14 +1,20 @@
 "use server";
 
 import crypto from "node:crypto";
-import bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { users, bandMembers } from "@/lib/db/schema";
 import { getSession } from "@/lib/session";
-import { requireUser, requireBandContext, setPassword } from "@/lib/auth";
+import {
+  requireUser,
+  requireBandContext,
+  setPassword,
+  checkLoginPassword,
+  verifyCurrentPassword,
+} from "@/lib/auth";
+import { safeNextPath, hashToken } from "@/lib/security";
 import { sendPasswordResetMail } from "@/lib/mail";
 import { clientIp, isLimited, record, reset, LOGIN_LIMIT, RESET_LIMIT } from "@/lib/rate-limit";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
@@ -35,7 +41,7 @@ export async function login(
     return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
   }
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (!user || !user.active || !bcrypt.compareSync(password, user.passwordHash)) {
+  if (!checkLoginPassword(user, password) || !user) {
     record(emailKey, LOGIN_LIMIT.windowMs);
     record(ipKey, LOGIN_LIMIT.windowMs);
     return { error: "E-Mail oder Passwort ist falsch." };
@@ -46,8 +52,7 @@ export async function login(
   session.sessionVersion = user.sessionVersion;
   await session.save();
   // Nur interne Pfade zulassen (kein Open-Redirect).
-  const next = String(formData.get("next") ?? "");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  redirect(safeNextPath(formData.get("next")));
 }
 
 export async function logout() {
@@ -105,9 +110,11 @@ export async function changePassword(
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("next") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
-  if (!bcrypt.compareSync(current, user.passwordHash)) {
-    return { error: "Das aktuelle Passwort ist falsch." };
+  const check = verifyCurrentPassword(user, current);
+  if (check === "gesperrt") {
+    return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
   }
+  if (check === "falsch") return { error: "Das aktuelle Passwort ist falsch." };
   if (next.length < 8) {
     return { error: "Das neue Passwort braucht mindestens 8 Zeichen." };
   }
@@ -164,7 +171,8 @@ export async function requestPasswordReset(
   const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
   await db
     .update(users)
-    .set({ resetToken: token, resetTokenExpiresAt: expiresAt })
+    // Nur der Hash liegt in der DB; der Klartext-Token steht ausschließlich im Mail-Link.
+    .set({ resetToken: hashToken(token), resetTokenExpiresAt: expiresAt })
     .where(eq(users.id, user.id));
 
   const resetUrl = `${process.env.APP_URL ?? ""}/passwort-zuruecksetzen?token=${token}`;
@@ -183,7 +191,9 @@ export async function resetPassword(
 
   if (!token) return { error: "Ungültiger oder abgelaufener Link." };
 
-  const user = await db.query.users.findFirst({ where: eq(users.resetToken, token) });
+  const user = await db.query.users.findFirst({
+    where: eq(users.resetToken, hashToken(token)),
+  });
   if (
     !user ||
     !user.resetTokenExpiresAt ||

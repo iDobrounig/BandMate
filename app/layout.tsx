@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import {
   Bricolage_Grotesque,
   Instrument_Sans,
@@ -29,11 +30,15 @@ export const metadata: Metadata = {
   description: "Songvorschläge, Noten und Setlisten für die Band",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Alle Seiten dynamisch rendern: Nur so bekommt jede Antwort den CSP-Nonce
+  // aus proxy.ts (statisch vorgerenderte Seiten, z.B. /login, hätten keinen
+  // und ihre Skripte würden blockiert).
+  await connection();
   return (
     <html
       lang="de"

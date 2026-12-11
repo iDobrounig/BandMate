@@ -84,6 +84,14 @@ Voting, Setlisten, Termine. Feature-Stand & Roadmap: `FEATURES.md`. Setup/Deploy
   Nebenläufigkeit bedenken (IMMEDIATE-Transaktion + `busy_timeout`, siehe
   `ensureTenancyBackfill`).
 
+- **Content-Security-Policy** (`proxy.ts` + `buildCsp()` in `lib/security.ts`): Skripte nur
+  mit Nonce. Neue externe Einbettungen (iframes) in `EMBED_ORIGINS` eintragen, sonst blockt
+  der Browser sie; Inline-`<script>` nie ohne Nonce. Das Root-Layout ruft `connection()` auf,
+  damit **jede** Seite dynamisch rendert — eine statisch vorgerenderte Seite hätte keinen Nonce
+  und wäre ohne JS. Übrige Security-Header in `next.config.ts`. Enum-Argumente von Server
+  Actions immer mit `oneOf()` prüfen (TS-Typen gelten nicht für POSTs). Audit:
+  `docs/audit-2026-12.md`.
+
 ## Verifikation
 
 Vitest (`npm test`, Test-DB im Temp-Verzeichnis, `tests/setup.ts`) plus Browser-Durchlauf

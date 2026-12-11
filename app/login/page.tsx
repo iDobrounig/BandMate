@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { safeNextPath } from "@/lib/security";
 import { LoginForm } from "@/components/login-form";
 
 export const metadata = { title: "Anmelden" };
@@ -12,7 +13,7 @@ export default async function LoginPage({
 }) {
   const user = await currentUser();
   const { next } = await searchParams;
-  if (user) redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  if (user) redirect(safeNextPath(next));
 
   return (
     <main className="flex flex-1 items-center justify-center p-6">

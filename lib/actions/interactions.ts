@@ -11,6 +11,7 @@ import {
   type PracticeState,
 } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
+import { oneOf } from "@/lib/security";
 import { notifyBand } from "@/lib/notify";
 import type { FormState } from "@/lib/actions/auth";
 
@@ -24,6 +25,8 @@ async function songInBand(songId: number, bandId: number): Promise<boolean> {
 /** value: +1 / -1 stimmt ab, 0 entfernt die eigene Stimme. */
 export async function setVote(songId: number, value: 1 | -1 | 0) {
   const { user, bandId } = await requireBandContext();
+  // Sonst ließe sich per POST z.B. value: 1000 speichern → Stimmen manipuliert.
+  if (!oneOf(value, [1, -1, 0] as const)) return;
   if (!(await songInBand(songId, bandId))) return;
   if (value === 0) {
     await db
@@ -43,6 +46,7 @@ export async function setVote(songId: number, value: 1 | -1 | 0) {
 
 export async function setPracticeState(songId: number, status: PracticeState) {
   const { user, bandId } = await requireBandContext();
+  if (!oneOf(status, practiceStatus.status.enumValues)) return;
   if (!(await songInBand(songId, bandId))) return;
   await db
     .insert(practiceStatus)

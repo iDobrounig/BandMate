@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { users, bandMembers, type BandRole } from "@/lib/db/schema";
 import { requireBandAdmin, setPassword } from "@/lib/auth";
+import { oneOf } from "@/lib/security";
 import { sendTestMail } from "@/lib/mail";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
 import { readChannelForm } from "@/lib/notify-channels";
@@ -145,6 +146,7 @@ export async function toggleUserActive(userId: number) {
 export async function setUserRole(userId: number, role: BandRole) {
   const { user: admin, bandId } = await requireBandAdmin();
   if (userId === admin.id) return; // eigene Admin-Rolle nicht entziehen
+  if (!oneOf(role, bandMembers.role.enumValues)) return;
   if (!(await membershipOf(userId, bandId))) return;
   await db
     .update(bandMembers)
