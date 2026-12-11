@@ -6,6 +6,10 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+_Noch nichts._
+
+## [2.4.1] — 2026-12-11
+
 ### Behoben
 - **PM2 startete Next nach `pm2 delete` mit dem System-Node (18)** statt Node 22 — die App lief
   nicht an, Apache meldete 503. PM2 ignorierte den `interpreter`-Pfad still; `ecosystem.config.js`
