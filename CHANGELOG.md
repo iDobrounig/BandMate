@@ -6,6 +6,10 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+_Noch nichts._
+
+## [2.4.0] — 2026-12-11
+
 ### Sicherheit
 Sicherheits-Audit Dezember 2026 — Befunde und Prüfschritte: [docs/audit-2026-12.md](docs/audit-2026-12.md).
 - **Open Redirect beim Login geschlossen**: Rücksprungziele wie `/\evil.com` führten nach dem
