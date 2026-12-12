@@ -84,6 +84,20 @@ Voting, Setlisten, Termine. Feature-Stand & Roadmap: `FEATURES.md`. Setup/Deploy
   Nebenläufigkeit bedenken (IMMEDIATE-Transaktion + `busy_timeout`, siehe
   `ensureTenancyBackfill`).
 
+- **Docker** (`Dockerfile`, `docker-compose.yml`, `Caddyfile`, `scripts/docker-cron.sh`) ist nur
+  für fremde Self-Hoster; der eigene Server bleibt bei PM2 — Docker-Arbeit darf
+  `next.config.ts`, `ecosystem.config.js`, `deploy.sh` und den Zeitplan in `cron.sh` nicht
+  verändern. Genau **ein** `app`-Container (SQLite). `cron` startet erst nach gesunder `app`,
+  weil der erste `/api/health`-Aufruf `lib/db` lädt und migriert — so migriert nie ein zweiter
+  Prozess parallel. `/api/health` ist öffentlich und darf nie Version/Interna ausgeben.
+  `DATA_DIR`/`BACKUP_DIR` sind in der Compose-Datei fest verdrahtet (Vorrang vor `env_file`).
+  Compose interpoliert `${…:?}` auch für inaktive Profile → Pflichtwerte nur fürs
+  `https`-Profil im Caddy-Entrypoint prüfen. Testen immer in einer sauberen Repo-Kopie mit
+  eigenem Projektnamen (`-p bandmate-test`), nie mit `./data`.
+- **Frische DB + parallele Prozesse:** Das Umschalten auf WAL wirft dann sporadisch
+  `SQLITE_BUSY`, ohne den Busy-Handler abzuwarten (z.B. die Worker von `next build` im
+  Docker-Build). Deshalb `withBusyRetry()` in `openSqlite()` (`lib/db/index.ts`) — nicht
+  „vereinfachen".
 - **Content-Security-Policy** (`proxy.ts` + `buildCsp()` in `lib/security.ts`): Skripte nur
   mit Nonce. Neue externe Einbettungen (iframes) in `EMBED_ORIGINS` eintragen, sonst blockt
   der Browser sie; Inline-`<script>` nie ohne Nonce. Das Root-Layout ruft `connection()` auf,

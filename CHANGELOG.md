@@ -6,6 +6,18 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+### Neu
+- **Docker-Compose für Self-Hosting:** `docker compose up -d` startet App und Cron-Container
+  (Backup, Papierkorb, Erinnerungen, Digest), optional Caddy mit automatischem HTTPS
+  (`--profile https`). Daten und Backups in eigenen Volumes. Anleitung: README „Docker".
+  Der PM2-Betrieb bleibt unverändert.
+- **`/api/health`** — öffentlicher Health-Check (nur `{ ok }`, keine Version), Grundlage für
+  Docker-Healthcheck und Monitoring.
+
+### Behoben
+- `next build` auf einer frischen Datenbank scheiterte sporadisch mit `SQLITE_BUSY`, weil
+  mehrere Build-Worker gleichzeitig auf WAL umschalten — wird jetzt kurz wiederholt.
+
 ### Doku
 - Deploy-Verlauf v2.4.0/v2.4.1 im Audit festgehalten; README: Proxy-Ziel im Hosting-Panel
   muss `http://127.0.0.1:8059/` sein.

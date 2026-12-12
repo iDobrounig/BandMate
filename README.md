@@ -239,6 +239,75 @@ pm2 start ecosystem.config.js
 `band.db-wal` und `band.db-shm` gibt es im Backup nicht und sie sollen auch nicht zurückkopiert werden: die Backup-Datei ist in sich vollständig, alte WAL-Reste würden sie nur beschädigen.
 </details>
 
+## Docker
+
+Der schnellste Weg zur eigenen Instanz: [`docker-compose.yml`](docker-compose.yml) startet die App und einen Cron-Container für die wiederkehrenden Aufgaben (Backup, Papierkorb, Erinnerungen, Wochen-Digest), optional Caddy für HTTPS. Voraussetzung: Docker mit Compose v2 (≥ 2.24). Der klassische Weg mit PM2 (nächster Abschnitt) gilt unverändert weiter.
+
+### Schnellstart
+
+```bash
+git clone https://github.com/iDobrounig/BandMate.git
+cd BandMate
+cp .env.example .env
+# in .env: SESSION_SECRET setzen (openssl rand -base64 32) und APP_URL anpassen
+docker compose up -d                          # baut das Image, startet app + cron
+docker compose exec app npm run superadmin    # Super-Admin anlegen (Passwort wird ausgegeben)
+```
+
+Danach `http://127.0.0.1:3000` öffnen, als Super-Admin anmelden und unter `/verwaltung` die erste Band samt Band-Admin anlegen (siehe „Mandantenfähigkeit"). Der Band-Admin nimmt weitere Mitglieder per Einladungslink auf.
+
+- **Daten** liegen im Volume `bandmate-data` (SQLite + Uploads), **Backups** im Volume `bandmate-backups`. `DATA_DIR`/`BACKUP_DIR` sind im Container fest verdrahtet, Werte aus der `.env` werden dafür ignoriert.
+- **Port:** Die App ist nur auf `127.0.0.1:3000` des Hosts erreichbar (anderer Port: `BANDMATE_PORT` in der `.env`). Von außen geht es über HTTPS — per Caddy-Profil oder eigenem Reverse-Proxy. Über reines HTTP im LAN klappt das Login nicht: das Session-Cookie ist in Produktion `Secure`, und das akzeptiert der Browser nur über HTTPS oder `localhost`.
+- **Nie skalieren:** genau ein `app`-Container (SQLite, siehe unten). Der `cron`-Container startet erst, wenn die App gesund ist — beim ersten Start migriert die App die Datenbank.
+- Weitere Einstellungen (SMTP, Web Push, `APP_URL`, `TZ`) wie gewohnt in der `.env`; nach Änderungen `docker compose up -d`.
+- VAPID-Schlüssel für Web Push: `docker compose run --rm app npm run push:keys`, Ausgabe in die `.env` übernehmen.
+
+### HTTPS mit Caddy
+
+```bash
+# in .env: BANDMATE_DOMAIN=band.example.com
+docker compose --profile https up -d
+```
+
+Caddy holt das Zertifikat automatisch bei Let's Encrypt. Voraussetzung: Der DNS-Eintrag der Domain zeigt auf den Server, die Ports 80 und 443 sind offen. Fehlt `BANDMATE_DOMAIN`, startet Caddy nicht und sagt das in `docker compose logs caddy`.
+
+**Eigener Reverse-Proxy statt Caddy:** auf `127.0.0.1:3000` weiterleiten, `X-Real-IP` auf die Client-IP setzen (das Login-Rate-Limit liest sie von dort) und Uploads bis mindestens 60 MB erlauben — Beispiel siehe „Reverse-Proxy (nginx-Beispiel)" unten.
+
+### Update, Logs, Backup
+
+```bash
+git pull && docker compose up -d --build      # Update, Daten bleiben erhalten
+docker compose logs -f app cron               # Logs (Details der Cron-Aufgaben: /data/logs im Volume)
+docker compose exec cron ./scripts/cron.sh --list         # Zeitplan anzeigen
+docker compose exec cron ./scripts/cron.sh --run backup   # Backup sofort ausführen
+```
+
+> **Achtung:** `docker compose down -v` löscht die Volumes — und damit **alle Daten und Backups**. Zum Anhalten genügt `docker compose down` (ohne `-v`) oder `docker compose stop`.
+
+Das Backup-Volume liegt auf derselben Platte wie die Daten. Für echte Sicherheit die Backups regelmäßig vom Server wegkopieren oder `/backups` in einer `docker-compose.override.yml` auf eine andere Platte legen:
+
+```yaml
+services:
+  app:
+    volumes: ["/mnt/backup/bandmate:/backups"]
+  cron:
+    volumes: ["/mnt/backup/bandmate:/backups"]
+```
+
+**Restore** aus dem letzten Backup (App und Cron dafür anhalten):
+
+```bash
+docker compose stop app cron
+docker compose run --rm --no-deps app sh -c '
+  B=/backups/latest &&
+  rm -f /data/band.db-wal /data/band.db-shm &&
+  cp "$B/band.db" /data/band.db &&
+  rm -rf /data/uploads && tar xzf "$B/uploads.tar.gz" -C /data'
+docker compose start app cron
+```
+
+Statt `latest` geht jeder Lauf aus `docker compose exec cron ls /backups`.
+
 ## Produktiv-Deployment
 
 Die App läuft als **ein** Node-Prozess (Next.js `next start`) unter [PM2](https://pm2.keymetrics.io/), standardmäßig auf **Port 8059**, und wird üblicherweise über einen Reverse-Proxy (nginx/Apache) mit HTTPS nach außen gestellt. Voraussetzung: Node ≥ 20.9 und PM2 (`npm install -g pm2`) auf dem Server.

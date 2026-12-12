@@ -1,6 +1,6 @@
 # BandMate — Feature-Liste & Roadmap
 
-Stand: 25.11.2026 · Diese Liste ist das zentrale Dokument für „Was kann die App / was kommt als Nächstes".
+Stand: 12.12.2026 · Diese Liste ist das zentrale Dokument für „Was kann die App / was kommt als Nächstes".
 Grundlage der Priorisierung: [docs/review-2026-07.md](docs/review-2026-07.md).
 
 ## ✅ Umgesetzt
@@ -396,13 +396,17 @@ Entscheidungen):*
 > kritischen Pfad (Adoption entscheidet sich an 1–3): native Mobile-App und Web-Push; Self-
 > Signup und SQLite→MariaDB gehören zum Open-Core-Zweig und stehen bereits unter „Später".
 
-- [ ] **Docker-Compose** — größter Adoptions-Blocker. Heute läuft die Installation über
-  VPS + PM2 + nginx + Node-Versions-Jonglage (siehe README „Produktiv-Deployment"); Ziel ist
-  „in 5 Minuten läuft's". `Dockerfile` + `docker-compose.yml` mit Volume für `DATA_DIR`
-  (SQLite + Uploads bleiben persistent), gesetztem `SESSION_SECRET`/`TZ`, Healthcheck und
-  einer Lösung für die drei Cron-Aufgaben (Backup/Purge/Reminders — heute `scripts/cron.sh`
-  minütlich). Der `better-sqlite3`-Build und das 60-MB-Upload-Limit (Reverse-Proxy) müssen
-  im Container mitgedacht werden.
+- [x] **Docker-Compose** — *erledigt 12.12.2026. Entwurf:
+  [docs/superpowers/specs/2026-12-11-docker-compose-design.md](docs/superpowers/specs/2026-12-11-docker-compose-design.md)*
+  Ein Multi-Stage-Image (`Dockerfile`, Node 22, komplettes `node_modules` inkl. `tsx`) und
+  `docker-compose.yml` mit drei Services: `app` (`next start`, nur auf `127.0.0.1:3000`),
+  `cron` (Minutenschleife `scripts/docker-cron.sh` um das unveränderte `scripts/cron.sh`,
+  startet erst nach gesunder App → keine parallele Erst-Migration) und optional `caddy`
+  (Profil `https`, automatisches Zertifikat, setzt `X-Real-IP`). Volumes `bandmate-data` und
+  `bandmate-backups`; `DATA_DIR`/`BACKUP_DIR` im Container fest verdrahtet. Neuer öffentlicher
+  `/api/health` (nur `{ ok }`) als Healthcheck. Nebenbei behoben: `next build` auf einer
+  frischen DB scheiterte sporadisch mit `SQLITE_BUSY` beim WAL-Umschalten (Retry in
+  `openSqlite()`). Der PM2-Weg bleibt unverändert. Anleitung: README „Docker"
 - [ ] **i18n-Minimalgerüst** — die UI ist heute komplett deutsch hartkodiert, die Routen sind
   deutsch (`/mitglieder`, `/setlisten`, …). Ein schlankes Gerüst (String-Extraktion,
   Locale-Dictionary, **DE zuerst, EN als Beweis**) vervielfacht die mögliche Community, ohne
@@ -584,7 +588,9 @@ Vollständige Liste mit Fundstellen in [docs/review-2026-07.md](docs/review-2026
   einzeln widerrufen geht nur durch Rotieren des Band-Tokens, was allen den Feed bricht)
 - [ ] Uploads streamen statt komplett in den RAM zu lesen (`lib/files.ts:52`)
 - [ ] Speicherplatz-Übersicht der Uploads
-- [ ] Health-Check / Monitoring (heute merkt niemand, wenn SMTP oder der Prozess ausfällt)
+- [ ] Health-Check / Monitoring (heute merkt niemand, wenn SMTP oder der Prozess ausfällt) —
+  *Grundlage seit 12.12.2026: `/api/health` (ohne Login, prüft die DB); fehlt noch: externer
+  Monitor, SMTP-Prüfung*
 - [ ] **Equipment: weitere Ideen** *(zurückgestellt, Stand 20.08.2026 — Grundfunktion steht,
   das hier sind Ausbaustufen)*
   Schneller Zustands-Wechsel direkt auf der Detailseite (z.B. „→ Verliehen"/„→ Defekt")
@@ -651,10 +657,10 @@ Open Source ist der empfohlene Weg — der einzige unbesetzte Claim in einem son
 preissensiblen Markt ist **self-hosted & datensouverän**. Die Umsetzung läuft über
 **Welle 5 — Marktreife & Öffnung** (siehe oben).
 
-Von den früher genannten Blockern ist einer erledigt: Eine **Test-Basis existiert** seit
-Welle 0 (Vitest, 210 Tests grün). Es bleiben **Docker-Compose** und ein **i18n-Gerüst** —
-beide jetzt als konkrete Punkte in Welle 5, dazu die Contribution-Reife (englisches README,
-`CONTRIBUTING.md`). Die deutschen Routen sind bewusst eine spätere, additive Stufe.
+Von den früher genannten Blockern sind zwei erledigt: Eine **Test-Basis existiert** seit
+Welle 0 (Vitest), und **Docker-Compose** steht seit 12.12.2026. Es bleiben das
+**i18n-Gerüst** und die Contribution-Reife (englisches README, `CONTRIBUTING.md`) — beide als
+konkrete Punkte in Welle 5. Die deutschen Routen sind bewusst eine spätere, additive Stufe.
 
 Die Tür zu **Open Core / Managed Hosting** (optionale gehostete Instanz für Nicht-Techniker)
 bleibt offen; die SaaS-spezifischen Brocken (Self-Signup, Billing, SQLite→MariaDB) stehen
