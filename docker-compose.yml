@@ -2,12 +2,17 @@
 #
 #   docker compose up -d                       App + Cron, erreichbar auf 127.0.0.1:3000
 #   docker compose --profile https up -d       zusätzlich Caddy mit HTTPS (BANDMATE_DOMAIN)
-#   docker compose exec app npm run seed       erster Admin + Band (nur einmal)
+#   docker compose exec app npm run superadmin Super-Admin anlegen, dann unter
+#                                              /verwaltung die erste Band anlegen
 #
 # WICHTIG:
 # - `app` NIE skalieren (kein --scale, keine replicas): SQLite mit prozess-
 #   internem DB-Singleton verträgt nur EINEN App-Prozess.
 # - `docker compose down -v` löscht die Volumes und damit ALLE Daten und Backups.
+
+# Fester Projektname: Volume-Namen hängen sonst vom Ordnernamen des Clones ab —
+# nach einem Neu-Clone in einen anderen Ordner wirkte die App leer.
+name: bandmate
 
 x-bandmate: &bandmate
   build: .

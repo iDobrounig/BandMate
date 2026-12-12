@@ -294,19 +294,30 @@ services:
     volumes: ["/mnt/backup/bandmate:/backups"]
 ```
 
-**Restore** aus dem letzten Backup (App und Cron dafür anhalten):
+Der Container läuft als User `node` (UID 1000) — das Host-Verzeichnis muss ihm gehören, sonst scheitert jedes Backup still (Fehler nur in `docker compose logs cron`):
 
 ```bash
+sudo mkdir -p /mnt/backup/bandmate && sudo chown 1000:1000 /mnt/backup/bandmate
+docker compose up -d
+docker compose exec cron ./scripts/cron.sh --run backup   # prüfen: muss durchlaufen
+```
+
+**Restore** aus dem letzten Backup. Zuerst den aktuellen Stand sichern — sonst gibt es keinen Weg zurück, falls der falsche Lauf erwischt wird —, dann App und Cron anhalten:
+
+```bash
+docker compose exec cron ./scripts/backup.sh --label vor-restore
+docker compose exec cron ls /backups          # gewünschten Lauf heraussuchen
+RUN=2026-07-23_030000                         # ← NICHT latest: das ist jetzt die Sicherung von eben
 docker compose stop app cron
-docker compose run --rm --no-deps app sh -c '
-  B=/backups/latest &&
+docker compose run --rm --no-deps -e RUN="$RUN" app sh -c '
+  B="/backups/$RUN" && test -f "$B/band.db" &&
   rm -f /data/band.db-wal /data/band.db-shm &&
   cp "$B/band.db" /data/band.db &&
   rm -rf /data/uploads && tar xzf "$B/uploads.tar.gz" -C /data'
 docker compose start app cron
 ```
 
-Statt `latest` geht jeder Lauf aus `docker compose exec cron ls /backups`.
+Zurück zum Stand vor dem Restore: dieselben Schritte mit dem `…_vor-restore`-Lauf.
 
 ## Produktiv-Deployment
 
