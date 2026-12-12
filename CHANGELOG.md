@@ -6,6 +6,8 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-12
+
 ### Neu
 - **Docker-Compose für Self-Hosting:** `docker compose up -d` startet App und Cron-Container
   (Backup, Papierkorb, Erinnerungen, Digest), optional Caddy mit automatischem HTTPS
@@ -17,8 +19,12 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 ### Behoben
 - `next build` auf einer frischen Datenbank scheiterte sporadisch mit `SQLITE_BUSY`, weil
   mehrere Build-Worker gleichzeitig auf WAL umschalten — wird jetzt kurz wiederholt.
+- Der einmalige Mandanten-Backfill zählt Super-Admins nicht mehr mit: Wurde zwischen
+  `npm run superadmin` und der ersten Band neu gestartet, entstand eine „Meine Band" mit dem
+  Super-Admin als Band-Admin. Bestehende Installationen mit Bands sind nicht betroffen.
 
 ### Doku
+- Neuer README-Abschnitt „Docker" (Schnellstart, HTTPS, Update, Backup/Restore).
 - Deploy-Verlauf v2.4.0/v2.4.1 im Audit festgehalten; README: Proxy-Ziel im Hosting-Panel
   muss `http://127.0.0.1:8059/` sein.
 
