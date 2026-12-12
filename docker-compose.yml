@@ -1,0 +1,80 @@
+# BandMate — Self-Hosting mit Docker Compose (Anleitung: README, Abschnitt „Docker").
+#
+#   docker compose up -d                       App + Cron, erreichbar auf 127.0.0.1:3000
+#   docker compose --profile https up -d       zusätzlich Caddy mit HTTPS (BANDMATE_DOMAIN)
+#   docker compose exec app npm run seed       erster Admin + Band (nur einmal)
+#
+# WICHTIG:
+# - `app` NIE skalieren (kein --scale, keine replicas): SQLite mit prozess-
+#   internem DB-Singleton verträgt nur EINEN App-Prozess.
+# - `docker compose down -v` löscht die Volumes und damit ALLE Daten und Backups.
+
+x-bandmate: &bandmate
+  build: .
+  image: bandmate:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET fehlt – in .env setzen (erzeugen mit openssl rand -base64 32)}
+    # Fest auf die Volumes — hat Vorrang vor env_file. Ein DATA_DIR/BACKUP_DIR
+    # aus einer PM2-.env würde sonst außerhalb der Volumes schreiben, und die
+    # Daten wären beim nächsten Neubau des Containers weg.
+    DATA_DIR: /data
+    BACKUP_DIR: /backups
+    LOG_DIR: /data/logs
+  volumes:
+    - bandmate-data:/data
+    - bandmate-backups:/backups
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *bandmate
+    ports:
+      # Nur lokal erreichbar; von außen über Caddy (Profil https) oder einen
+      # eigenen Reverse-Proxy.
+      - "127.0.0.1:${BANDMATE_PORT:-3000}:3000"
+
+  cron:
+    <<: *bandmate
+    command: ["./scripts/docker-cron.sh"]
+    healthcheck:
+      disable: true
+    # Erst starten, wenn die App gesund ist: Der erste /api/health-Aufruf
+    # migriert die DB — so laufen nie zwei Migrationen gleichzeitig.
+    depends_on:
+      app:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Kein ${…:?}: Compose prüft das auch ohne aktives Profil, dann bräche
+      # schon ein einfaches `up` ohne Domain ab. Geprüft wird beim Caddy-Start.
+      BANDMATE_DOMAIN: ${BANDMATE_DOMAIN:-}
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        [ -n "$$BANDMATE_DOMAIN" ] || { echo "BANDMATE_DOMAIN fehlt – für das https-Profil in .env setzen (z.B. band.example.com)" >&2; exit 1; };
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  bandmate-data:
+  bandmate-backups:
+  caddy-data:
+  caddy-config:

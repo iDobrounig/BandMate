@@ -38,7 +38,8 @@ ENV NODE_ENV=production \
     LOG_DIR=/data/logs \
     TZ=Europe/Vienna \
     NODE_BIN_DIR= \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    NPM_CONFIG_UPDATE_NOTIFIER=false
 
 # Die Verzeichnisse existieren im Image und gehören `node`: Docker übernimmt
 # Inhalt und Rechte beim ersten Einhängen eines leeren Named Volumes. Ohne das

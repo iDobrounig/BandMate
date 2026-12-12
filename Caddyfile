@@ -1,0 +1,12 @@
+# Caddy als HTTPS-Reverse-Proxy für BandMate (docker compose --profile https).
+# Holt das Zertifikat automatisch (Let's Encrypt) — Voraussetzung: DNS von
+# BANDMATE_DOMAIN zeigt auf diesen Server, Ports 80 und 443 sind offen.
+#
+# Kein Body-Limit nötig: Caddy begrenzt Uploads nicht (BandMate erlaubt bis 60 MB).
+
+{$BANDMATE_DOMAIN} {
+	reverse_proxy app:3000 {
+		# Das Login-Rate-Limit liest die Client-IP aus X-Real-IP (lib/rate-limit.ts).
+		header_up X-Real-IP {remote_host}
+	}
+}
