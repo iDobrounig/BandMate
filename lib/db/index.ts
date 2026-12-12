@@ -24,7 +24,7 @@ type DB = BetterSQLite3Database<typeof schema>;
  * Backfill hätten die Altbestände dann `band_id IS NULL` und wären unsichtbar.
  * Idempotent durch den Null-Bands-Guard; Zeitstempel als Unix-Sekunden.
  */
-function ensureTenancyBackfill(sqlite: Database.Database): void {
+export function ensureTenancyBackfill(sqlite: Database.Database): void {
   const token = crypto.randomBytes(16).toString("hex");
   const name = process.env.DEFAULT_BAND_NAME ?? "Meine Band";
 
@@ -38,11 +38,16 @@ function ensureTenancyBackfill(sqlite: Database.Database): void {
     ).c;
     if (bandCount > 0) return;
 
+    // Super-Admins zählen nicht: Sie sind nie Bandmitglied. Sonst machte ein
+    // Neustart zwischen `npm run superadmin` und der ersten Band (Docker-
+    // Schnellstart) den Super-Admin zum Band-Admin einer „Meine Band".
     const userCount = (
-      sqlite.prepare("SELECT count(*) AS c FROM users").get() as { c: number }
+      sqlite
+        .prepare("SELECT count(*) AS c FROM users WHERE is_super_admin = 0")
+        .get() as { c: number }
     ).c;
-    // Frische Installation ohne User: nichts zu migrieren, die erste Band legt
-    // der Super-Admin an.
+    // Frische Installation ohne normale User: nichts zu migrieren, die erste
+    // Band legt der Super-Admin an.
     if (userCount === 0) return;
 
     const { lastInsertRowid } = sqlite
@@ -59,15 +64,14 @@ function ensureTenancyBackfill(sqlite: Database.Database): void {
     }
 
     // Rolle admin → band_admin, sonst member. Instrument und Aktiv-Status aus
-    // dem bisherigen globalen User übernehmen. Super-Admins gibt es zu diesem
-    // Zeitpunkt noch keine (Flag default false).
+    // dem bisherigen globalen User übernehmen. Super-Admins bleiben draußen.
     sqlite
       .prepare(
         `INSERT INTO band_members (band_id, user_id, role, instrument, active, created_at)
          SELECT ?, id,
                 CASE WHEN role = 'admin' THEN 'band_admin' ELSE 'member' END,
                 instrument, active, unixepoch()
-         FROM users`
+         FROM users WHERE is_super_admin = 0`
       )
       .run(bandId);
   });
