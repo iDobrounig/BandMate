@@ -1,0 +1,30 @@
+# Build-Kontext fürs Docker-Image schlank und frei von Daten/Secrets halten.
+
+# Git: ohne .git greift in next.config.ts der Zeitstempel-Fallback der Build-ID
+.git
+.github
+
+# Abhängigkeiten und Build-Artefakte werden im Image neu erzeugt
+node_modules
+.next
+out
+coverage
+tsconfig.tsbuildinfo
+
+# Echte Daten, Backups, Logs — gehören NIE ins Image
+data
+bandmate-backups
+logs
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Werkzeuge / Editor
+.claude
+.superpowers
+.idea
+.vscode
+.DS_Store
