@@ -74,13 +74,41 @@ function ensureTenancyBackfill(sqlite: Database.Database): void {
   run.immediate();
 }
 
-function createDb(): DB {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-  const sqlite = new Database(path.join(dataDir, "band.db"));
-  sqlite.pragma("journal_mode = WAL");
+/**
+ * Führt `fn` aus und wiederholt bei SQLITE_BUSY (inkl. Unterarten wie
+ * SQLITE_BUSY_RECOVERY) bis zu `attempts`-mal mit kurzer, synchroner Pause.
+ * Andere Fehler fliegen sofort weiter.
+ */
+export function withBusyRetry<T>(fn: () => T, attempts = 20, delayMs = 50): T {
+  for (let i = 1; ; i++) {
+    try {
+      return fn();
+    } catch (err) {
+      const code = (err as { code?: unknown }).code;
+      const busy = typeof code === "string" && code.startsWith("SQLITE_BUSY");
+      if (!busy || i >= attempts) throw err;
+      // better-sqlite3 ist synchron — also auch synchron warten.
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delayMs);
+    }
+  }
+}
+
+export function openSqlite(file: string): Database.Database {
+  const sqlite = new Database(file);
+  // Auf einer FRISCHEN DB kollidieren parallele Prozesse (die Worker von
+  // `next build`, z.B. im Docker-Build) beim Umschalten auf WAL: SQLite meldet
+  // dann sofort SQLITE_BUSY, ohne den Busy-Handler abzuwarten (Deadlock-
+  // Vermeidung) — busy_timeout hilft hier nicht. Daher der Retry.
+  withBusyRetry(() => sqlite.pragma("journal_mode = WAL"));
   sqlite.pragma("foreign_keys = ON");
   // Warten statt sofort scheitern, wenn ein anderer Prozess gerade schreibt.
   sqlite.pragma("busy_timeout = 5000");
+  return sqlite;
+}
+
+function createDb(): DB {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  const sqlite = openSqlite(path.join(dataDir, "band.db"));
   const db = drizzle(sqlite, { schema });
 
   // WICHTIG: Migration + Backfill NICHT während `next build` laufen lassen.
