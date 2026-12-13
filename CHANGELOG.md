@@ -16,6 +16,14 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 - Echte Singular-/Plural-Formen in den deutschen Texten.
 - Eigene 404- und Fehlerseite.
 
+### Sicherheit
+- **Band-Grenzen auf Bearbeiten- und Detailseiten:** Song bearbeiten, Setliste ansehen/bearbeiten,
+  Termin bearbeiten und die Setlisten-Auswahl in Terminformularen prüften die Band nicht — mit
+  passender ID ließen sich Inhalte anderer Bands derselben Instanz lesen (Speichern war geschützt).
+  Jetzt 404; Wächter-Test für alle Seiten unter `app/(app)`.
+- Das Profilformular bekam den kompletten User-Datensatz inkl. Passwort-Hash in den Browser; jetzt
+  nur noch Name, E-Mail, Digest und Sprache.
+
 ### Intern
 - Typisiertes Wörterbuch (`lib/i18n/`), `npm run i18n:check` gegen hartkodierte UI-Texte,
   Wächter-Test gegen Wörterbuch-Import im Client-Bundle.

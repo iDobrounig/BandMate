@@ -25,7 +25,9 @@ Voting, Setlisten, Termine. Feature-Stand & Roadmap: `FEATURES.md`. Setup/Deploy
   und `requireSuperAdmin()` in `lib/auth.ts` (`requireUser()` nur noch für band-lose Seiten
   wie Login/Einladung). **Jede** Query/Action MUSS nach `bandId` scopen (Reads filtern,
   Writes setzen bzw. verifizieren die Bandzugehörigkeit über die Eltern-Tabelle) — Netz:
-  `tests/tenancy-scoping.test.ts`. „Bandmitglied" = `band_members`, nicht `users.active`
+  `tests/tenancy-scoping.test.ts`; Seiten unter `app/(app)` nie mit `requireUser()`, DB-Abfragen dort
+  immer mit `bandId` (`tests/page-scoping.test.ts`). Client-Komponenten nie den ganzen `User`
+  übergeben, nur benötigte Felder (`tests/client-user-props.test.ts`). „Bandmitglied" = `band_members`, nicht `users.active`
   (Helper `fetchBandMembers`). Super-Admin: eigenes Konto (`users.isSuperAdmin`, nie
   Bandmitglied), eigene Route-Group `app/(superadmin)/verwaltung`, Anlage `npm run superadmin`.
   `users.role`/`users.instrument` sind deprecated (nur noch Backfill-Quelle).
