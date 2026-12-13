@@ -1,5 +1,8 @@
+import { auth } from "./auth";
 import { common } from "./common";
+import { errors } from "./errors";
+import { nav } from "./nav";
 import { profile } from "./profile";
 import { status } from "./status";
 
-export const de = { common, profile, status } as const;
+export const de = { common, nav, auth, errors, profile, status } as const;

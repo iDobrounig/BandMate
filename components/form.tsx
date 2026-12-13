@@ -4,11 +4,12 @@ import { useFormStatus } from "react-dom";
 import { useRef, useState } from "react";
 import type { FormState } from "@/lib/actions/auth";
 import { IconCheck } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 export function SubmitButton({
   children,
   className = "btn btn-primary",
-  pendingText = "Speichern …",
+  pendingText,
   disabled = false,
 }: {
   children: React.ReactNode;
@@ -16,10 +17,11 @@ export function SubmitButton({
   pendingText?: string;
   disabled?: boolean;
 }) {
+  const t = useT();
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={className} disabled={pending || disabled}>
-      {pending ? pendingText : children}
+      {pending ? (pendingText ?? t("common.saving")) : children}
     </button>
   );
 }
@@ -61,11 +63,12 @@ export function useSavedHint(): [boolean, () => void] {
 }
 
 export function SavedHint({ show }: { show: boolean }) {
+  const t = useT();
   if (!show) return null;
   return (
     <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
       <IconCheck className="size-3.5" />
-      gespeichert
+      {t("common.saved")}
     </span>
   );
 }

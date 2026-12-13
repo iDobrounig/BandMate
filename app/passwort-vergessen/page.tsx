@@ -1,10 +1,15 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { RequestResetForm } from "@/components/reset-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Passwort vergessen" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("auth.reset.requestTitle") };
+}
 
 export default async function PasswortVergessenPage() {
+  const t = await getT();
   const user = await currentUser();
   if (user) redirect("/");
 
@@ -17,8 +22,7 @@ export default async function PasswortVergessenPage() {
           </p>
           <h1 className="headline mt-2 text-5xl">BandMate</h1>
           <p className="mt-2 text-sm text-mute">
-            Gib deine E-Mail-Adresse ein, wir schicken dir einen Link zum
-            Zurücksetzen.
+            {t("auth.reset.requestIntro")}
           </p>
         </div>
         <div className="card p-6">
@@ -26,7 +30,7 @@ export default async function PasswortVergessenPage() {
         </div>
         <p className="mt-4 text-center text-xs text-faint">
           <a href="/login" className="underline">
-            Zurück zur Anmeldung
+            {t("auth.reset.backToLogin")}
           </a>
         </p>
       </div>

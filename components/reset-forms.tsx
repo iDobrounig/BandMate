@@ -7,16 +7,18 @@ import {
   type FormState,
 } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
 export function RequestResetForm() {
+  const t = useT();
   const [state, action] = useActionState(requestPasswordReset, initial);
   return (
     <form action={action} className="space-y-4">
       <div>
         <label className="label" htmlFor="email">
-          E-Mail
+          {t("auth.email")}
         </label>
         <input
           className="input"
@@ -29,21 +31,22 @@ export function RequestResetForm() {
         />
       </div>
       <FormMsg state={state} />
-      <SubmitButton className="btn btn-primary w-full" pendingText="Sende …">
-        Link anfordern
+      <SubmitButton className="btn btn-primary w-full" pendingText={t("auth.reset.requestPending")}>
+        {t("auth.reset.requestSubmit")}
       </SubmitButton>
     </form>
   );
 }
 
 export function ResetPasswordForm({ token }: { token?: string }) {
+  const t = useT();
   const [state, action] = useActionState(resetPassword, initial);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="token" value={token ?? ""} />
       <div>
         <label className="label" htmlFor="next">
-          Neues Passwort
+          {t("auth.reset.newPassword")}
         </label>
         <input
           className="input"
@@ -57,7 +60,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       </div>
       <div>
         <label className="label" htmlFor="repeat">
-          Wiederholen
+          {t("auth.reset.repeat")}
         </label>
         <input
           className="input"
@@ -72,11 +75,11 @@ export function ResetPasswordForm({ token }: { token?: string }) {
       <FormMsg state={state} />
       {state.success ? (
         <a className="btn btn-primary w-full" href="/login">
-          Zur Anmeldung
+          {t("auth.toLogin")}
         </a>
       ) : (
-        <SubmitButton className="btn btn-primary w-full" pendingText="Speichern …">
-          Passwort setzen
+        <SubmitButton className="btn btn-primary w-full" pendingText={t("common.saving")}>
+          {t("auth.reset.submit")}
         </SubmitButton>
       )}
     </form>

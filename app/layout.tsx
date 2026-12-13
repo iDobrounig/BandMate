@@ -6,7 +6,7 @@ import {
   Spline_Sans_Mono,
 } from "next/font/google";
 import "./globals.css";
-import { getLocale } from "@/lib/i18n/server";
+import { getLocale, getT } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { I18nProvider } from "@/lib/i18n/client";
 
@@ -25,13 +25,16 @@ const mono = Spline_Sans_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "BandMate",
-    template: "%s · BandMate",
-  },
-  description: "Songvorschläge, Noten und Setlisten für die Band",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return {
+    title: {
+      default: "BandMate",
+      template: "%s · BandMate",
+    },
+    description: t("nav.meta.description"),
+  };
+}
 
 export default async function RootLayout({
   children,

@@ -3,14 +3,19 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { safeNextPath } from "@/lib/security";
 import { LoginForm } from "@/components/login-form";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Anmelden" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("auth.login.title") };
+}
 
 export default async function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  const t = await getT();
   const user = await currentUser();
   const { next } = await searchParams;
   if (user) redirect(safeNextPath(next));
@@ -24,7 +29,7 @@ export default async function LoginPage({
           </p>
           <h1 className="headline mt-2 text-5xl">BandMate</h1>
           <p className="mt-2 text-sm text-mute">
-            Songs, Noten &amp; Setlisten — intern.
+            {t("auth.tagline")}
           </p>
         </div>
         <div className="card p-6">
@@ -32,11 +37,11 @@ export default async function LoginPage({
         </div>
         <p className="mt-4 text-center text-xs text-faint">
           <Link href="/passwort-vergessen" className="underline">
-            Passwort vergessen?
+            {t("auth.login.forgot")}
           </Link>
         </p>
         <p className="mt-2 text-center text-xs text-faint">
-          Kein Zugang? Frag den Admin eurer Band.
+          {t("auth.login.noAccess")}
         </p>
       </div>
     </main>

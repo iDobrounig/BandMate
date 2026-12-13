@@ -2,10 +2,15 @@ import { redirect } from "next/navigation";
 import { requireUser, fetchMemberships } from "@/lib/auth";
 import { setActiveBand } from "@/lib/actions/bands";
 import { IconRepeat } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Band wählen" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("auth.pickBand.title") };
+}
 
 export default async function BandWaehlenPage() {
+  const t = await getT();
   const user = await requireUser();
   const memberships = await fetchMemberships(user.id);
 
@@ -21,9 +26,9 @@ export default async function BandWaehlenPage() {
           <p className="mono-display text-xs uppercase tracking-[0.4em] text-accent">
             ● rec
           </p>
-          <h1 className="headline mt-2 text-3xl">Welche Band?</h1>
+          <h1 className="headline mt-2 text-3xl">{t("auth.pickBand.heading")}</h1>
           <p className="mt-2 text-sm text-mute">
-            Du bist in mehreren Bands. Wähle, mit welcher du weitermachst.
+            {t("auth.pickBand.intro")}
           </p>
         </div>
         <div className="card p-3">
@@ -43,7 +48,7 @@ export default async function BandWaehlenPage() {
                     <span>
                       <span className="font-semibold">{m.bandName}</span>
                       {m.role === "band_admin" && (
-                        <span className="ml-2 text-xs text-faint">Band-Admin</span>
+                        <span className="ml-2 text-xs text-faint">{t("auth.pickBand.admin")}</span>
                       )}
                     </span>
                     <IconRepeat className="size-4 text-faint" />

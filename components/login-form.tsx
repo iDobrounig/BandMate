@@ -3,17 +3,19 @@
 import { useActionState } from "react";
 import { login, type FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
 export function LoginForm({ next }: { next?: string }) {
+  const t = useT();
   const [state, action] = useActionState(login, initial);
   return (
     <form action={action} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <div>
         <label className="label" htmlFor="email">
-          E-Mail
+          {t("auth.email")}
         </label>
         <input
           className="input"
@@ -27,7 +29,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       <div>
         <label className="label" htmlFor="password">
-          Passwort
+          {t("auth.password")}
         </label>
         <input
           className="input"
@@ -39,8 +41,8 @@ export function LoginForm({ next }: { next?: string }) {
         />
       </div>
       <FormMsg state={state} />
-      <SubmitButton className="btn btn-primary w-full" pendingText="Anmelden …">
-        Anmelden
+      <SubmitButton className="btn btn-primary w-full" pendingText={t("auth.login.pending")}>
+        {t("auth.login.submit")}
       </SubmitButton>
     </form>
   );

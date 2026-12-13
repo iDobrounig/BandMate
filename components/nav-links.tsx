@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
 import {
   IconDashboard,
   IconSongs,
@@ -19,14 +20,15 @@ type NavItem = {
 
 export function NavLinks() {
   const pathname = usePathname();
+  const t = useT();
 
   const links: NavItem[] = [
-    { href: "/", label: "Dashboard", Icon: IconDashboard },
-    { href: "/songs", label: "Songs", Icon: IconSongs },
-    { href: "/setlisten", label: "Setlisten", Icon: IconSetlists },
-    { href: "/termine", label: "Termine", Icon: IconCalendar },
-    { href: "/mitglieder", label: "Mitglieder", Icon: IconMembers },
-    { href: "/equipment", label: "Equipment", Icon: IconEquipment },
+    { href: "/", label: t("nav.dashboard"), Icon: IconDashboard },
+    { href: "/songs", label: t("nav.songs"), Icon: IconSongs },
+    { href: "/setlisten", label: t("nav.setlists"), Icon: IconSetlists },
+    { href: "/termine", label: t("nav.events"), Icon: IconCalendar },
+    { href: "/mitglieder", label: t("nav.members"), Icon: IconMembers },
+    { href: "/equipment", label: t("nav.equipment"), Icon: IconEquipment },
   ];
 
   return (

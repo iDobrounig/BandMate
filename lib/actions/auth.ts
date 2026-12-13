@@ -19,6 +19,7 @@ import { sendPasswordResetMail } from "@/lib/mail";
 import { clientIp, isLimited, record, reset, LOGIN_LIMIT, RESET_LIMIT } from "@/lib/rate-limit";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
 import { readLocaleForm } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/server";
 import { readChannelForm } from "@/lib/notify-channels";
 
 export type FormState = { error?: string; success?: string };
@@ -27,25 +28,26 @@ export async function login(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) {
-    return { error: "Bitte E-Mail und Passwort eingeben." };
+    return { error: t("auth.errors.credentialsRequired") };
   }
   // Gezählt werden nur Fehlversuche — pro Adresse (gezieltes Raten) und pro IP
   // (viele Adressen durchprobieren). Erfolgreicher Login setzt die Adresse zurück.
   const emailKey = `login:email:${email}`;
   const ipKey = `login:ip:${await clientIp()}`;
   if (isLimited(emailKey, LOGIN_LIMIT.perEmail) || isLimited(ipKey, LOGIN_LIMIT.perIp)) {
-    return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
+    return { error: t("auth.errors.tooManyAttempts") };
   }
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (!checkLoginPassword(user, password) || !user) {
     record(emailKey, LOGIN_LIMIT.windowMs);
     record(ipKey, LOGIN_LIMIT.windowMs);
-    return { error: "E-Mail oder Passwort ist falsch." };
+    return { error: t("auth.errors.wrongCredentials") };
   }
   reset(emailKey);
   const session = await getSession();
@@ -66,6 +68,7 @@ export async function updateProfile(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "")
@@ -74,12 +77,12 @@ export async function updateProfile(
   const instrument = String(formData.get("instrument") ?? "").trim();
   const digestEnabled = formData.get("digestEnabled") === "on";
 
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (existing && existing.id !== user.id) {
-    return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
+    return { error: t("auth.errors.emailTaken") };
   }
 
   // Name/E-Mail/Digest sind global; das Instrument gehört zur aktiven Band.
@@ -100,27 +103,28 @@ export async function updateProfile(
   }
 
   revalidatePath("/", "layout");
-  return { success: "Profil gespeichert." };
+  return { success: t("auth.success.profileSaved") };
 }
 
 export async function changePassword(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const user = await requireUser();
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("next") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
   const check = verifyCurrentPassword(user, current);
   if (check === "gesperrt") {
-    return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
+    return { error: t("auth.errors.tooManyAttempts") };
   }
-  if (check === "falsch") return { error: "Das aktuelle Passwort ist falsch." };
+  if (check === "falsch") return { error: t("auth.errors.currentWrong") };
   if (next.length < 8) {
-    return { error: "Das neue Passwort braucht mindestens 8 Zeichen." };
+    return { error: t("auth.errors.passwordTooShort") };
   }
   if (next !== repeat) {
-    return { error: "Die Wiederholung stimmt nicht überein." };
+    return { error: t("auth.errors.mismatch") };
   }
   // Andere Geräte abmelden, dieses angemeldet lassen — auch sein Push-Abo.
   const pushEndpoint = String(formData.get("pushEndpoint") ?? "").slice(0, 1000);
@@ -132,7 +136,7 @@ export async function changePassword(
     { keepPushEndpoint: pushEndpoint || undefined }
   );
   await session.save();
-  return { success: "Passwort geändert. Andere Geräte wurden abgemeldet." };
+  return { success: t("auth.success.passwordChanged") };
 }
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 Stunde
@@ -141,12 +145,12 @@ export async function requestPasswordReset(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   const generic: FormState = {
-    success:
-      "Falls diese E-Mail-Adresse bei uns registriert ist, wurde eine Mail mit einem Link verschickt.",
+    success: t("auth.success.resetRequested"),
   };
   if (!email) return generic;
 
@@ -186,11 +190,12 @@ export async function resetPassword(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const token = String(formData.get("token") ?? "");
   const next = String(formData.get("next") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
 
-  if (!token) return { error: "Ungültiger oder abgelaufener Link." };
+  if (!token) return { error: t("auth.errors.invalidLink") };
 
   const user = await db.query.users.findFirst({
     where: eq(users.resetToken, hashToken(token)),
@@ -200,16 +205,16 @@ export async function resetPassword(
     !user.resetTokenExpiresAt ||
     user.resetTokenExpiresAt.getTime() < Date.now()
   ) {
-    return { error: "Ungültiger oder abgelaufener Link. Bitte erneut anfordern." };
+    return { error: t("auth.errors.invalidLinkRetry") };
   }
   if (next.length < 8) {
-    return { error: "Das neue Passwort braucht mindestens 8 Zeichen." };
+    return { error: t("auth.errors.passwordTooShort") };
   }
   if (next !== repeat) {
-    return { error: "Die Wiederholung stimmt nicht überein." };
+    return { error: t("auth.errors.mismatch") };
   }
 
   await setPassword(user.id, next, { resetToken: null, resetTokenExpiresAt: null });
 
-  return { success: "Passwort geändert. Du kannst dich jetzt anmelden." };
+  return { success: t("auth.success.passwordReset") };
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { fetchTrashLabel, parseUndo } from "@/lib/trash";
 import { RestoreButton } from "@/components/trash";
 import { IconTrash } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 /**
  * „Rückgängig" direkt nach dem Löschen (Entwurf E4). Der häufigste Fehlerfall
@@ -15,6 +16,7 @@ export async function UndoBanner({ undo }: { undo: string | undefined }) {
   const ziel = parseUndo(undo);
   if (!ziel) return null;
 
+  const t = await getT();
   const label = await fetchTrashLabel(ziel.kind, ziel.id);
   if (!label) return null;
 
@@ -24,8 +26,8 @@ export async function UndoBanner({ undo }: { undo: string | undefined }) {
       {/* basis-full: am Handy gehören die Buttons unter den Text. Ohne das
           schrumpft der Titel auf eine Spalte von zwei Wörtern Breite. */}
       <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm sm:basis-auto">
-        <span className="font-semibold">„{label}"</span> liegt jetzt im
-        Papierkorb.
+        <span className="font-semibold">{t("nav.undo.quoted", { label })}</span>{" "}
+        {t("nav.undo.inTrash")}
       </p>
       <div className="flex shrink-0 gap-2">
         <RestoreButton
@@ -33,10 +35,10 @@ export async function UndoBanner({ undo }: { undo: string | undefined }) {
           id={ziel.id}
           className="btn btn-primary btn-sm"
         >
-          Rückgängig
+          {t("nav.undo.restore")}
         </RestoreButton>
         <Link href="/papierkorb" className="btn btn-sm">
-          Papierkorb
+          {t("nav.menu.trash")}
         </Link>
       </div>
     </div>

@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
+import { getDefaultLocale } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/dictionaries";
 
 export default function manifest(): MetadataRoute.Manifest {
+  // Kein Request-Kontext: Instanz-Standardsprache.
+  const t = createT(getDefaultLocale());
   return {
     name: "BandMate",
     short_name: "BandMate",
-    description: "Songs, Noten & Setlisten — das interne Band-Dashboard",
+    description: t("nav.meta.manifestDescription"),
     start_url: "/",
     display: "standalone",
     background_color: "#16130f",

@@ -1,14 +1,19 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { ResetPasswordForm } from "@/components/reset-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Passwort zurücksetzen" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("auth.reset.title") };
+}
 
 export default async function PasswortZuruecksetzenPage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string }>;
 }) {
+  const t = await getT();
   const user = await currentUser();
   if (user) redirect("/");
   const { token } = await searchParams;
@@ -22,7 +27,7 @@ export default async function PasswortZuruecksetzenPage({
           </p>
           <h1 className="headline mt-2 text-5xl">BandMate</h1>
           <p className="mt-2 text-sm text-mute">
-            Neues Passwort vergeben.
+            {t("auth.reset.intro")}
           </p>
         </div>
         <div className="card p-6">

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { logout } from "@/lib/actions/auth";
 import { removePushSubscription } from "@/lib/actions/push";
 import { unsubscribeHere } from "@/lib/push-client";
+import { useT } from "@/lib/i18n/client";
 
 /** Höchstens so lange wartet das Abmelden auf das Push-Aufräumen. */
 const PUSH_AUFRAEUMEN_MS = 1500;
@@ -30,6 +31,7 @@ export function LogoutForm({
   title?: string;
   children: React.ReactNode;
 }) {
+  const t = useT();
   // Zweiter Durchlauf nach dem Aufräumen: dann wirklich absenden.
   const bereit = useRef(false);
 
@@ -39,7 +41,7 @@ export function LogoutForm({
       onSubmit={(e) => {
         if (bereit.current) return;
         e.preventDefault();
-        if (!confirm("Wirklich abmelden?")) return;
+        if (!confirm(t("nav.menu.logoutConfirm"))) return;
         const form = e.currentTarget;
         void (async () => {
           try {

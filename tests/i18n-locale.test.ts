@@ -13,6 +13,11 @@ vi.mock("@/lib/auth", async (importOriginal) => ({
   requireBandContext: vi.fn(async () => ctx.current),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// Außerhalb eines Requests gibt es keine Anfrage-Sprache — Meldungen auf Deutsch.
+vi.mock("@/lib/i18n/server", async () => {
+  const { createT } = await import("@/lib/i18n/dictionaries");
+  return { getT: async () => createT("de"), getLocale: async () => "de" };
+});
 
 const origEnv = process.env.DEFAULT_LOCALE;
 afterEach(() => {

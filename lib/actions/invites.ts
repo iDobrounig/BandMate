@@ -11,6 +11,7 @@ import { requireBandAdmin, requireUser } from "@/lib/auth";
 import { consumeInvite, fetchValidInvite, joinBand, makeInvite } from "@/lib/invites";
 import { getSession } from "@/lib/session";
 import { localeForNewAccount, pickLocale } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/server";
 import type { FormState } from "@/lib/actions/auth";
 
 /**
@@ -22,16 +23,17 @@ export async function createInvite(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandAdmin();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role: BandRole = formData.get("role") === "admin" ? "band_admin" : "member";
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Bitte eine gültige E-Mail angeben." };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.inviteEmail") };
 
   const res = await makeInvite(bandId, email, role, user.id);
   if ("error" in res) return { error: res.error };
 
   revalidatePath("/mitglieder");
-  return { success: `Einladungslink für ${email} (7 Tage gültig): ${res.url}` };
+  return { success: t("auth.success.inviteLink", { email, url: res.url }) };
 }
 
 /** Eingeloggter User löst die Einladung ein → tritt der Band bei, wechselt hinein. */
@@ -59,25 +61,26 @@ export async function acceptInviteNew(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const token = String(formData.get("token") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
 
   const valid = await fetchValidInvite(token);
-  if (!valid) return { error: "Ungültiger oder abgelaufener Einladungslink." };
-  if (!name) return { error: "Bitte einen Namen angeben." };
-  if (password.length < 8) return { error: "Das Passwort braucht mindestens 8 Zeichen." };
-  if (password !== repeat) return { error: "Die Wiederholung stimmt nicht überein." };
+  if (!valid) return { error: t("auth.errors.inviteInvalid") };
+  if (!name) return { error: t("auth.errors.nameRequired") };
+  if (password.length < 8) return { error: t("auth.errors.inviteNewPasswordTooShort") };
+  if (password !== repeat) return { error: t("auth.errors.mismatch") };
 
   // Zwischenzeitlich doch schon registriert? Dann bitte anmelden.
   const existing = await db.query.users.findFirst({ where: eq(users.email, valid.invite.email) });
   if (existing) {
-    return { error: "Für diese E-Mail gibt es bereits ein Konto. Bitte melde dich an." };
+    return { error: t("auth.errors.accountExists") };
   }
 
   if (!(await consumeInvite(token))) {
-    return { error: "Ungültiger oder abgelaufener Einladungslink." };
+    return { error: t("auth.errors.inviteInvalid") };
   }
   const [neu] = await db
     .insert(users)

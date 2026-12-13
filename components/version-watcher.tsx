@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IconRepeat } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 const MY_BUILD = process.env.NEXT_PUBLIC_APP_BUILD ?? "";
 
@@ -12,6 +13,7 @@ const MY_BUILD = process.env.NEXT_PUBLIC_APP_BUILD ?? "";
  * neuere Kennung auftaucht (in sessionStorage gemerkt) — nervt also nicht.
  */
 export function VersionWatcher() {
+  const t = useT();
   const [server, setServer] = useState<{ build: string; version: string } | null>(
     null
   );
@@ -63,8 +65,8 @@ export function VersionWatcher() {
     <div className="card mb-6 flex flex-wrap items-center gap-x-3 gap-y-3 border-accent/40 bg-accent/5 p-4">
       <IconRepeat className="size-5 shrink-0 text-accent" />
       <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm sm:basis-auto">
-        <span className="font-semibold">Neue Version verfügbar</span>
-        {server!.version ? ` (→ ${server!.version})` : ""}. Lade neu, um sie zu nutzen.
+        <span className="font-semibold">{t("nav.version.available")}</span>
+        {server!.version ? ` (→ ${server!.version})` : ""}. {t("nav.version.hint")}
       </p>
       <div className="flex shrink-0 gap-2">
         <button
@@ -72,10 +74,10 @@ export function VersionWatcher() {
           className="btn btn-primary btn-sm"
           onClick={() => location.reload()}
         >
-          Neu laden
+          {t("nav.version.reload")}
         </button>
         <button type="button" className="btn btn-sm" onClick={dismiss}>
-          Später
+          {t("nav.version.later")}
         </button>
       </div>
     </div>

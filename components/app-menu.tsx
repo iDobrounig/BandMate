@@ -11,6 +11,7 @@ import {
   IconSettings,
 } from "@/components/icons";
 import { LogoutForm } from "@/components/logout-form";
+import { useT } from "@/lib/i18n/client";
 
 export function AppMenu({
   userName,
@@ -23,6 +24,7 @@ export function AppMenu({
   canSwitchBand: boolean;
   isAdmin: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -49,7 +51,7 @@ export function AppMenu({
     <div ref={ref} className="relative shrink-0">
       <button
         type="button"
-        aria-label="Menü"
+        aria-label={t("nav.menu.label")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -78,7 +80,7 @@ export function AppMenu({
               className={itemClass}
             >
               <IconRepeat className="size-4" />
-              Band wechseln
+              {t("nav.menu.switchBand")}
             </Link>
           )}
           <div className="my-1 h-px bg-line-soft" />
@@ -98,7 +100,7 @@ export function AppMenu({
             className={itemClass}
           >
             <IconHelp className="size-4" />
-            Hilfe
+            {t("nav.menu.help")}
           </Link>
           {isAdmin && (
             <Link
@@ -108,7 +110,7 @@ export function AppMenu({
               className={itemClass}
             >
               <IconSettings className="size-4" />
-              Einstellungen
+              {t("nav.menu.settings")}
             </Link>
           )}
           <Link
@@ -118,16 +120,16 @@ export function AppMenu({
             className={itemClass}
           >
             <IconTrash className="size-4" />
-            Papierkorb
+            {t("nav.menu.trash")}
           </Link>
           <div className="my-1 h-px bg-line-soft" />
           <LogoutForm
-            ariaLabel="Abmelden"
-            title="Abmelden"
+            ariaLabel={t("nav.menu.logout")}
+            title={t("nav.menu.logout")}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-faint transition hover:bg-raise hover:text-ink cursor-pointer"
           >
             <IconLogout className="size-4" />
-            Abmelden
+            {t("nav.menu.logout")}
           </LogoutForm>
         </div>
       )}
