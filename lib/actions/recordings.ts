@@ -10,6 +10,7 @@ import { db, uploadsDir } from "@/lib/db";
 import { attachments, songs } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import { transcodeToOpus } from "@/lib/audio-transcode";
+import { getT } from "@/lib/i18n/server";
 
 function tempExtFor(mime: string): string {
   if (mime.startsWith("audio/mp4")) return ".mp4";
@@ -27,25 +28,26 @@ function tempExtFor(mime: string): string {
 export async function saveRecording(
   formData: FormData
 ): Promise<{ error: string } | { success: string }> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const songId = Number(formData.get("songId"));
   const label = String(formData.get("label") ?? "").trim();
   const file = formData.get("file");
 
   if (!Number.isFinite(songId) || songId <= 0) {
-    return { error: "Ungültiger Song." };
+    return { error: t("songs.errors.invalidSong") };
   }
   if (!(file instanceof File) || file.size === 0) {
-    return { error: "Keine Aufnahme vorhanden." };
+    return { error: t("songs.errors.noRecording") };
   }
   if (!label) {
-    return { error: "Bitte eine Bezeichnung angeben." };
+    return { error: t("songs.errors.labelRequired") };
   }
 
   const song = await db.query.songs.findFirst({
     where: and(eq(songs.id, songId), eq(songs.bandId, bandId)),
   });
-  if (!song) return { error: "Song nicht gefunden." };
+  if (!song) return { error: t("songs.errors.songNotFound") };
 
   const tempPath = path.join(
     os.tmpdir(),
@@ -66,7 +68,7 @@ export async function saveRecording(
       // nichts (oder nichts Vollständiges) geschrieben — ignorieren
     }
     return {
-      error: err instanceof Error ? err.message : "Konvertierung fehlgeschlagen.",
+      error: err instanceof Error ? err.message : t("songs.errors.conversionFailed"),
     };
   } finally {
     try {
@@ -89,5 +91,5 @@ export async function saveRecording(
   });
 
   revalidatePath(`/songs/${songId}`);
-  return { success: "Aufnahme gespeichert." };
+  return { success: t("songs.success.recordingSaved") };
 }

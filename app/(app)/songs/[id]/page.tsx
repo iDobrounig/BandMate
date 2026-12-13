@@ -48,7 +48,7 @@ export default async function SongDetailPage({
 
   const sheetsByInstrument = new Map<string, typeof sheetFiles>();
   for (const file of sheetFiles) {
-    const key = file.instrument || "Sonstige";
+    const key = file.instrument || t("songs.detail.otherInstrument");
     sheetsByInstrument.set(key, [...(sheetsByInstrument.get(key) ?? []), file]);
   }
 
@@ -56,14 +56,13 @@ export default async function SongDetailPage({
     <div className="space-y-8">
       {upload_error && (
         <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-          Der Song ist angelegt, aber der Datei-Upload ist fehlgeschlagen. Bitte weiter
-          unten bei Noten bzw. Audio erneut versuchen.
+          {t("songs.detail.uploadError")}
         </p>
       )}
       {/* Kopf */}
       <div>
         <Link href="/songs" className="text-sm text-mute hover:text-ink">
-          ← Alle Songs
+          {t("songs.detail.back")}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -75,13 +74,15 @@ export default async function SongDetailPage({
               </span>
             </div>
             <p className="mt-1 text-mute">
-              {song.artist ?? "Interpret unbekannt"}
-              {suggestedByName ? ` · vorgeschlagen von ${suggestedByName}` : ""}
+              {song.artist ?? t("songs.detail.artistUnknown")}
+              {suggestedByName
+                ? ` · ${t("songs.detail.suggestedBy", { name: suggestedByName })}`
+                : ""}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/songs/${song.id}/bearbeiten`} className="btn">
-              <IconEdit className="size-4" /> Bearbeiten
+              <IconEdit className="size-4" /> {t("songs.detail.edit")}
             </Link>
             <DeleteSongButton
               songId={song.id}
@@ -97,19 +98,19 @@ export default async function SongDetailPage({
           <div className="mono-display flex flex-wrap items-center justify-between gap-4 text-sm sm:justify-start sm:gap-x-8">
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               <span>
-                <span className="text-faint">TEMPO </span>
+                <span className="text-faint">{t("songs.detail.tempo")} </span>
                 {song.tempoBpm ? `${song.tempoBpm} BPM` : "–"}
               </span>
               <span>
-                <span className="text-faint">TONART </span>
+                <span className="text-faint">{t("songs.detail.key")} </span>
                 {song.songKey ?? "–"}
               </span>
               <span>
-                <span className="text-faint">CAPO </span>
+                <span className="text-faint">{t("songs.detail.capo")} </span>
                 {song.capo ?? "–"}
               </span>
               <span>
-                <span className="text-faint">DAUER </span>
+                <span className="text-faint">{t("songs.detail.duration")} </span>
                 {formatDuration(song.durationSeconds)}
               </span>
             </div>
@@ -133,7 +134,7 @@ export default async function SongDetailPage({
           {/* Voting */}
           {song.status === "suggestion" && (
             <section className="card p-5">
-              <h2 className="headline mb-3 text-lg">Wollen wir den spielen?</h2>
+              <h2 className="headline mb-3 text-lg">{t("songs.detail.voteHeading")}</h2>
               <VoteButtons
                 songId={song.id}
                 myVote={myVote}
@@ -146,7 +147,7 @@ export default async function SongDetailPage({
           {/* Links / Embeds */}
           {links.length > 0 && (
             <section className="space-y-3">
-              <h2 className="headline text-lg">Anhören</h2>
+              <h2 className="headline text-lg">{t("songs.detail.listen")}</h2>
               {links.map((link) => (
                 <LinkEmbed key={link.id} link={link} />
               ))}
@@ -156,7 +157,7 @@ export default async function SongDetailPage({
           {/* Audio-Dateien */}
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="headline text-lg">Aufnahmen &amp; Audio</h2>
+              <h2 className="headline text-lg">{t("songs.detail.audioHeading")}</h2>
               <AudioRecorderButton songId={song.id} songTitle={song.title} />
             </div>
             {audioFiles.map((file) => (
@@ -176,7 +177,7 @@ export default async function SongDetailPage({
                       className="text-accent-hi hover:underline"
                       href={`/api/files/${file.id}?download=1`}
                     >
-                      Download
+                      {t("songs.detail.download")}
                     </a>
                     <DeleteAttachmentButton
                       attachmentId={file.id}
@@ -198,7 +199,7 @@ export default async function SongDetailPage({
           {/* Lyrics / Akkorde */}
           {song.lyricsChords && (
             <section>
-              <h2 className="headline mb-3 text-lg">Lyrics &amp; Akkorde</h2>
+              <h2 className="headline mb-3 text-lg">{t("songs.detail.lyricsHeading")}</h2>
               <TransposableLyrics
                 songId={song.id}
                 lyrics={song.lyricsChords}
@@ -211,7 +212,7 @@ export default async function SongDetailPage({
           {/* Notizen */}
           {song.notes && (
             <section>
-              <h2 className="headline mb-3 text-lg">Notizen</h2>
+              <h2 className="headline mb-3 text-lg">{t("songs.detail.notesHeading")}</h2>
               <div className="card p-5 text-sm whitespace-pre-wrap">{song.notes}</div>
             </section>
           )}
@@ -219,7 +220,7 @@ export default async function SongDetailPage({
           {/* Kommentare */}
           <section>
             <h2 className="headline mb-3 text-lg">
-              Bandchat
+              {t("songs.detail.chat")}
               <span className="mono-display ml-2 text-sm text-faint">
                 {comments.length}
               </span>
@@ -242,7 +243,7 @@ export default async function SongDetailPage({
                 </div>
               ))}
               {comments.length === 0 && (
-                <p className="text-sm text-faint">Noch keine Kommentare.</p>
+                <p className="text-sm text-faint">{t("songs.detail.noComments")}</p>
               )}
               <CommentForm songId={song.id} />
             </div>
@@ -253,9 +254,9 @@ export default async function SongDetailPage({
         <div className="min-w-0 space-y-8">
           {/* Übe-Status */}
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Mein Übe-Status</h2>
+            <h2 className="headline mb-3 text-lg">{t("songs.detail.myPractice")}</h2>
             <PracticePicker songId={song.id} mine={myPractice} />
-            <h3 className="label mt-5">Band-Übersicht</h3>
+            <h3 className="label mt-5">{t("songs.detail.bandOverview")}</h3>
             <ul className="space-y-1.5">
               {allUsers.map((member) => {
                 const st: PracticeState =
@@ -282,9 +283,9 @@ export default async function SongDetailPage({
 
           {/* Noten */}
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Noten</h2>
+            <h2 className="headline mb-3 text-lg">{t("songs.detail.sheetsHeading")}</h2>
             {sheetsByInstrument.size === 0 && (
-              <p className="mb-3 text-sm text-faint">Noch keine Noten hochgeladen.</p>
+              <p className="mb-3 text-sm text-faint">{t("songs.detail.noSheets")}</p>
             )}
             <div className="space-y-4">
               {[...sheetsByInstrument.entries()].map(([instrument, instrumentFiles]) => (
@@ -326,23 +327,23 @@ export default async function SongDetailPage({
 
           {/* Repertoire-Gedächtnis & Rückverweise */}
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Wo kommt der Song vor?</h2>
+            <h2 className="headline mb-3 text-lg">{t("songs.detail.usageHeading")}</h2>
             <div className="mono-display flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <span>
-                <span className="text-faint">ZULETZT GEPROBT </span>
+                <span className="text-faint">{t("songs.detail.lastRehearsed")} </span>
                 {formatDate(usage.lastRehearsedAt, t.locale)}
               </span>
               <span>
-                <span className="text-faint">ZULETZT GESPIELT </span>
+                <span className="text-faint">{t("songs.detail.lastPlayed")} </span>
                 {formatDate(usage.lastPlayedAt, t.locale)}
               </span>
             </div>
 
             <h3 className="label mt-5">
-              Auf {usage.setlists.length} Setliste{usage.setlists.length === 1 ? "" : "n"}
+              {t("songs.detail.onSetlists", { count: usage.setlists.length })}
             </h3>
             {usage.setlists.length === 0 ? (
-              <p className="text-sm text-faint">Noch auf keiner Setliste.</p>
+              <p className="text-sm text-faint">{t("songs.detail.noSetlists")}</p>
             ) : (
               <ul className="space-y-1.5">
                 {usage.setlists.map((sl) => (
@@ -362,10 +363,10 @@ export default async function SongDetailPage({
             )}
 
             <h3 className="label mt-5">
-              In {usage.agenda.length} Proben-/Gig-Agenda{usage.agenda.length === 1 ? "" : "s"}
+              {t("songs.detail.inAgendas", { count: usage.agenda.length })}
             </h3>
             {usage.agenda.length === 0 ? (
-              <p className="text-sm text-faint">Noch in keiner Agenda.</p>
+              <p className="text-sm text-faint">{t("songs.detail.noAgendas")}</p>
             ) : (
               <ul className="space-y-1.5">
                 {usage.agenda.map((ev) => (

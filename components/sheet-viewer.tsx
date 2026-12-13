@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Klappt eine Noten-Datei inline auf: PDFs über den nativen Browser-Viewer
@@ -16,6 +17,7 @@ export function SheetViewer({
   mime: string;
   name: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const url = `/api/files/${fileId}`;
 
@@ -26,7 +28,7 @@ export function SheetViewer({
         className="text-xs text-mute transition hover:text-accent-hi cursor-pointer"
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? "▾ zuklappen" : "▸ ansehen"}
+        {open ? t("songs.sheetViewer.close") : t("songs.sheetViewer.open")}
       </button>
       {open && (
         <div className="mt-2 overflow-hidden rounded-lg border border-line">
@@ -38,14 +40,14 @@ export function SheetViewer({
               aria-label={name}
             >
               <p className="p-4 text-sm text-mute">
-                Dein Browser zeigt PDFs nicht inline an.{" "}
+                {t("songs.sheetViewer.noInline")}{" "}
                 <a
                   href={url}
                   target="_blank"
                   rel="noopener"
                   className="text-accent-hi hover:underline"
                 >
-                  PDF in neuem Tab öffnen
+                  {t("songs.sheetViewer.openPdf")}
                 </a>
               </p>
             </object>

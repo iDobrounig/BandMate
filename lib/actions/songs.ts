@@ -14,6 +14,7 @@ import { notifyBand } from "@/lib/notify";
 import { songAktiv } from "@/lib/db/filters";
 import { matchesDuplicateTitle } from "@/lib/matching";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 function readSongFields(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
@@ -84,9 +85,10 @@ export async function createSong(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const fields = readSongFields(formData);
-  if (!fields.title) return { error: "Der Titel darf nicht leer sein." };
+  if (!fields.title) return { error: t("songs.errors.titleEmpty") };
 
   const [song] = await db
     .insert(songs)
@@ -145,10 +147,11 @@ export async function updateSong(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const songId = Number(formData.get("songId"));
   const fields = readSongFields(formData);
-  if (!fields.title) return { error: "Der Titel darf nicht leer sein." };
+  if (!fields.title) return { error: t("songs.errors.titleEmpty") };
 
   await db
     .update(songs)

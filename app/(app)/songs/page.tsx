@@ -23,10 +23,13 @@ const STATUS_ICON: Record<SongStatus, (p: { className?: string }) => React.React
   archived: IconArchive,
 };
 
-export const metadata = { title: "Songs" };
-
 type Search = { status?: string; q?: string; sort?: string; undo?: string };
 type Tab = "all" | SongStatus;
+
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("songs.title") };
+}
 
 export default async function SongsPage({
   searchParams,
@@ -97,13 +100,13 @@ export default async function SongsPage({
       <UndoBanner undo={params.undo} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">Songs</h1>
+          <h1 className="headline text-3xl">{t("songs.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            Vorschläge, Probenmaterial und Repertoire der Band.
+            {t("songs.intro")}
           </p>
         </div>
         <Link href="/songs/neu" className="btn btn-primary">
-          + Song vorschlagen
+          {t("songs.suggest")}
         </Link>
       </div>
 
@@ -118,7 +121,7 @@ export default async function SongsPage({
                 : "border-transparent text-mute hover:text-ink"
             }`}
           >
-            {tab === "all" ? "Alle" : t(`status.song.${tab}`)}
+            {tab === "all" ? t("songs.tabAll") : t(`status.song.${tab}`)}
             <span className="mono-display ml-1.5 text-xs text-faint">
               {counts[tab]}
             </span>
@@ -133,17 +136,17 @@ export default async function SongsPage({
           type="search"
           name="q"
           defaultValue={params.q ?? ""}
-          placeholder="Titel oder Interpret suchen …"
+          placeholder={t("songs.search")}
         />
         <select className="input w-full sm:max-w-40" name="sort" defaultValue={sort}>
-          {activeTab === "all" && <option value="status">Nach Status</option>}
-          <option value="votes">Nach Votes</option>
-          <option value="title">Nach Titel</option>
-          <option value="neueste">Neueste zuerst</option>
-          <option value="ungespielt">Am längsten nicht gespielt</option>
+          {activeTab === "all" && <option value="status">{t("songs.sort.status")}</option>}
+          <option value="votes">{t("songs.sort.votes")}</option>
+          <option value="title">{t("songs.sort.title")}</option>
+          <option value="neueste">{t("songs.sort.newest")}</option>
+          <option value="ungespielt">{t("songs.sort.unplayed")}</option>
         </select>
         <button className="btn w-full sm:w-auto" type="submit">
-          Filtern
+          {t("songs.filter")}
         </button>
       </form>
 
@@ -151,12 +154,12 @@ export default async function SongsPage({
         {list.length === 0 && (
           <div className="card p-10 text-center text-mute">
             {q
-              ? "Nichts gefunden."
+              ? t("songs.empty.search")
               : activeTab === "all"
-                ? "Noch keine Songs angelegt."
+                ? t("songs.empty.all")
                 : activeTab === "suggestion"
-                  ? "Noch keine Vorschläge — mach den ersten!"
-                  : `Noch keine Songs im Status „${t(`status.song.${activeTab}`)}".`}
+                  ? t("songs.empty.suggestion")
+                  : t("songs.empty.status", { status: t(`status.song.${activeTab}`) })}
           </div>
         )}
         {list.map((song) => {
@@ -194,7 +197,7 @@ export default async function SongsPage({
                         ? "text-red-400"
                         : "text-faint"
                   }`}
-                  title={`${song.upvotes}× dafür, ${song.downvotes}× dagegen`}
+                  title={t("songs.list.votesTitle", { up: song.upvotes, down: song.downvotes })}
                 >
                   {score > 0 ? `+${score}` : score}
                 </div>
@@ -206,41 +209,41 @@ export default async function SongsPage({
                     {song.artist ?? "—"}
                     {song.suggestedByName &&
                     (activeTab === "suggestion" || activeTab === "all")
-                      ? ` · Vorschlag von ${song.suggestedByName}`
+                      ? ` · ${t("songs.list.suggestedBy", { name: song.suggestedByName })}`
                       : ""}
                   </span>
                   <span className="sm:hidden text-xs text-faint">
                     {song.tempoBpm && ` · ${song.tempoBpm} BPM`}
                     {song.songKey && ` · ${song.songKey}`}
-                    {song.capo && ` (Capo ${song.capo})`}
+                    {song.capo && ` (${t("songs.list.capo", { capo: song.capo })})`}
                   </span>
                 </p>
               </div>
               <div className="mono-display hidden shrink-0 gap-4 text-xs text-mute sm:flex">
-                {song.tempoBpm && <span title="Tempo">{song.tempoBpm} BPM</span>}
-                {song.songKey && <span title="Tonart">{song.songKey}</span>}
+                {song.tempoBpm && <span title={t("songs.list.tempo")}>{song.tempoBpm} BPM</span>}
+                {song.songKey && <span title={t("songs.list.key")}>{song.songKey}</span>}
                 {song.durationSeconds && (
-                  <span title="Dauer">{formatDuration(song.durationSeconds)}</span>
+                  <span title={t("songs.list.duration")}>{formatDuration(song.durationSeconds)}</span>
                 )}
               </div>
               <div className="flex shrink-0 gap-3 text-xs text-faint">
                 {song.audioCount > 0 && (
-                  <span className="inline-flex items-center gap-1" title="Audio-Dateien">
+                  <span className="inline-flex items-center gap-1" title={t("songs.list.audioFiles")}>
                     <IconMusicNote className="size-3.5" /> {song.audioCount}
                   </span>
                 )}
                 {song.sheetCount > 0 && (
-                  <span className="inline-flex items-center gap-1" title="Noten">
+                  <span className="inline-flex items-center gap-1" title={t("songs.list.sheets")}>
                     <IconSheet className="size-3.5" /> {song.sheetCount}
                   </span>
                 )}
                 {song.commentCount > 0 && (
-                  <span className="inline-flex items-center gap-1" title="Kommentare">
+                  <span className="inline-flex items-center gap-1" title={t("songs.list.comments")}>
                     <IconComment className="size-3.5" /> {song.commentCount}
                   </span>
                 )}
                 {song.readyCount > 0 && (
-                  <span title="Mitglieder, die den Song können" className="text-emerald-400">
+                  <span title={t("songs.list.readyMembers")} className="text-emerald-400">
                     ✓ {song.readyCount}
                   </span>
                 )}

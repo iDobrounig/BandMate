@@ -63,7 +63,7 @@ export function SongForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="sf-title">Titel *</label>
+          <label className="label" htmlFor="sf-title">{t("songs.form.titleLabel")}</label>
           <input
             id="sf-title"
             className="input text-lg"
@@ -75,7 +75,7 @@ export function SongForm({
           />
           {!isEdit && duplicates.length > 0 && (
             <div className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
-              <p className="mb-2">Gibt&apos;s schon:</p>
+              <p className="mb-2">{t("songs.form.duplicates")}</p>
               <ul className="mb-3 space-y-1">
                 {duplicates.map((d) => (
                   <li key={d.id}>
@@ -99,13 +99,13 @@ export function SongForm({
                   onChange={(e) => setConfirmed(e.target.checked)}
                   className="size-4 accent-(--color-accent)"
                 />
-                Trotzdem anlegen
+                {t("songs.form.createAnyway")}
               </label>
             </div>
           )}
         </div>
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="sf-artist">Interpret / Original</label>
+          <label className="label" htmlFor="sf-artist">{t("songs.form.artist")}</label>
           <input
             id="sf-artist"
             className="input"
@@ -114,7 +114,7 @@ export function SongForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="sf-tempo">Tempo (BPM)</label>
+          <label className="label" htmlFor="sf-tempo">{t("songs.form.tempo")}</label>
           <input
             id="sf-tempo"
             className="input mono-display"
@@ -127,17 +127,17 @@ export function SongForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="sf-key">Tonart</label>
+          <label className="label" htmlFor="sf-key">{t("songs.form.key")}</label>
           <input
             id="sf-key"
             className="input mono-display"
             name="songKey"
             defaultValue={song?.songKey ?? ""}
-            placeholder="z.B. Am, G-Dur"
+            placeholder={t("songs.form.keyPlaceholder")}
           />
         </div>
         <div>
-          <label className="label" htmlFor="sf-capo">Capo (Bund)</label>
+          <label className="label" htmlFor="sf-capo">{t("songs.form.capo")}</label>
           <input
             id="sf-capo"
             className="input mono-display"
@@ -149,7 +149,7 @@ export function SongForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="sf-duration">Dauer (min:sek)</label>
+          <label className="label" htmlFor="sf-duration">{t("songs.form.duration")}</label>
           <input
             id="sf-duration"
             className="input mono-display"
@@ -164,7 +164,7 @@ export function SongForm({
       </div>
 
       <div>
-        <h3 className="label">Links (YouTube, Spotify, Tabs, …)</h3>
+        <h3 className="label">{t("songs.form.links")}</h3>
         <div className="space-y-3">
           {linkRows.map((row) => (
             <div key={row.id} className="flex flex-col gap-2 border-b border-line-soft/40 pb-3 sm:flex-row sm:border-0 sm:pb-0">
@@ -180,14 +180,14 @@ export function SongForm({
                   className="input flex-1"
                   name="linkLabel"
                   defaultValue={row.label}
-                  placeholder="Bezeichnung (optional)"
+                  placeholder={t("songs.form.linkLabelPlaceholder")}
                 />
                 {linkRows.length > 1 && (
                   <button
                     type="button"
                     className="btn btn-sm btn-danger self-center px-3"
                     onClick={() => removeRow(row.id)}
-                    title="Link entfernen"
+                    title={t("songs.form.removeLink")}
                   >
                     <IconClose className="size-3.5" />
                   </button>
@@ -197,14 +197,14 @@ export function SongForm({
           ))}
         </div>
         <button type="button" className="btn btn-sm mt-2" onClick={addRow}>
-          + weiterer Link
+          {t("songs.form.addLink")}
         </button>
       </div>
 
       {!isEdit && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="sf-audio">Audio-Datei (optional)</label>
+            <label className="label" htmlFor="sf-audio">{t("songs.form.audioFile")}</label>
             <input
               id="sf-audio"
               className="input"
@@ -212,10 +212,10 @@ export function SongForm({
               type="file"
               accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*"
             />
-            <p className="mt-1 text-xs text-faint">MP3, M4A, WAV … max. 50 MB</p>
+            <p className="mt-1 text-xs text-faint">{t("songs.form.audioHint")}</p>
           </div>
           <div>
-            <label className="label" htmlFor="sf-sheet">Noten (optional)</label>
+            <label className="label" htmlFor="sf-sheet">{t("songs.form.sheetFile")}</label>
             <input
               id="sf-sheet"
               className="input"
@@ -227,8 +227,8 @@ export function SongForm({
               className="input mt-2"
               name="sheetInstrument"
               list="instruments-song"
-              placeholder="Für welches Instrument?"
-              aria-label="Für welches Instrument?"
+              placeholder={t("songs.form.sheetInstrument")}
+              aria-label={t("songs.form.sheetInstrument")}
             />
             <datalist id="instruments-song">
               {instrumentSuggestions.map((i) => (
@@ -240,34 +240,34 @@ export function SongForm({
       )}
 
       <div>
-        <label className="label" htmlFor="sf-lyrics">Lyrics / Akkorde</label>
+        <label className="label" htmlFor="sf-lyrics">{t("songs.form.lyrics")}</label>
         <textarea
           id="sf-lyrics"
           className="input mono-display min-h-48 text-sm leading-relaxed"
           name="lyricsChords"
           defaultValue={song?.lyricsChords ?? ""}
-          placeholder={"[Verse]\nAm        F         C\nBeispieltext …"}
+          placeholder={t("songs.form.lyricsPlaceholder")}
         />
       </div>
 
       <div>
-        <label className="label" htmlFor="sf-notes">Notizen</label>
+        <label className="label" htmlFor="sf-notes">{t("songs.form.notes")}</label>
         <textarea
           id="sf-notes"
           className="input min-h-20"
           name="notes"
           defaultValue={song?.notes ?? ""}
-          placeholder="z.B. Arrangement-Ideen, wer singt, …"
+          placeholder={t("songs.form.notesPlaceholder")}
         />
       </div>
 
       <FormMsg state={state} />
       <div className="flex gap-3">
         <SubmitButton
-          pendingText={isEdit ? "Speichern …" : "Anlegen …"}
+          pendingText={isEdit ? t("songs.form.saving") : t("songs.form.creating")}
           disabled={blockedByDuplicates}
         >
-          {isEdit ? "Änderungen speichern" : "Song vorschlagen"}
+          {isEdit ? t("songs.form.saveEdit") : t("songs.form.saveNew")}
         </SubmitButton>
       </div>
     </form>

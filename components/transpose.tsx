@@ -5,6 +5,7 @@ import { transposeLyrics, transposeKey, capoShapeLyrics, capoShapeKey } from "@/
 import { saveTransposedLyrics } from "@/lib/actions/songs";
 import { useCapoOffset } from "@/lib/hooks/use-capo-offset";
 import { CapoSelect } from "@/components/capo-control";
+import { useT } from "@/lib/i18n/client";
 
 export function TransposableLyrics({
   songId,
@@ -17,6 +18,7 @@ export function TransposableLyrics({
   songKey: string | null;
   capo?: number | null;
 }) {
+  const t = useT();
   const { offset, capoFret, capoMode, bumpSemitone, setCapo, reset } = useCapoOffset();
   const [pending, startTransition] = useTransition();
 
@@ -34,10 +36,16 @@ export function TransposableLyrics({
   const save = () => {
     if (
       !confirm(
-        `Lyrics dauerhaft um ${offset > 0 ? "+" : ""}${offset} Halbtöne transponieren?` +
-          (shownKey && shownKey !== songKey
-            ? ` Die Tonart wird zu „${shownKey}".`
-            : "")
+        shownKey && shownKey !== songKey
+          ? t("songs.transpose.confirmKey", {
+              count: Math.abs(offset),
+              offset: `${offset > 0 ? "+" : ""}${offset}`,
+              key: shownKey,
+            })
+          : t("songs.transpose.confirm", {
+              count: Math.abs(offset),
+              offset: `${offset > 0 ? "+" : ""}${offset}`,
+            })
       )
     )
       return;
@@ -50,7 +58,7 @@ export function TransposableLyrics({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="label mb-0">Transponieren</span>
+        <span className="label mb-0">{t("songs.transpose.label")}</span>
         <button
           type="button"
           className="btn btn-sm"
@@ -76,17 +84,17 @@ export function TransposableLyrics({
         <CapoSelect capoFret={capoFret} onChange={setCapo} />
         {capo != null && capo > 0 && !capoMode && (
           <button type="button" className="btn btn-sm" onClick={() => setCapo(capo)}>
-            Griffe (Capo {capo})
+            {t("songs.transpose.fretShapes", { capo })}
           </button>
         )}
 
         {capoMode ? (
           <>
             <span className="mono-display text-sm text-accent-hi">
-              Griffe bei Capo {capoFret}
+              {t("songs.transpose.shapesAt", { fret: capoFret })}
             </span>
             <button type="button" className="btn btn-sm" onClick={reset}>
-              Klingend anzeigen
+              {t("songs.transpose.showSounding")}
             </button>
           </>
         ) : (
@@ -96,7 +104,7 @@ export function TransposableLyrics({
                 <span className="mono-display text-sm text-mute">→ {shownKey}</span>
               )}
               <button type="button" className="btn btn-sm" onClick={reset}>
-                ↺ Original
+                {t("songs.transpose.original")}
               </button>
               <button
                 type="button"
@@ -104,7 +112,7 @@ export function TransposableLyrics({
                 disabled={pending}
                 onClick={save}
               >
-                {pending ? "Speichert …" : "Transponierung speichern"}
+                {pending ? t("songs.transpose.saving") : t("songs.transpose.save")}
               </button>
             </>
           )

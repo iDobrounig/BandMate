@@ -6,6 +6,7 @@ import { saveRecording } from "@/lib/actions/recordings";
 import { formatIsoDateTime } from "@/lib/format";
 import { RECORDING_BITRATE_KBPS, RECORDING_MAX_MS } from "@/lib/constants";
 import { IconMic, IconStop, IconClose } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 type Step = "idle" | "recording" | "review" | "saving";
 
@@ -42,12 +43,13 @@ export function AudioRecorderButton({
   songId: number;
   songTitle: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="btn" onClick={() => setOpen(true)}>
         <IconMic className="size-4" />
-        Aufnehmen
+        {t("songs.recorder.button")}
       </button>
       {open && (
         <AudioRecorderOverlay
@@ -69,6 +71,7 @@ function AudioRecorderOverlay({
   songTitle: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -140,9 +143,7 @@ function AudioRecorderOverlay({
       autoStopRef.current = setTimeout(() => recorder.stop(), RECORDING_MAX_MS);
       setStep("recording");
     } catch {
-      setError(
-        "Kein Zugriff aufs Mikrofon. Bitte Berechtigung erteilen und erneut versuchen."
-      );
+      setError(t("songs.recorder.noMic"));
     }
   };
 
@@ -192,17 +193,17 @@ function AudioRecorderOverlay({
         type="button"
         onClick={cleanupAndClose}
         className="absolute right-4 top-4 rounded-lg p-2 text-mute hover:text-ink"
-        aria-label="Schließen"
+        aria-label={t("songs.recorder.close")}
       >
         <IconClose className="size-5" />
       </button>
 
       <div className="card w-full max-w-sm p-8 text-center">
-        <h2 className="headline mb-8 text-lg">Aufnahme</h2>
+        <h2 className="headline mb-8 text-lg">{t("songs.recorder.heading")}</h2>
 
         {!supported && (
           <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-            Dieser Browser unterstützt keine Audio-Aufnahme.
+            {t("songs.recorder.unsupported")}
           </p>
         )}
 
@@ -212,13 +213,13 @@ function AudioRecorderOverlay({
               type="button"
               onClick={start}
               className="mx-auto flex size-32 items-center justify-center rounded-full bg-red-500/20 transition hover:bg-red-500/25"
-              aria-label="Aufnahme starten"
+              aria-label={t("songs.recorder.start")}
             >
               <span className="flex size-24 items-center justify-center rounded-full bg-red-500 text-panel shadow-[0_0_40px_rgba(239,68,68,0.45)]">
                 <IconMic className="size-10" />
               </span>
             </button>
-            <p className="mt-6 text-sm text-mute">Zum Starten tippen</p>
+            <p className="mt-6 text-sm text-mute">{t("songs.recorder.tapToStart")}</p>
             {error && (
               <p className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                 {error}
@@ -241,7 +242,7 @@ function AudioRecorderOverlay({
               type="button"
               onClick={stop}
               className="mx-auto mt-8 flex size-16 items-center justify-center rounded-full bg-red-500/20 hover:bg-red-500/30"
-              aria-label="Aufnahme stoppen"
+              aria-label={t("songs.recorder.stop")}
             >
               <span className="flex size-12 items-center justify-center rounded-full bg-red-500 text-panel">
                 <IconStop className="size-5" />
@@ -255,7 +256,7 @@ function AudioRecorderOverlay({
             {audioUrl && <audio controls src={audioUrl} className="w-full" />}
             <div>
               <label className="label" htmlFor="recording-label">
-                Bezeichnung
+                {t("songs.recorder.label")}
               </label>
               <input
                 id="recording-label"
@@ -267,7 +268,7 @@ function AudioRecorderOverlay({
             </div>
             {blob && blob.size > SIZE_WARN_BYTES && (
               <p className="text-xs text-amber-300">
-                Große Aufnahme — Speichern kann etwas dauern.
+                {t("songs.recorder.large")}
               </p>
             )}
             {error && (
@@ -282,7 +283,7 @@ function AudioRecorderOverlay({
                 onClick={discard}
                 disabled={step === "saving"}
               >
-                Verwerfen
+                {t("songs.recorder.discard")}
               </button>
               <button
                 type="button"
@@ -290,7 +291,7 @@ function AudioRecorderOverlay({
                 onClick={save}
                 disabled={step === "saving" || !label.trim()}
               >
-                {step === "saving" ? "Speichert …" : "Speichern"}
+                {step === "saving" ? t("songs.recorder.saving") : t("songs.recorder.save")}
               </button>
             </div>
           </div>

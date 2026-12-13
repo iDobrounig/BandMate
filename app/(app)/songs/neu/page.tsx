@@ -1,17 +1,22 @@
 import { requireUser } from "@/lib/auth";
 import { SongForm } from "@/components/song-form";
 import { instrumentSuggestions } from "@/lib/instruments";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Song vorschlagen" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("songs.new.title") };
+}
 
 export default async function NeuerSongPage() {
   await requireUser();
+  const t = await getT();
 
   return (
     <div className="max-w-2xl">
-      <h1 className="headline text-3xl">Song vorschlagen</h1>
+      <h1 className="headline text-3xl">{t("songs.new.title")}</h1>
       <p className="mt-1 text-sm text-mute">
-        Nur der Titel ist Pflicht — alles andere kann die Band später ergänzen.
+        {t("songs.new.intro")}
       </p>
       <div className="card mt-8 p-6">
         <SongForm instrumentSuggestions={instrumentSuggestions()} />

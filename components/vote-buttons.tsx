@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { setVote } from "@/lib/actions/interactions";
+import { useT } from "@/lib/i18n/client";
 import { IconThumbsUp, IconThumbsDown } from "@/components/icons";
 
 export function VoteButtons({
@@ -15,6 +16,7 @@ export function VoteButtons({
   upvoters: string[];
   downvoters: string[];
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
 
   const vote = (value: 1 | -1) =>
@@ -26,7 +28,11 @@ export function VoteButtons({
         type="button"
         disabled={pending}
         onClick={() => vote(1)}
-        title={upvoters.length ? `Dafür: ${upvoters.join(", ")}` : "Dafür stimmen"}
+        title={
+          upvoters.length
+            ? t("songs.vote.forTitle", { names: upvoters.join(", ") })
+            : t("songs.vote.forAction")
+        }
         className={`btn ${
           myVote === 1
             ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
@@ -41,7 +47,9 @@ export function VoteButtons({
         disabled={pending}
         onClick={() => vote(-1)}
         title={
-          downvoters.length ? `Dagegen: ${downvoters.join(", ")}` : "Dagegen stimmen"
+          downvoters.length
+            ? t("songs.vote.againstTitle", { names: downvoters.join(", ") })
+            : t("songs.vote.againstAction")
         }
         className={`btn ${
           myVote === -1 ? "border-red-500/60 bg-red-500/15 text-red-300" : ""

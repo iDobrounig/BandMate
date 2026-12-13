@@ -14,6 +14,7 @@ import { requireBandContext } from "@/lib/auth";
 import { oneOf } from "@/lib/security";
 import { notifyBand } from "@/lib/notify";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 /** Prüft, ob der Song zur Band gehört — Voraussetzung für jede Interaktion. */
 async function songInBand(songId: number, bandId: number): Promise<boolean> {
@@ -62,16 +63,17 @@ export async function addComment(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const songId = Number(formData.get("songId"));
   const body = String(formData.get("body") ?? "").trim();
-  if (!body) return { error: "Der Kommentar darf nicht leer sein." };
-  if (body.length > 2000) return { error: "Kommentar ist zu lang (max. 2000 Zeichen)." };
+  if (!body) return { error: t("songs.errors.commentEmpty") };
+  if (body.length > 2000) return { error: t("songs.errors.commentTooLong") };
 
   const song = await db.query.songs.findFirst({
     where: and(eq(songs.id, songId), eq(songs.bandId, bandId)),
   });
-  if (!song) return { error: "Song nicht gefunden." };
+  if (!song) return { error: t("songs.errors.songNotFound") };
 
   await db.insert(comments).values({ songId, userId: user.id, body });
 
@@ -92,7 +94,7 @@ export async function addComment(
   }
 
   revalidatePath(`/songs/${songId}`);
-  return { success: "Kommentar gesendet." };
+  return { success: t("songs.success.commentSent") };
 }
 
 export async function deleteComment(commentId: number) {

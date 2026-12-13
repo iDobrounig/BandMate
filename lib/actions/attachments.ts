@@ -7,11 +7,13 @@ import { attachments, songs } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import { saveUpload } from "@/lib/files";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 export async function uploadAttachment(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const songId = Number(formData.get("songId"));
   const kind = formData.get("kind") === "audio" ? "audio" : "sheet";
@@ -19,25 +21,25 @@ export async function uploadAttachment(
   const file = formData.get("file");
 
   if (!(file instanceof File) || file.size === 0) {
-    return { error: "Bitte eine Datei auswählen." };
+    return { error: t("songs.errors.chooseFile") };
   }
   if (kind === "sheet" && !instrument) {
-    return { error: "Bitte angeben, für welches Instrument die Noten sind." };
+    return { error: t("songs.errors.instrumentRequired") };
   }
 
   const song = await db.query.songs.findFirst({
     where: and(eq(songs.id, songId), eq(songs.bandId, bandId)),
   });
-  if (!song) return { error: "Song nicht gefunden." };
+  if (!song) return { error: t("songs.errors.songNotFound") };
 
   try {
     await saveUpload({ file, songId, kind, instrument, userId: user.id });
   } catch (err) {
-    return { error: err instanceof Error ? err.message : "Upload fehlgeschlagen." };
+    return { error: err instanceof Error ? err.message : t("songs.errors.uploadFailed") };
   }
 
   revalidatePath(`/songs/${songId}`);
-  return { success: "Datei hochgeladen." };
+  return { success: t("songs.success.fileUploaded") };
 }
 
 /**

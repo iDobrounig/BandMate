@@ -3,12 +3,14 @@
 import { useRef, useState } from "react";
 import { useMetronome } from "@/lib/use-metronome";
 import { IconClose } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Web-Audio-Metronom mit Tap-Tempo. Der Scheduler steckt im Hook
  * `useMetronome`; hier bleibt nur die BPM-/Tap-Bedienung.
  */
 export function Metronome({ initialBpm }: { initialBpm: number | null }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [bpm, setBpm] = useState(initialBpm ?? 120);
   const { running, beatFlash, start, stop } = useMetronome(bpm);
@@ -32,7 +34,7 @@ export function Metronome({ initialBpm }: { initialBpm: number | null }) {
   if (!open) {
     return (
       <button type="button" className="btn" onClick={() => setOpen(true)}>
-        ◔ Metronom
+        {t("songs.metronome.open")}
         {initialBpm ? (
           <span className="mono-display text-xs text-mute">{initialBpm} BPM</span>
         ) : null}
@@ -47,7 +49,7 @@ export function Metronome({ initialBpm }: { initialBpm: number | null }) {
         onClick={running ? stop : start}
         className={`btn ${running ? "border-accent bg-accent/20 text-accent-hi" : "btn-primary"}`}
       >
-        {running ? "■ Stopp" : "▶ Start"}
+        {running ? t("songs.metronome.stop") : t("songs.metronome.start")}
       </button>
       <div className="flex items-center gap-1">
         <button type="button" className="btn btn-sm" onClick={() => setBpm((b) => Math.max(20, b - 5))}>
@@ -71,15 +73,15 @@ export function Metronome({ initialBpm }: { initialBpm: number | null }) {
           +5
         </button>
       </div>
-      <button type="button" className="btn" onClick={tap} title="Im Takt tippen">
-        Tap
+      <button type="button" className="btn" onClick={tap} title={t("songs.metronome.tapTitle")}>
+        {t("songs.metronome.tap")}
       </button>
       {initialBpm && bpm !== initialBpm && (
         <button
           type="button"
           className="btn btn-sm"
           onClick={() => setBpm(initialBpm)}
-          title="Zurück zum Song-Tempo"
+          title={t("songs.metronome.resetTitle")}
         >
           ↺ {initialBpm}
         </button>
@@ -91,7 +93,7 @@ export function Metronome({ initialBpm }: { initialBpm: number | null }) {
           stop();
           setOpen(false);
         }}
-        title="Metronom schließen"
+        title={t("songs.metronome.closeTitle")}
       >
         <IconClose className="size-4" />
       </button>

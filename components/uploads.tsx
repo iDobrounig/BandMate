@@ -5,6 +5,7 @@ import { uploadAttachment, deleteAttachment } from "@/lib/actions/attachments";
 import { restoreItem } from "@/lib/actions/trash";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
@@ -17,6 +18,7 @@ export function UploadForm({
   kind: "audio" | "sheet";
   instrumentSuggestions: string[];
 }) {
+  const t = useT();
   const [state, action] = useActionState(uploadAttachment, initial);
 
   return (
@@ -41,7 +43,7 @@ export function UploadForm({
               className="input max-w-48"
               name="instrument"
               list={`instruments-upload-${songId}`}
-              placeholder="Instrument *"
+              placeholder={t("songs.uploads.instrument")}
               required
             />
             <datalist id={`instruments-upload-${songId}`}>
@@ -51,14 +53,12 @@ export function UploadForm({
             </datalist>
           </>
         )}
-        <SubmitButton className="btn" pendingText="Lädt hoch …">
-          Hochladen
+        <SubmitButton className="btn" pendingText={t("songs.uploads.uploading")}>
+          {t("songs.uploads.submit")}
         </SubmitButton>
       </div>
       <p className="text-xs text-faint">
-        {kind === "audio"
-          ? "MP3, M4A, WAV, OGG, FLAC — max. 50 MB"
-          : "PDF oder Bild — max. 20 MB"}
+        {kind === "audio" ? t("songs.uploads.audioHint") : t("songs.uploads.sheetHint")}
       </p>
       <FormMsg state={state} />
     </form>
@@ -77,13 +77,14 @@ export function DeleteAttachmentButton({
   attachmentId: number;
   name: string;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [geloescht, setGeloescht] = useState(false);
 
   if (geloescht) {
     return (
       <span className="flex items-center gap-2 text-xs text-faint">
-        im Papierkorb
+        {t("songs.uploads.inTrash")}
         <button
           type="button"
           disabled={pending}
@@ -95,7 +96,7 @@ export function DeleteAttachmentButton({
             })
           }
         >
-          Rückgängig
+          {t("songs.uploads.undo")}
         </button>
       </span>
     );
@@ -107,14 +108,14 @@ export function DeleteAttachmentButton({
       disabled={pending}
       className="link-danger text-xs"
       onClick={() => {
-        if (confirm(`„${name}" in den Papierkorb legen?`))
+        if (confirm(t("songs.uploads.confirmDelete", { name })))
           startTransition(async () => {
             await deleteAttachment(attachmentId);
             setGeloescht(true);
           });
       }}
     >
-      löschen
+      {t("songs.uploads.delete")}
     </button>
   );
 }
