@@ -77,6 +77,7 @@ export async function updateProfile(
     .toLowerCase();
   const instrument = String(formData.get("instrument") ?? "").trim();
   const digestEnabled = formData.get("digestEnabled") === "on";
+  const newLocale = readLocaleForm(formData);
 
   if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
@@ -89,7 +90,7 @@ export async function updateProfile(
   // Name/E-Mail/Digest sind global; das Instrument gehört zur aktiven Band.
   await db
     .update(users)
-    .set({ name, email, digestEnabled, locale: readLocaleForm(formData) })
+    .set({ name, email, digestEnabled, locale: newLocale })
     .where(eq(users.id, user.id));
   await db
     .update(bandMembers)
@@ -104,7 +105,8 @@ export async function updateProfile(
   }
 
   revalidatePath("/", "layout");
-  return { success: t("auth.success.profileSaved") };
+  // Bestätigung gleich in der neu gewählten Sprache.
+  return { success: createT(resolveLocale(newLocale))("auth.success.profileSaved") };
 }
 
 export async function changePassword(

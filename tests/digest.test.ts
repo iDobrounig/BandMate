@@ -101,6 +101,25 @@ describe("buildDigest — Sprache und Mehrzahl", () => {
     expect(zwei.details).toContain("2 Vorschläge warten auf deine Stimme");
   });
 
+  it("Agenda-Songs: 1 Agenda-Song / 2 Agenda-Songs", () => {
+    const agenda = (n: number): TodoData => ({
+      ...leererTodo,
+      ungeuebteAgenda: [
+        {
+          eventId: 1,
+          eventTitle: "Probe",
+          date: "2026-08-01",
+          songs: Array.from({ length: n }, (_, i) => ({ id: i + 1, title: `S${i + 1}` })),
+        },
+      ],
+      gesamt: 1,
+    });
+    const eins = buildDigest("Anna", leerGathered, agenda(1), "https://x")!;
+    expect(eins.details!.some((d) => d.includes("1 Agenda-Song, den du noch nicht kannst"))).toBe(true);
+    const zwei = buildDigest("Anna", leerGathered, agenda(2), "https://x")!;
+    expect(zwei.details!.some((d) => d.includes("2 Agenda-Songs, die du noch nicht kannst"))).toBe(true);
+  });
+
   it("Englisch: Betreff, Anrede, Datum und Mehrzahl", () => {
     const en = createT("en");
     const g: GatheredContent = {

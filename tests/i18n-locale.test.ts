@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { localeForNewAccount, readLocaleForm } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/dictionaries";
 import { updateProfile } from "@/lib/actions/auth";
 import { anlegen } from "./helpers/fixtures";
 
@@ -80,8 +81,15 @@ describe("users.locale", () => {
     };
     const read = async () =>
       (await db.select().from(users).where(eq(users.id, user.id)))[0].locale;
-    expect((await submit("en")).error).toBeUndefined();
+    const en = await submit("en");
+    expect(en.error).toBeUndefined();
+    expect(en.success).toBe("Profile saved.");
     expect(await read()).toBe("en");
+    // Wechsel zurück: Bestätigung wieder in der (neuen) Sprache Deutsch
+    ctx.current = { user: { ...user, locale: "en" }, bandId: f.band.id };
+    const de = await submit("de");
+    expect(de.success).toBe(createT("de")("auth.success.profileSaved"));
+    expect(await read()).toBe("de");
     await submit("");
     expect(await read()).toBeNull();
     await submit("fr");

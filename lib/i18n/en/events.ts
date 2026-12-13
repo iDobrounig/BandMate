@@ -7,7 +7,7 @@ export const events: Dictionary["events"] = {
   newTitle: "New event",
   newIntro: "Rehearsal or gig — only title and date are required.",
   editTitle: "Edit event",
-  editHeading: 'Edit "{title}"',
+  editHeading: 'Edit “{title}”',
   editSeriesNote: "Changes only affect this single event, not the series.",
   backToEvent: "← Back to event",
   timeAt: "{time}",
@@ -84,7 +84,7 @@ export const events: Dictionary["events"] = {
   },
   seriesEdit: {
     title: "Edit series",
-    heading: 'Edit series "{title}"',
+    heading: 'Edit series “{title}”',
     affects: {
       one: "Affects {count} upcoming event of the series.",
       other: "Affects {count} upcoming events of the series.",

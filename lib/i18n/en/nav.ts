@@ -6,7 +6,7 @@ export const nav: Dictionary["nav"] = {
   setlists: "Setlists",
   events: "Events",
   members: "Members",
-  equipment: "Gear",
+  equipment: "Equipment",
   menu: {
     label: "Menu",
     switchBand: "Switch band",

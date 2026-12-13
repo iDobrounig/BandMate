@@ -60,7 +60,9 @@ Voting, Setlisten, Termine. Feature-Stand & Roadmap: `FEATURES.md`. Setup/Deploy
   geworfene Fehler als `LocalizedError`. **R8:** Client-erreichbare Module dürfen
   `lib/i18n/dictionaries` nicht importieren (sonst landen alle Sprachen im Bundle; Wächter-Test
   `tests/i18n-client-bundle.test.ts`). Prüfen: `npm run i18n:check` (0 Treffer). Spec:
-  `docs/superpowers/specs/2026-12-13-i18n-design.md`.
+  `docs/superpowers/specs/2026-12-13-i18n-design.md`. Das Root-Layout serialisiert das aktive
+  Wörterbuch in jeden Full-Page-Load (~46 KB roh / ~15 KB gzip): Wörterbücher schlank halten,
+  vor großen Fließtexten ein Aufteilen in Client-/Server-Teile prüfen.
 
 ## Stolperfallen (bereits erlebt)
 

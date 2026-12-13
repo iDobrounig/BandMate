@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { getT } from "@/lib/i18n/server";
 import { fileSecurityHeaders } from "@/lib/security";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,17 +12,18 @@ export async function GET(
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> }
 ) {
+  const t = await getT();
   const user = await currentUser();
-  if (!user) return new Response("Nicht angemeldet", { status: 401 });
+  if (!user) return new Response(t("errors.file.notLoggedIn"), { status: 401 });
 
   const { id } = await ctx.params;
   const bandIds = (await fetchMemberships(user.id)).map((m) => m.bandId);
   const attachment = await fetchServableEquipmentAttachment(Number(id), bandIds);
-  if (!attachment) return new Response("Nicht gefunden", { status: 404 });
+  if (!attachment) return new Response(t("errors.file.notFound"), { status: 404 });
 
   const filePath = equipmentAttachmentPath(attachment.equipmentId, attachment.storedName);
   if (!fs.existsSync(filePath)) {
-    return new Response("Datei fehlt auf dem Server", { status: 404 });
+    return new Response(t("errors.file.missing"), { status: 404 });
   }
   const stat = fs.statSync(filePath);
 

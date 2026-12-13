@@ -101,6 +101,10 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Die Instanz-Standardsprache se
 3. `npx tsc --noEmit` zeigt jeden fehlenden Schlüssel; die Tests prüfen zusätzlich, dass die Platzhalter (`{name}`) und Mehrzahlformen (`{ one, other }`) zum Deutschen passen.
 4. `npm run i18n:check` findet hartkodierte UI-Texte im Code (muss 0 Treffer liefern).
 
+Hinweis: Mehrzahlformen kennen derzeit nur `one`/`other` (`PluralForms` in `lib/i18n/translate.ts`). Sprachen mit mehr Plural-Kategorien brauchen zuerst eine Erweiterung dieses Typs.
+
+## Daten
+
 
 Alle persistenten Daten liegen in `data/` (per `DATA_DIR` konfigurierbar):
 

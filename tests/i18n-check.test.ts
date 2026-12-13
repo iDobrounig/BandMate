@@ -15,6 +15,18 @@ describe("findGermanLiterals", () => {
     expect(r[0].line).toBe(2);
   });
 
+  it("prüft Wörter ohne Beachtung der Groß-/Kleinschreibung, nur ganze Wörter", () => {
+    expect(findGermanLiterals('x = "Nicht gefunden";')).toHaveLength(1);
+    expect(findGermanLiterals('x = "Datei fehlt";')).toHaveLength(1);
+    expect(findGermanLiterals('x = "seite";')).toHaveLength(1);
+    expect(findGermanLiterals('x = "/termine/edit";')).toHaveLength(0);
+  });
+
+  it("ignoriert Variablennamen in Template-Platzhaltern", () => {
+    expect(findGermanLiterals("x = `/termine/${termin.id}`;")).toHaveLength(0);
+    expect(findGermanLiterals("x = `Noch ${termin.id}`;")).toHaveLength(1);
+  });
+
   it("meldet Strings in Backticks und einfachen Anführungszeichen", () => {
     expect(findGermanLiterals("x = `Noch nichts da`;")).toHaveLength(1);
     expect(findGermanLiterals("x = 'Speichern';")).toHaveLength(1);

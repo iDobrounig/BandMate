@@ -11,7 +11,7 @@ import path from "node:path";
 
 const GERMAN_CHARS = /[äöüÄÖÜß]/;
 const GERMAN_WORDS =
-  /(?<![\p{L}\p{N}_-])(Bitte|Speichern|Abbrechen|Löschen|Keine|Noch|nicht|und|oder|Termin|Mitglied)(?![\p{L}\p{N}_-])/u;
+  /(?<![\p{L}\p{N}_-])(Bitte|Speichern|Abbrechen|Löschen|Keine|Noch|nicht|und|oder|Termin|Mitglied|Datei|Nicht|Seite|gefunden)(?![\p{L}\p{N}_-])/iu;
 
 export type Literal = { line: number; text: string };
 
@@ -53,7 +53,9 @@ function stripComments(src: string): string {
 }
 
 function isGerman(text: string): boolean {
-  return GERMAN_CHARS.test(text) || GERMAN_WORDS.test(text);
+  // Platzhalter-Ausdrücke (`${termin.id}`) sind Code, kein Text — Variablennamen nicht prüfen.
+  const prose = text.replace(/\$\{[^}]*\}/g, " ");
+  return GERMAN_CHARS.test(prose) || GERMAN_WORDS.test(prose);
 }
 
 export function findGermanLiterals(source: string): Literal[] {

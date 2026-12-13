@@ -10,7 +10,8 @@ import { requireSuperAdmin, setPassword, verifyCurrentPassword } from "@/lib/aut
 import { oneOf } from "@/lib/security";
 import { getSession } from "@/lib/session";
 import { makeInvite } from "@/lib/invites";
-import { readLocaleForm } from "@/lib/i18n/config";
+import { readLocaleForm, resolveLocale } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/dictionaries";
 import type { FormState } from "@/lib/actions/auth";
 import { getT } from "@/lib/i18n/server";
 
@@ -102,10 +103,11 @@ export async function updateOwnAccount(
   if (existing && existing.id !== admin.id) {
     return { error: t("auth.errors.emailTaken") };
   }
-  await db.update(users).set({ name, email, locale: readLocaleForm(formData) })
+  const newLocale = readLocaleForm(formData);
+  await db.update(users).set({ name, email, locale: newLocale })
     .where(eq(users.id, admin.id));
   revalidatePath("/", "layout");
-  return { success: t("superadmin.success.accountSaved") };
+  return { success: createT(resolveLocale(newLocale))("superadmin.success.accountSaved") };
 }
 
 export async function changeOwnPassword(

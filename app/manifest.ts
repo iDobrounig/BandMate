@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { getDefaultLocale } from "@/lib/i18n/config";
 import { createT } from "@/lib/i18n/dictionaries";
 
+// Zur Laufzeit rendern, damit DEFAULT_LOCALE (nicht Build-Umgebung) gilt.
+export const dynamic = "force-dynamic";
+
 export default function manifest(): MetadataRoute.Manifest {
   // Kein Request-Kontext: Instanz-Standardsprache.
   const t = createT(getDefaultLocale());

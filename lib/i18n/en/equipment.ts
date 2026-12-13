@@ -2,7 +2,7 @@ import type { Dictionary } from "../translate";
 
 export const equipment: Dictionary["equipment"] = {
   title: "Equipment",
-  subtitle: "Gear the band bought together, with cost contributions.",
+  subtitle: "Equipment the band bought together, with cost contributions.",
   add: "+ Add item",
   newTitle: "Add equipment",
   newHeading: "Add item",
@@ -10,7 +10,7 @@ export const equipment: Dictionary["equipment"] = {
   editHeading: "Edit item",
   memberLeft: "{name} (left)",
   list: {
-    searchPlaceholder: "Search gear …",
+    searchPlaceholder: "Search equipment …",
     allCategories: "All categories",
     allStatuses: "All conditions",
     filter: "Filter",
