@@ -6,10 +6,12 @@ import { transposeLyrics, transposeKey, capoShapeLyrics, capoShapeKey } from "@/
 import { useCapoOffset } from "@/lib/hooks/use-capo-offset";
 import { CapoSelect } from "@/components/capo-control";
 import { StageMetronome } from "./stage-metronome";
+import { useT } from "@/lib/i18n/client";
+import type { T } from "@/lib/i18n/translate";
 
 export type ViewSel = { kind: "lyrics" } | { kind: "instrument"; instrument: string };
 
-const sheetLabel = (s: StageSheet) => s.instrument ?? "Noten";
+const sheetLabel = (s: StageSheet, t: T) => s.instrument ?? t("stage.song.sheetDefault");
 
 export function StageSong({
   page,
@@ -26,6 +28,7 @@ export function StageSong({
   onFontChange: (delta: number) => void;
   onMetronomeFlash?: (flash: boolean, accent: boolean) => void;
 }) {
+  const t = useT();
   const { offset, capoFret, capoMode, bumpSemitone, setCapo, reset } = useCapoOffset();
   const [showTools, setShowTools] = useState(false);
 
@@ -33,16 +36,16 @@ export function StageSong({
   const byLabel = useMemo(() => {
     const m = new Map<string, StageSheet>();
     for (const s of page.sheets) {
-      const l = sheetLabel(s);
+      const l = sheetLabel(s, t);
       if (!m.has(l)) m.set(l, s);
     }
     return m;
-  }, [page.sheets]);
+  }, [page.sheets, t]);
 
   const activeSheet =
     view.kind === "instrument"
       ? [...byLabel.values()].find(
-          (s) => sheetLabel(s).toLowerCase() === view.instrument.toLowerCase()
+          (s) => sheetLabel(s, t).toLowerCase() === view.instrument.toLowerCase()
         ) ?? null
       : null;
 
@@ -74,10 +77,10 @@ export function StageSong({
           {page.artist && <span>{page.artist}</span>}
           {shownKey && (
             <span>
-              Tonart <span className="text-ink">{shownKey}</span>
+              {t("songs.list.key")} <span className="text-ink">{shownKey}</span>
             </span>
           )}
-          {page.capo != null && <span>Capo {page.capo}</span>}
+          {page.capo != null && <span>{t("songs.list.capo", { capo: page.capo })}</span>}
           {page.tempoBpm && <span>{page.tempoBpm} BPM</span>}
           {page.note && <span className="text-accent-hi">{page.note}</span>}
         </p>
@@ -94,14 +97,14 @@ export function StageSong({
               aria-label={activeSheet!.originalName}
             >
               <p className="p-4 text-sm text-mute">
-                Dein Browser zeigt PDFs nicht inline an.{" "}
+                {t("stage.song.pdfUnsupported")}{" "}
                 <a
                   href={`/api/files/${activeSheet!.id}`}
                   target="_blank"
                   rel="noopener"
                   className="text-accent-hi hover:underline"
                 >
-                  PDF in neuem Tab öffnen
+                  {t("stage.song.openPdf")}
                 </a>
               </p>
             </object>
@@ -122,7 +125,7 @@ export function StageSong({
           </pre>
         ) : (
           <div className="flex h-full items-center justify-center p-8 text-center text-mute">
-            Keine Noten oder Akkorde für diesen Song hinterlegt.
+            {t("stage.song.noContent")}
           </div>
         )}
       </div>
@@ -132,7 +135,7 @@ export function StageSong({
         {hasSwitcher && (
           <div className="flex flex-wrap items-center gap-1.5">
             {[...byLabel.keys()].map((label) => {
-              const active = showSheet && sheetLabel(activeSheet!) === label;
+              const active = showSheet && sheetLabel(activeSheet!, t) === label;
               const raw = byLabel.get(label)!.instrument ?? label;
               return (
                 <button
@@ -150,7 +153,7 @@ export function StageSong({
               className={`btn btn-stage ${!showSheet ? "border-accent bg-accent/20 text-accent-hi" : ""}`}
               onClick={() => onViewChange({ kind: "lyrics" })}
             >
-              Lyrics/Akkorde
+              {t("stage.song.lyrics")}
             </button>
           </div>
         )}
@@ -162,14 +165,14 @@ export function StageSong({
             className="btn btn-stage ml-auto"
             onClick={() => setShowTools((v) => !v)}
           >
-            {showTools ? "▾ Werkzeuge" : "▸ Werkzeuge"}
+            {showTools ? t("stage.song.toolsOpen") : t("stage.song.toolsClosed")}
           </button>
         </div>
 
         {showTools && (
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1">
-              <span className="label mb-0 text-xs">Schrift</span>
+              <span className="label mb-0 text-xs">{t("stage.song.font")}</span>
               <button type="button" className="btn btn-stage" onClick={() => onFontChange(-0.1)}>
                 A−
               </button>
@@ -179,7 +182,7 @@ export function StageSong({
             </div>
             {showLyrics && (
               <div className="flex items-center gap-1">
-                <span className="label mb-0 text-xs">Transponieren</span>
+                <span className="label mb-0 text-xs">{t("songs.transpose.label")}</span>
                 <button
                   type="button"
                   className="btn btn-stage"

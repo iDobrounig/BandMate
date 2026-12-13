@@ -1,17 +1,21 @@
 import { requireUser } from "@/lib/auth";
 import { SetlistForm } from "@/components/setlist-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Neue Setliste" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("setlists.new.title") };
+}
 
 export default async function NeueSetlistePage() {
+  const t = await getT();
   await requireUser();
 
   return (
     <div className="max-w-2xl">
-      <h1 className="headline text-3xl">Neue Setliste</h1>
+      <h1 className="headline text-3xl">{t("setlists.new.title")}</h1>
       <p className="mt-1 text-sm text-mute">
-        Nur der Name ist Pflicht — die Songs stellst du danach auf der
-        Setlisten-Seite zusammen.
+        {t("setlists.new.intro")}
       </p>
       <div className="card mt-8 p-6">
         <SetlistForm />

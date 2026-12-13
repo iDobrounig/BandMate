@@ -2,6 +2,7 @@ import type { StagePage } from "./types";
 import { StageMetronome } from "./stage-metronome";
 import { BreakTimer } from "./stage-break";
 import { upcomingItems, describeUpcoming } from "@/lib/stage";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * „Notenpult"-Ansicht für Mitglieder mit physischen Noten: kein Lyrics/PDF,
@@ -17,6 +18,7 @@ export function StageMinimal({
   index: number;
   onMetronomeFlash?: (flash: boolean, accent: boolean) => void;
 }) {
+  const t = useT();
   const current = pages[index];
   const upcoming = upcomingItems(pages, index, 2);
 
@@ -25,7 +27,11 @@ export function StageMinimal({
       {/* JETZT */}
       <div className="stage-px flex min-h-0 flex-1 flex-col items-center justify-center gap-4 py-6 text-center">
         <span className="text-xs uppercase tracking-widest text-faint">
-          {current.kind === "break" ? "Pause" : current.kind === "section" ? "Set" : "Jetzt"}
+          {current.kind === "break"
+            ? t("stage.breakPage.title")
+            : current.kind === "section"
+              ? t("stage.set")
+              : t("stage.minimal.now")}
         </span>
 
         {current.kind === "song" && (
@@ -35,10 +41,10 @@ export function StageMinimal({
             <p className="mono-display flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg text-mute">
               {current.songKey && (
                 <span>
-                  Tonart <span className="text-ink">{current.songKey}</span>
+                  {t("songs.list.key")} <span className="text-ink">{current.songKey}</span>
                 </span>
               )}
-              {current.capo != null && <span>Capo {current.capo}</span>}
+              {current.capo != null && <span>{t("songs.list.capo", { capo: current.capo })}</span>}
               {current.tempoBpm && <span>{current.tempoBpm} BPM</span>}
             </p>
             {current.note && <p className="text-lg text-accent-hi">» {current.note}</p>}
@@ -49,7 +55,7 @@ export function StageMinimal({
         )}
 
         {current.kind === "section" && (
-          <h1 className="headline text-5xl sm:text-7xl">{current.label ?? "Set"}</h1>
+          <h1 className="headline text-5xl sm:text-7xl">{current.label ?? t("stage.set")}</h1>
         )}
 
         {current.kind === "break" && (
@@ -62,17 +68,17 @@ export function StageMinimal({
 
       {/* ALS NÄCHSTES */}
       <div className="stage-px stage-pb shrink-0 border-t border-line pt-4">
-        <p className="mb-2 text-xs uppercase tracking-widest text-faint">Als nächstes</p>
+        <p className="mb-2 text-xs uppercase tracking-widest text-faint">{t("stage.minimal.next")}</p>
         {upcoming.length > 0 ? (
           <ul className="space-y-1">
             {upcoming.map((item) => (
               <li key={item.id} className="text-lg text-mute">
-                {describeUpcoming(item)}
+                {describeUpcoming(item, t)}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-lg text-faint">— Ende —</p>
+          <p className="text-lg text-faint">{t("stage.minimal.end")}</p>
         )}
       </div>
     </div>

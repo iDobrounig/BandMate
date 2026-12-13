@@ -1,0 +1,45 @@
+export const stage = {
+  title: "Bühnenmodus",
+  set: "Set",
+  nav: {
+    back: "Zurück",
+    next: "Weiter",
+    full: "Vollständig",
+    fullShort: "Voll",
+    stand: "Notenpult",
+    fullscreen: "Vollbild",
+    exit: "Beenden",
+  },
+  song: {
+    sheetDefault: "Noten",
+    noContent: "Keine Noten oder Akkorde für diesen Song hinterlegt.",
+    pdfUnsupported: "Dein Browser zeigt PDFs nicht inline an.",
+    openPdf: "PDF in neuem Tab öffnen",
+    lyrics: "Lyrics/Akkorde",
+    toolsOpen: "▾ Werkzeuge",
+    toolsClosed: "▸ Werkzeuge",
+    font: "Schrift",
+  },
+  metronome: {
+    songTempo: "Song-Tempo",
+  },
+  breakPage: {
+    title: "Pause",
+    minutes: "{minutes} min",
+    start: "▶ Pause starten",
+    nextWith: "Weiter mit:",
+  },
+  minimal: {
+    now: "Jetzt",
+    next: "Als nächstes",
+    end: "— Ende —",
+  },
+  upcoming: {
+    break: "⏸ Pause",
+    breakLabeled: "⏸ Pause: {label}",
+    breakMinutes: "⏸ Pause · {minutes} min",
+    breakMinutesLabeled: "⏸ Pause · {minutes} min: {label}",
+    section: "▸ Set: {label}",
+    key: "Tonart {key}",
+  },
+} as const;

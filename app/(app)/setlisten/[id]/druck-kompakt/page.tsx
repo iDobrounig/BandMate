@@ -6,7 +6,10 @@ import { formatDate, formatDuration } from "@/lib/format";
 import { PrintButton, PrintViewSwitcher } from "@/components/setlist-forms";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Druckansicht (kompakt)" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("setlists.print.compactTitle") };
+}
 
 export default async function SetlistDruckKompaktPage({
   params,
@@ -26,7 +29,7 @@ export default async function SetlistDruckKompaktPage({
     <div>
       <div className="print-hidden mb-6 flex items-center justify-between gap-4">
         <Link href={`/setlisten/${setlistId}`} className="text-sm text-mute hover:text-ink">
-          ← Zurück zur Setliste
+          {t("setlists.print.back")}
         </Link>
         <div className="flex items-center gap-3">
           <PrintViewSwitcher setlistId={setlistId} active="kompakt" />
@@ -47,9 +50,9 @@ export default async function SetlistDruckKompaktPage({
           <thead>
             <tr className="border-b border-neutral-300 uppercase tracking-wider text-neutral-500">
               <th className="w-6 py-1 pr-2">#</th>
-              <th className="py-1 pr-4">Song</th>
-              <th className="w-16 py-1 pr-4">Tonart</th>
-              <th className="w-20 py-1">Tempo</th>
+              <th className="py-1 pr-4">{t("setlists.print.colSong")}</th>
+              <th className="w-16 py-1 pr-4">{t("setlists.print.colKey")}</th>
+              <th className="w-20 py-1">{t("setlists.print.colTempo")}</th>
             </tr>
           </thead>
           <tbody>
@@ -64,11 +67,14 @@ export default async function SetlistDruckKompaktPage({
                       <td colSpan={4} className="pt-3 pb-1">
                         <div className="flex items-baseline justify-between">
                           <span className="text-xs font-bold uppercase tracking-wide">
-                            {item.label ?? "Set"}
+                            {item.label ?? t("setlists.defaultSetLabel")}
                           </span>
                           {sum && (
                             <span className="font-mono text-[10px] text-neutral-500">
-                              {sum.songCount} Songs · {formatDuration(sum.seconds)}
+                              {t("setlists.sectionSummary", {
+                                count: sum.songCount,
+                                duration: formatDuration(sum.seconds),
+                              })}
                             </span>
                           )}
                         </div>
@@ -81,7 +87,9 @@ export default async function SetlistDruckKompaktPage({
                   return (
                     <tr key={item.id}>
                       <td colSpan={4} className="py-1 text-center italic text-neutral-500">
-                        — Pause ({m} min){item.label ? `: ${item.label}` : ""} —
+                        {item.label
+                          ? t("setlists.print.breakLabeled", { minutes: m, label: item.label })
+                          : t("setlists.print.break", { minutes: m })}
                       </td>
                     </tr>
                   );
@@ -108,19 +116,19 @@ export default async function SetlistDruckKompaktPage({
           <tfoot className="border-t-2 border-neutral-900">
             <tr>
               <td colSpan={2} />
-              <td className="py-1 pr-4 text-right font-semibold">Musik</td>
+              <td className="py-1 pr-4 text-right font-semibold">{t("setlists.print.music")}</td>
               <td className="py-1 font-mono">{formatDuration(structure.musicSeconds)}</td>
             </tr>
             {structure.breakSeconds > 0 && (
               <>
                 <tr>
                   <td colSpan={2} />
-                  <td className="py-1 pr-4 text-right font-semibold">Pausen</td>
+                  <td className="py-1 pr-4 text-right font-semibold">{t("setlists.print.breaks")}</td>
                   <td className="py-1 font-mono">{formatDuration(structure.breakSeconds)}</td>
                 </tr>
                 <tr>
                   <td colSpan={2} />
-                  <td className="py-1 pr-4 text-right font-bold">Gesamt</td>
+                  <td className="py-1 pr-4 text-right font-bold">{t("setlists.print.total")}</td>
                   <td className="py-1 font-mono font-bold">
                     {formatDuration(structure.totalSeconds)}
                   </td>
@@ -131,10 +139,12 @@ export default async function SetlistDruckKompaktPage({
               <tr>
                 <td colSpan={2} />
                 <td className="py-1 pr-4 text-right font-semibold">
-                  Ziel {formatDuration(setlist.targetSeconds!)}
+                  {t("setlists.print.target", { target: formatDuration(setlist.targetSeconds!) })}
                 </td>
                 <td className="py-1 font-mono">
-                  {formatDuration(cmp.diffSeconds)} {cmp.over ? "über" : "unter"}
+                  {t(cmp.over ? "setlists.print.over" : "setlists.print.under", {
+                    diff: formatDuration(cmp.diffSeconds),
+                  })}
                 </td>
               </tr>
             )}

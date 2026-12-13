@@ -5,10 +5,14 @@ import { requireBandContext } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { setlists, setlistItems, songs, attachments } from "@/lib/db/schema";
 import { songAktiv, setlistAktiv, anhangAktiv } from "@/lib/db/filters";
+import { getT } from "@/lib/i18n/server";
 import { StageView } from "@/components/stage/stage-view";
 import type { StagePage, StageSheet } from "@/components/stage/types";
 
-export const metadata = { title: "Bühnenmodus" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("stage.title") };
+}
 // Bis unter Notch/Display-Rundung ziehen, damit die Safe-Area-Insets (env())
 // greifen; die Kopf-/Fußzeilen halten den Inhalt darüber frei.
 export const viewport: Viewport = { viewportFit: "cover" };

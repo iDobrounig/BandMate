@@ -31,6 +31,7 @@ import { summarizeSetlist, compareTarget } from "@/lib/setlist-structure";
 import { formatDuration } from "@/lib/format";
 import { useSavedHint, SavedHint } from "@/components/form";
 import { IconGrip, IconClose } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 export type EditorItem = {
   id: number;
@@ -64,6 +65,7 @@ function SortableRow({
   summary?: { songCount: number; seconds: number };
   onRemove: (id: number) => void;
 }) {
+  const t = useT();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: item.id });
   const [note, setNote] = useState(item.note ?? "");
@@ -75,7 +77,7 @@ function SortableRow({
       {...attributes}
       {...listeners}
       className="cursor-grab touch-none px-1 text-faint hover:text-ink active:cursor-grabbing shrink-0"
-      title="Ziehen zum Umsortieren"
+      title={t("setlists.editor.dragTitle")}
     >
       <IconGrip className="size-4" />
     </button>
@@ -99,22 +101,24 @@ function SortableRow({
               showSaved();
             }
           }}
-          placeholder="Set-Name"
-          aria-label="Set-Name"
+          placeholder={t("setlists.editor.setName")}
+          aria-label={t("setlists.editor.setName")}
           className="input flex-1 border-none bg-transparent px-1 py-0.5 font-semibold text-accent-hi"
         />
         <SavedHint show={saved} />
         {summary && (
           <span className="mono-display shrink-0 text-xs text-mute">
-            {summary.songCount} {summary.songCount === 1 ? "Song" : "Songs"} ·{" "}
-            {formatDuration(summary.seconds)}
+            {t("setlists.sectionSummary", {
+              count: summary.songCount,
+              duration: formatDuration(summary.seconds),
+            })}
           </span>
         )}
         <button
           type="button"
           className="link-danger px-2 shrink-0"
           onClick={() => onRemove(item.id)}
-          title="Set-Überschrift entfernen"
+          title={t("setlists.editor.removeSet")}
         >
           <IconClose className="size-4" />
         </button>
@@ -133,7 +137,7 @@ function SortableRow({
         }`}
       >
         {grip}
-        <span className="shrink-0 text-mute">Pause</span>
+        <span className="shrink-0 text-mute">{t("setlists.editor.breakLabel")}</span>
         <input
           type="number"
           min="0"
@@ -145,10 +149,10 @@ function SortableRow({
               showSaved();
             }
           }}
-          aria-label="Pausendauer (Minuten)"
+          aria-label={t("setlists.editor.breakMinutesAria")}
           className="input w-16 py-1 text-center text-xs"
         />
-        <span className="shrink-0 text-faint">min</span>
+        <span className="shrink-0 text-faint">{t("setlists.editor.minutes")}</span>
         <input
           defaultValue={item.label ?? ""}
           onBlur={(e) => {
@@ -157,8 +161,8 @@ function SortableRow({
               showSaved();
             }
           }}
-          placeholder="Label (optional, z.B. Umbau)"
-          aria-label="Pausen-Label"
+          placeholder={t("setlists.editor.breakLabelPlaceholder")}
+          aria-label={t("setlists.editor.breakLabelAria")}
           className="input flex-1 py-1 text-xs"
         />
         <SavedHint show={saved} />
@@ -166,7 +170,7 @@ function SortableRow({
           type="button"
           className="link-danger px-2 shrink-0"
           onClick={() => onRemove(item.id)}
-          title="Pause entfernen"
+          title={t("setlists.editor.removeBreak")}
         >
           <IconClose className="size-4" />
         </button>
@@ -209,7 +213,7 @@ function SortableRow({
           type="button"
           className="link-danger px-2 sm:hidden shrink-0"
           onClick={() => onRemove(item.id)}
-          title="Aus Setliste entfernen"
+          title={t("setlists.editor.removeSong")}
         >
           <IconClose className="size-4" />
         </button>
@@ -225,14 +229,14 @@ function SortableRow({
               showSaved();
             }
           }}
-          placeholder="Notiz (z.B. Solo verlängern)"
+          placeholder={t("setlists.editor.notePlaceholder")}
         />
         <SavedHint show={saved} />
         <button
           type="button"
           className="link-danger hidden px-1 sm:block"
           onClick={() => onRemove(item.id)}
-          title="Aus Setliste entfernen"
+          title={t("setlists.editor.removeSong")}
         >
           <IconClose className="size-4" />
         </button>
@@ -252,6 +256,7 @@ export function SetlistEditor({
   songOptions: SongOption[];
   targetSeconds?: number | null;
 }) {
+  const t = useT();
   const [items, setItems] = useState(serverItems);
   const [, startTransition] = useTransition();
   const [selectedSong, setSelectedSong] = useState("");
@@ -341,12 +346,12 @@ export function SetlistEditor({
           value={selectedSong}
           onChange={(e) => setSelectedSong(e.target.value)}
         >
-          <option value="">Song hinzufügen …</option>
+          <option value="">{t("setlists.editor.addSongPlaceholder")}</option>
           {availableSongs.map((song) => (
             <option key={song.id} value={song.id}>
               {song.title}
               {song.artist ? ` – ${song.artist}` : ""}
-              {song.status !== "repertoire" ? " (nicht im Repertoire)" : ""}
+              {song.status !== "repertoire" ? ` ${t("setlists.editor.notInRepertoire")}` : ""}
             </option>
           ))}
         </select>
@@ -360,27 +365,27 @@ export function SetlistEditor({
             startTransition(() => addSongToSetlist(setlistId, songId));
           }}
         >
-          + Hinzufügen
+          {t("setlists.editor.add")}
         </button>
         <button
           type="button"
           className="btn w-full sm:w-auto"
           onClick={() => startTransition(() => addSetlistSection(setlistId))}
         >
-          + Set-Überschrift
+          {t("setlists.editor.addSet")}
         </button>
         <button
           type="button"
           className="btn w-full sm:w-auto"
           onClick={() => startTransition(() => addSetlistBreak(setlistId))}
         >
-          + Pause
+          {t("setlists.editor.addBreak")}
         </button>
       </div>
 
       {items.length === 0 ? (
         <div className="card p-10 text-center text-mute">
-          Noch keine Songs — füge oben welche aus dem Repertoire hinzu.
+          {t("setlists.editor.empty")}
         </div>
       ) : (
         <DndContext
@@ -410,16 +415,26 @@ export function SetlistEditor({
 
       <div className="mono-display space-y-1 text-sm text-mute">
         <p>
-          {songCount} {songCount === 1 ? "Song" : "Songs"} · Musik{" "}
-          {formatDuration(structure.musicSeconds)}
-          {structure.breakSeconds > 0 &&
-            ` · Pausen ${formatDuration(structure.breakSeconds)} · Gesamt ${formatDuration(structure.totalSeconds)}`}
-          {missingDuration > 0 && ` (${missingDuration} ohne Zeitangabe)`}
+          {structure.breakSeconds > 0
+            ? t("setlists.editor.summaryWithBreaks", {
+                count: songCount,
+                music: formatDuration(structure.musicSeconds),
+                breaks: formatDuration(structure.breakSeconds),
+                total: formatDuration(structure.totalSeconds),
+              })
+            : t("setlists.editor.summary", {
+                count: songCount,
+                music: formatDuration(structure.musicSeconds),
+              })}
+          {missingDuration > 0 &&
+            ` ${t("setlists.editor.missingDuration", { count: missingDuration })}`}
         </p>
         {cmp && (
           <p className={cmp.over ? "text-red-400" : "text-emerald-400"}>
-            Ziel {formatDuration(targetSeconds!)} → {formatDuration(cmp.diffSeconds)}{" "}
-            {cmp.over ? "über" : "unter"}
+            {t(cmp.over ? "setlists.editor.targetOver" : "setlists.editor.targetUnder", {
+              target: formatDuration(targetSeconds!),
+              diff: formatDuration(cmp.diffSeconds),
+            })}
           </p>
         )}
       </div>

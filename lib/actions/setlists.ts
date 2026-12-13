@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { setlists, setlistItems, songs } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 /** Zielzeit-Feld (Minuten) → Sekunden; leer/ungültig → null. */
 function readTargetSeconds(formData: FormData): number | null {
@@ -45,11 +46,12 @@ export async function createSetlist(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const name = String(formData.get("name") ?? "").trim();
   const eventDate = String(formData.get("eventDate") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
-  if (!name) return { error: "Die Setliste braucht einen Namen." };
+  if (!name) return { error: t("setlists.errors.nameRequired") };
   const targetSeconds = readTargetSeconds(formData);
 
   const [setlist] = await db
@@ -65,12 +67,13 @@ export async function updateSetlist(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const setlistId = Number(formData.get("setlistId"));
   const name = String(formData.get("name") ?? "").trim();
   const eventDate = String(formData.get("eventDate") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
-  if (!name) return { error: "Die Setliste braucht einen Namen." };
+  if (!name) return { error: t("setlists.errors.nameRequired") };
   const targetSeconds = readTargetSeconds(formData);
 
   await db
@@ -85,6 +88,7 @@ export async function updateSetlist(
 
 /** Kopiert eine Setliste samt Songs (ohne Datum), z.B. als Basis für den nächsten Gig. */
 export async function duplicateSetlist(setlistId: number) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const original = await setlistInBand(setlistId, bandId);
   if (!original) return;
@@ -93,7 +97,7 @@ export async function duplicateSetlist(setlistId: number) {
     .insert(setlists)
     .values({
       bandId,
-      name: `${original.name} (Kopie)`,
+      name: t("setlists.copyName", { name: original.name }),
       eventDate: null,
       notes: original.notes,
     })
@@ -147,12 +151,13 @@ export async function addSongToSetlist(setlistId: number, songId: number) {
 }
 
 export async function addSetlistSection(setlistId: number) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   if (!(await setlistInBand(setlistId, bandId))) return;
   await db.insert(setlistItems).values({
     setlistId,
     kind: "section",
-    label: "Neues Set",
+    label: t("setlists.newSetLabel"),
     position: await nextPosition(setlistId),
   });
   revalidatePath(`/setlisten/${setlistId}`);

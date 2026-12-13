@@ -69,33 +69,33 @@ export default async function SetlistDetailPage({
     <div className="space-y-8">
       <div>
         <Link href="/setlisten" className="text-sm text-mute hover:text-ink">
-          ← Alle Setlisten
+          {t("setlists.detail.back")}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="headline text-4xl">{setlist.name}</h1>
             <p className="mt-1 text-mute">
-              {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
+              {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : t("setlists.noDate")}
               {setlist.notes ? ` · ${setlist.notes}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/setlisten/${setlist.id}/buehne`} className="btn btn-primary">
-              ▶ Bühnenmodus
+              {t("setlists.detail.stage")}
             </Link>
             <Link href={`/setlisten/${setlist.id}/bearbeiten`} className="btn">
-              <IconEdit className="size-4" /> Bearbeiten
+              <IconEdit className="size-4" /> {t("setlists.detail.edit")}
             </Link>
             <Link href={`/setlisten/${setlist.id}/druck`} className="btn">
-              <IconPrint className="size-4" /> Druckansicht
+              <IconPrint className="size-4" /> {t("setlists.detail.print")}
             </Link>
             <form action={duplicateSetlist.bind(null, setlist.id)}>
               <button
                 type="submit"
                 className="btn"
-                title="Kopie dieser Setliste anlegen"
+                title={t("setlists.detail.duplicateTitle")}
               >
-                <IconCopy className="size-4" /> Duplizieren
+                <IconCopy className="size-4" /> {t("setlists.detail.duplicate")}
               </button>
             </form>
             <DeleteSetlistButton setlistId={setlist.id} name={setlist.name} />

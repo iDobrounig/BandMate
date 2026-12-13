@@ -6,7 +6,10 @@ import { formatDate, formatDuration } from "@/lib/format";
 import { PrintButton, PrintViewSwitcher } from "@/components/setlist-forms";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Druckansicht" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("setlists.print.title") };
+}
 
 export default async function SetlistDruckPage({
   params,
@@ -26,7 +29,7 @@ export default async function SetlistDruckPage({
     <div>
       <div className="print-hidden mb-6 flex items-center justify-between gap-4">
         <Link href={`/setlisten/${setlistId}`} className="text-sm text-mute hover:text-ink">
-          ← Zurück zur Setliste
+          {t("setlists.print.back")}
         </Link>
         <div className="flex items-center gap-3">
           <PrintViewSwitcher setlistId={setlistId} active="voll" />
@@ -48,11 +51,11 @@ export default async function SetlistDruckPage({
           <thead>
             <tr className="border-b border-neutral-300 text-xs uppercase tracking-wider text-neutral-500">
               <th className="w-8 py-2 pr-2">#</th>
-              <th className="py-2 pr-4">Song</th>
-              <th className="w-20 py-2 pr-4">Tonart</th>
-              <th className="w-16 py-2 pr-4">Capo</th>
-              <th className="w-24 py-2 pr-4">Tempo</th>
-              <th className="w-16 py-2">Dauer</th>
+              <th className="py-2 pr-4">{t("setlists.print.colSong")}</th>
+              <th className="w-20 py-2 pr-4">{t("setlists.print.colKey")}</th>
+              <th className="w-16 py-2 pr-4">{t("setlists.print.colCapo")}</th>
+              <th className="w-24 py-2 pr-4">{t("setlists.print.colTempo")}</th>
+              <th className="w-16 py-2">{t("setlists.print.colDuration")}</th>
             </tr>
           </thead>
           <tbody>
@@ -67,11 +70,14 @@ export default async function SetlistDruckPage({
                       <td colSpan={6} className="pt-5 pb-1">
                         <div className="flex items-baseline justify-between">
                           <span className="text-sm font-bold uppercase tracking-wide">
-                            {item.label ?? "Set"}
+                            {item.label ?? t("setlists.defaultSetLabel")}
                           </span>
                           {sum && (
                             <span className="font-mono text-xs text-neutral-500">
-                              {sum.songCount} Songs · {formatDuration(sum.seconds)}
+                              {t("setlists.sectionSummary", {
+                                count: sum.songCount,
+                                duration: formatDuration(sum.seconds),
+                              })}
                             </span>
                           )}
                         </div>
@@ -87,7 +93,9 @@ export default async function SetlistDruckPage({
                         colSpan={6}
                         className="py-2 text-center text-xs italic text-neutral-500"
                       >
-                        — Pause ({m} min){item.label ? `: ${item.label}` : ""} —
+                        {item.label
+                          ? t("setlists.print.breakLabeled", { minutes: m, label: item.label })
+                          : t("setlists.print.break", { minutes: m })}
                       </td>
                     </tr>
                   );
@@ -124,7 +132,7 @@ export default async function SetlistDruckPage({
           <tfoot className="border-t-2 border-neutral-900">
             <tr>
               <td colSpan={4} />
-              <td className="py-2 pr-4 text-right text-sm font-semibold">Musik</td>
+              <td className="py-2 pr-4 text-right text-sm font-semibold">{t("setlists.print.music")}</td>
               <td className="py-2 font-mono text-sm">
                 {formatDuration(structure.musicSeconds)}
               </td>
@@ -133,14 +141,14 @@ export default async function SetlistDruckPage({
               <>
                 <tr>
                   <td colSpan={4} />
-                  <td className="py-1 pr-4 text-right text-sm font-semibold">Pausen</td>
+                  <td className="py-1 pr-4 text-right text-sm font-semibold">{t("setlists.print.breaks")}</td>
                   <td className="py-1 font-mono text-sm">
                     {formatDuration(structure.breakSeconds)}
                   </td>
                 </tr>
                 <tr>
                   <td colSpan={4} />
-                  <td className="py-1 pr-4 text-right text-sm font-bold">Gesamt</td>
+                  <td className="py-1 pr-4 text-right text-sm font-bold">{t("setlists.print.total")}</td>
                   <td className="py-1 font-mono text-sm font-bold">
                     {formatDuration(structure.totalSeconds)}
                   </td>
@@ -151,10 +159,12 @@ export default async function SetlistDruckPage({
               <tr>
                 <td colSpan={4} />
                 <td className="py-1 pr-4 text-right text-sm font-semibold">
-                  Ziel {formatDuration(setlist.targetSeconds!)}
+                  {t("setlists.print.target", { target: formatDuration(setlist.targetSeconds!) })}
                 </td>
                 <td className="py-1 font-mono text-sm">
-                  {formatDuration(cmp.diffSeconds)} {cmp.over ? "über" : "unter"}
+                  {t(cmp.over ? "setlists.print.over" : "setlists.print.under", {
+                    diff: formatDuration(cmp.diffSeconds),
+                  })}
                 </td>
               </tr>
             )}

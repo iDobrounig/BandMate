@@ -4,16 +4,20 @@ import { fetchSetlists } from "@/lib/queries";
 import { formatDate, formatDuration } from "@/lib/format";
 import { UndoBanner } from "@/components/undo-banner";
 import { getT } from "@/lib/i18n/server";
+import type { TranslationKey } from "@/lib/i18n/translate";
 
-export const metadata = { title: "Setlisten" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("setlists.title") };
+}
 
 type Search = { undo?: string; q?: string; sort?: string; vergangene?: string };
 type Sort = "datum" | "name" | "songs";
 
-const SORT_LABEL: Record<Sort, string> = {
-  datum: "Datum",
-  name: "Name",
-  songs: "Songs",
+const SORT_LABEL: Record<Sort, TranslationKey> = {
+  datum: "setlists.sort.date",
+  name: "setlists.sort.name",
+  songs: "setlists.sort.songs",
 };
 
 export default async function SetlistenPage({
@@ -79,12 +83,12 @@ export default async function SetlistenPage({
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{setlist.name}</p>
         <p className="text-sm text-mute">
-          {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
+          {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : t("setlists.noDate")}
         </p>
       </div>
       <div className="mono-display shrink-0 text-right text-sm text-mute">
         <p>
-          {setlist.songCount} {setlist.songCount === 1 ? "Song" : "Songs"}
+          {t("setlists.songCount", { count: setlist.songCount })}
         </p>
         <p className="text-xs text-faint">{formatDuration(setlist.totalSeconds)}</p>
       </div>
@@ -96,19 +100,19 @@ export default async function SetlistenPage({
       <UndoBanner undo={params.undo} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">Setlisten</h1>
+          <h1 className="headline text-3xl">{t("setlists.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            Programme für Gigs und Proben — zusammengestellt aus dem Repertoire.
+            {t("setlists.intro")}
           </p>
         </div>
         <Link href="/setlisten/neu" className="btn btn-primary">
-          + Neue Setliste
+          {t("setlists.newButton")}
         </Link>
       </div>
 
       {lists.length === 0 ? (
         <div className="card mt-8 p-10 text-center text-mute">
-          Noch keine Setlisten — oben auf „+ Neue Setliste".
+          {t("setlists.emptyAll")}
         </div>
       ) : (
         <>
@@ -118,13 +122,13 @@ export default async function SetlistenPage({
               <input
                 name="q"
                 defaultValue={q}
-                placeholder="Setliste suchen …"
+                placeholder={t("setlists.search")}
                 className="input"
-                aria-label="Setliste suchen"
+                aria-label={t("setlists.searchAria")}
               />
             </form>
             <div className="flex items-center gap-1 text-sm">
-              <span className="text-faint">Sortieren:</span>
+              <span className="text-faint">{t("setlists.sortLabel")}</span>
               {(Object.keys(SORT_LABEL) as Sort[]).map((key) => (
                 <Link
                   key={key}
@@ -135,7 +139,7 @@ export default async function SetlistenPage({
                       : "text-mute hover:bg-raise hover:text-ink"
                   }`}
                 >
-                  {SORT_LABEL[key]}
+                  {t(SORT_LABEL[key])}
                 </Link>
               ))}
             </div>
@@ -144,7 +148,7 @@ export default async function SetlistenPage({
           <div className="mt-6 space-y-3">
             {upcoming.length === 0 && (
               <div className="card p-8 text-center text-mute">
-                {q ? "Keine Setliste gefunden." : "Alle Setlisten sind vergangen."}
+                {q ? t("setlists.noMatch") : t("setlists.allPast")}
               </div>
             )}
             {upcoming.map(card)}
@@ -154,13 +158,13 @@ export default async function SetlistenPage({
                 {showPast ? (
                   <>
                     <h2 className="headline mb-3 text-lg text-mute">
-                      Vergangene Setlisten
+                      {t("setlists.pastHeading")}
                     </h2>
                     <div className="space-y-2 opacity-70">
                       {past.map(card)}
                       {past.length === 0 && (
                         <p className="text-sm text-faint">
-                          Keine vergangenen Setlisten.
+                          {t("setlists.noPast")}
                         </p>
                       )}
                     </div>
@@ -168,7 +172,7 @@ export default async function SetlistenPage({
                       href={buildQuery({ vergangene: undefined })}
                       className="mt-3 inline-block text-sm text-mute hover:text-ink"
                     >
-                      ← Vergangene ausblenden
+                      {t("setlists.hidePast")}
                     </Link>
                   </>
                 ) : (
@@ -176,7 +180,7 @@ export default async function SetlistenPage({
                     href={buildQuery({ vergangene: "1" })}
                     className="text-sm text-mute hover:text-ink"
                   >
-                    Vergangene Setlisten anzeigen ({past.length}) →
+                    {t("setlists.showPast", { count: past.length })}
                   </Link>
                 )}
               </div>

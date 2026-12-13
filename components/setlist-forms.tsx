@@ -11,10 +11,12 @@ import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
 import { IconPrint } from "@/components/icons";
 import type { Setlist } from "@/lib/db/schema";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
 export function SetlistForm({ setlist }: { setlist?: Setlist }) {
+  const t = useT();
   const isEdit = Boolean(setlist);
   const [state, action] = useActionState(
     isEdit ? updateSetlist : createSetlist,
@@ -26,18 +28,18 @@ export function SetlistForm({ setlist }: { setlist?: Setlist }) {
       {isEdit && <input type="hidden" name="setlistId" value={setlist!.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="sl-name">Name</label>
+          <label className="label" htmlFor="sl-name">{t("setlists.form.name")}</label>
           <input
             id="sl-name"
             className="input"
             name="name"
             defaultValue={setlist?.name ?? ""}
-            placeholder="z.B. Sommerfest 2026"
+            placeholder={t("setlists.form.namePlaceholder")}
             required
           />
         </div>
         <div>
-          <label className="label" htmlFor="sl-eventDate">Datum (optional)</label>
+          <label className="label" htmlFor="sl-eventDate">{t("setlists.form.date")}</label>
           <input
             id="sl-eventDate"
             className="input"
@@ -48,17 +50,17 @@ export function SetlistForm({ setlist }: { setlist?: Setlist }) {
         </div>
       </div>
       <div>
-        <label className="label" htmlFor="sl-notes">Notizen</label>
+        <label className="label" htmlFor="sl-notes">{t("setlists.form.notes")}</label>
         <textarea
           id="sl-notes"
           className="input min-h-16"
           name="notes"
           defaultValue={setlist?.notes ?? ""}
-          placeholder="z.B. Location, Anspielzeit, Besetzung …"
+          placeholder={t("setlists.form.notesPlaceholder")}
         />
       </div>
       <div>
-        <label className="label" htmlFor="sl-target">Zielzeit (Minuten, optional)</label>
+        <label className="label" htmlFor="sl-target">{t("setlists.form.target")}</label>
         <input
           id="sl-target"
           className="input"
@@ -67,14 +69,14 @@ export function SetlistForm({ setlist }: { setlist?: Setlist }) {
           inputMode="numeric"
           min="0"
           defaultValue={setlist?.targetSeconds ? Math.round(setlist.targetSeconds / 60) : ""}
-          placeholder="z.B. 90"
+          placeholder={t("setlists.form.targetPlaceholder")}
         />
         <p className="mt-1 text-xs text-faint">
-          Gebuchte Spielzeit für den Abgleich.
+          {t("setlists.form.targetHint")}
         </p>
       </div>
       <FormMsg state={state} />
-      <SubmitButton>{isEdit ? "Speichern" : "Setliste anlegen"}</SubmitButton>
+      <SubmitButton>{isEdit ? t("common.save") : t("setlists.form.create")}</SubmitButton>
     </form>
   );
 }
@@ -86,6 +88,7 @@ export function DeleteSetlistButton({
   setlistId: number;
   name: string;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   return (
     <button
@@ -94,23 +97,22 @@ export function DeleteSetlistButton({
       className="btn btn-sm btn-danger"
       onClick={() => {
         if (
-          confirm(
-            `Setliste „${name}" in den Papierkorb legen?\n\nDie Songs selbst bleiben unberührt.`
-          )
+          confirm(t("setlists.detail.confirmTrash", { name }))
         )
           startTransition(() => deleteSetlist(setlistId));
       }}
     >
-      In den Papierkorb
+      {t("setlists.detail.trash")}
     </button>
   );
 }
 
 export function PrintButton() {
+  const t = useT();
   return (
-    <button type="button" className="btn" onClick={() => window.print()} aria-label="Drucken / PDF">
+    <button type="button" className="btn" onClick={() => window.print()} aria-label={t("setlists.print.button")}>
       <IconPrint className="size-4" />
-      <span className="hidden sm:inline">Drucken / PDF</span>
+      <span className="hidden sm:inline">{t("setlists.print.button")}</span>
     </button>
   );
 }
@@ -122,9 +124,10 @@ export function PrintViewSwitcher({
   setlistId: number;
   active: "voll" | "kompakt";
 }) {
+  const t = useT();
   const tabs = [
-    { key: "voll" as const, label: "Vollständig", href: `/setlisten/${setlistId}/druck` },
-    { key: "kompakt" as const, label: "Kompakt", href: `/setlisten/${setlistId}/druck-kompakt` },
+    { key: "voll" as const, label: t("setlists.print.full"), href: `/setlisten/${setlistId}/druck` },
+    { key: "kompakt" as const, label: t("setlists.print.compact"), href: `/setlisten/${setlistId}/druck-kompakt` },
   ];
   return (
     <div className="inline-flex rounded-full border border-line bg-raise p-0.5 text-sm">

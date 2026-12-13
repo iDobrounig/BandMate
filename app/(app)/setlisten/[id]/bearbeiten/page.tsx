@@ -6,14 +6,19 @@ import { db } from "@/lib/db";
 import { setlists } from "@/lib/db/schema";
 import { setlistAktiv } from "@/lib/db/filters";
 import { SetlistForm } from "@/components/setlist-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Setliste bearbeiten" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("setlists.edit.title") };
+}
 
 export default async function SetlistBearbeitenPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   await requireUser();
   const { id } = await params;
   const setlistId = Number(id);
@@ -29,9 +34,9 @@ export default async function SetlistBearbeitenPage({
         href={`/setlisten/${setlist.id}`}
         className="text-sm text-mute hover:text-ink"
       >
-        ← Zurück zur Setliste
+        {t("setlists.edit.back")}
       </Link>
-      <h1 className="headline mt-3 text-3xl">„{setlist.name}" bearbeiten</h1>
+      <h1 className="headline mt-3 text-3xl">{t("setlists.edit.heading", { name: setlist.name })}</h1>
       <div className="card mt-8 p-6">
         <SetlistForm setlist={setlist} />
       </div>

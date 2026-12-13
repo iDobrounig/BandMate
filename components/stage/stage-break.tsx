@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatCountdown } from "@/lib/stage";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Countdown-Steuerung einer Pause. Startet erst auf Tipp (die Pause beginnt
@@ -16,6 +17,7 @@ export function BreakTimer({
   breakSeconds: number | null;
   compact?: boolean;
 }) {
+  const t = useT();
   const planned = breakSeconds ?? 0;
   const [remaining, setRemaining] = useState<number | null>(null); // null = nicht gestartet
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -43,10 +45,10 @@ export function BreakTimer({
     return (
       <div className="flex flex-col items-center gap-4">
         <p className={`mono-display text-mute ${plannedSize}`}>
-          {planned > 0 ? `${Math.round(planned / 60)} min` : "—"}
+          {planned > 0 ? t("stage.breakPage.minutes", { minutes: Math.round(planned / 60) }) : "—"}
         </p>
         <button type="button" className="btn btn-primary text-lg" onClick={startTimer}>
-          ▶ Pause starten
+          {t("stage.breakPage.start")}
         </button>
       </div>
     );
@@ -75,16 +77,17 @@ export function StageBreak({
   label: string | null;
   nextSong: string | null;
 }) {
+  const t = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 p-8 text-center">
-      <span className="text-sm uppercase tracking-widest text-faint">Pause</span>
+      <span className="text-sm uppercase tracking-widest text-faint">{t("stage.breakPage.title")}</span>
       {label && <p className="text-xl text-mute">{label}</p>}
 
       <BreakTimer breakSeconds={breakSeconds} />
 
       {nextSong && (
         <p className="mt-4 text-lg text-mute">
-          Weiter mit: <span className="font-semibold text-ink">{nextSong}</span>
+          {t("stage.breakPage.nextWith")} <span className="font-semibold text-ink">{nextSong}</span>
         </p>
       )}
     </div>

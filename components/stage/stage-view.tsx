@@ -8,6 +8,7 @@ import { StageSong, type ViewSel } from "./stage-song";
 import { StageBreak } from "./stage-break";
 import { StageSection } from "./stage-section";
 import { StageMinimal } from "./stage-minimal";
+import { useT } from "@/lib/i18n/client";
 import { IconExpand, IconClose, IconLayoutFull, IconLayoutSplit } from "@/components/icons";
 
 const FONT_KEY = "stage-font-scale";
@@ -32,6 +33,7 @@ export function StageView({
   pages: StagePage[];
   currentInstrument: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [view, setView] = useState<ViewSel>(
@@ -122,14 +124,14 @@ export function StageView({
   // Wischen (nur horizontal, ab 60 px).
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.changedTouches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY };
+    const pt = e.changedTouches[0];
+    touchStart.current = { x: pt.clientX, y: pt.clientY };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (!touchStart.current) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStart.current.x;
-    const dy = t.clientY - touchStart.current.y;
+    const pt = e.changedTouches[0];
+    const dx = pt.clientX - touchStart.current.x;
+    const dy = pt.clientY - touchStart.current.y;
     touchStart.current = null;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       go(dx < 0 ? 1 : -1);
@@ -165,7 +167,7 @@ export function StageView({
           className="btn btn-stage shrink-0"
           onClick={() => go(-1)}
           disabled={index === 0}
-          aria-label="Zurück"
+          aria-label={t("stage.nav.back")}
         >
           ‹
         </button>
@@ -177,7 +179,7 @@ export function StageView({
           className="btn btn-stage shrink-0"
           onClick={() => go(1)}
           disabled={index === count - 1}
-          aria-label="Weiter"
+          aria-label={t("stage.nav.next")}
         >
           ›
         </button>
@@ -188,26 +190,26 @@ export function StageView({
               type="button"
               className={`btn btn-stage border-0 rounded-full px-2 sm:px-4 ${density === "full" ? "bg-accent font-semibold text-[#1a1508]" : "bg-transparent text-mute hover:text-ink"}`}
               onClick={() => changeDensity("full")}
-              aria-label="Vollständig"
+              aria-label={t("stage.nav.full")}
             >
               <IconLayoutFull className="size-5" />
-              <span className="hidden sm:inline">Voll</span>
+              <span className="hidden sm:inline">{t("stage.nav.fullShort")}</span>
             </button>
             <button
               type="button"
               className={`btn btn-stage border-0 rounded-full px-2 sm:px-4 ${density === "minimal" ? "bg-accent font-semibold text-[#1a1508]" : "bg-transparent text-mute hover:text-ink"}`}
               onClick={() => changeDensity("minimal")}
-              aria-label="Notenpult"
+              aria-label={t("stage.nav.stand")}
             >
               <IconLayoutSplit className="size-5" />
-              <span className="hidden sm:inline">Notenpult</span>
+              <span className="hidden sm:inline">{t("stage.nav.stand")}</span>
             </button>
           </div>
           <button
             type="button"
             className="btn btn-stage px-2 sm:px-4"
             onClick={toggleFullscreen}
-            title="Vollbild"
+            title={t("stage.nav.fullscreen")}
           >
             <IconExpand className="size-5" />
           </button>
@@ -215,10 +217,10 @@ export function StageView({
             type="button"
             className="btn btn-stage px-2 sm:px-4"
             onClick={exit}
-            aria-label="Beenden"
+            aria-label={t("stage.nav.exit")}
           >
             <IconClose className="size-5" />
-            <span className="hidden sm:inline">Beenden</span>
+            <span className="hidden sm:inline">{t("stage.nav.exit")}</span>
           </button>
         </div>
       </div>

@@ -1,3 +1,6 @@
+import { createT } from "@/lib/i18n/dictionaries";
+import type { T } from "@/lib/i18n/translate";
+
 /**
  * Reine Helfer für den Bühnenmodus — client-tauglich, ohne Seiteneffekte.
  */
@@ -49,19 +52,25 @@ export function upcomingItems<T>(items: T[], index: number, n: number): T[] {
  * Song: „Titel · Interpret · Tonart X". Pause: „⏸ Pause · N min".
  * Set-Überschrift: „▸ Set: Name".
  */
-export function describeUpcoming(item: StageItem): string {
+export function describeUpcoming(item: StageItem, t: T = createT("de")): string {
   if (item.kind === "break") {
     const min = item.breakSeconds ? Math.round(item.breakSeconds / 60) : 0;
-    const dauer = min > 0 ? ` · ${min} min` : "";
-    return `⏸ Pause${dauer}${item.label ? `: ${item.label}` : ""}`;
+    if (min > 0) {
+      return item.label
+        ? t("stage.upcoming.breakMinutesLabeled", { minutes: min, label: item.label })
+        : t("stage.upcoming.breakMinutes", { minutes: min });
+    }
+    return item.label
+      ? t("stage.upcoming.breakLabeled", { label: item.label })
+      : t("stage.upcoming.break");
   }
   if (item.kind === "section") {
-    return `▸ Set: ${item.label ?? "Set"}`;
+    return t("stage.upcoming.section", { label: item.label ?? t("stage.set") });
   }
   return [
     item.title,
     item.artist,
-    item.songKey ? `Tonart ${item.songKey}` : null,
+    item.songKey ? t("stage.upcoming.key", { key: item.songKey }) : null,
   ]
     .filter(Boolean)
     .join(" · ");

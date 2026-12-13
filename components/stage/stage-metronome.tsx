@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMetronome } from "@/lib/use-metronome";
+import { useT } from "@/lib/i18n/client";
 
 /** Kompaktes Metronom für die Bühne — auf die Song-BPM vorbelegt. */
 export function StageMetronome({
@@ -11,6 +12,7 @@ export function StageMetronome({
   initialBpm: number | null;
   onFlash?: (flash: boolean, accent: boolean) => void;
 }) {
+  const t = useT();
   const [bpm, setBpm] = useState(initialBpm ?? 120);
   const { running, beatFlash, beatAccent, start, stop } = useMetronome(bpm);
 
@@ -55,7 +57,7 @@ export function StageMetronome({
         +5
       </button>
       {initialBpm != null && bpm !== initialBpm && (
-        <button type="button" className="btn btn-stage" onClick={() => setBpm(initialBpm)} title="Song-Tempo">
+        <button type="button" className="btn btn-stage" onClick={() => setBpm(initialBpm)} title={t("stage.metronome.songTempo")}>
           ↺
         </button>
       )}
