@@ -72,15 +72,15 @@ export function TodoBlock({
             </span>
           </li>
         )}
-        {todo.offeneTermine.map((t) => (
-          <li key={`e${t.id}`} className="flex items-start gap-2">
+        {todo.offeneTermine.map((termin) => (
+          <li key={`e${termin.id}`} className="flex items-start gap-2">
             <span className="mt-0.5 text-accent">▸</span>
             <span>
-              <Link href={`/termine/${t.id}`} className="font-semibold hover:text-accent-hi">
-                {t.title}
+              <Link href={`/termine/${termin.id}`} className="font-semibold hover:text-accent-hi">
+                {termin.title}
               </Link>{" "}
-              am {formatDate(t.date, locale)}
-              {t.startTime ? `, ${t.startTime} Uhr` : ""} — noch nicht zu-/abgesagt
+              am {formatDate(termin.date, locale)}
+              {termin.startTime ? `, ${termin.startTime} Uhr` : ""} — noch nicht zu-/abgesagt
             </span>
           </li>
         ))}

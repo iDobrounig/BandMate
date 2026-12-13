@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireBandAdmin } from "@/lib/auth";
 import { NewMemberForm } from "@/components/member-admin";
 import { InviteForm } from "@/components/invite-forms";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export const metadata = { title: "Mitglied anlegen" };
 
@@ -21,7 +22,7 @@ export default async function NeuesMitgliedPage() {
           Konto samt Startpasswort selbst vergeben — praktisch, wenn du das
           Passwort persönlich weitergibst.
         </p>
-        <NewMemberForm />
+        <NewMemberForm instrumentSuggestions={instrumentSuggestions()} />
       </section>
 
       <section className="card mt-6 p-5">

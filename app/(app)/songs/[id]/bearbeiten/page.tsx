@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { songs, songLinks } from "@/lib/db/schema";
 import { songAktiv } from "@/lib/db/filters";
 import { SongForm } from "@/components/song-form";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export const metadata = { title: "Song bearbeiten" };
 
@@ -32,7 +33,7 @@ export default async function SongBearbeitenPage({
       </Link>
       <h1 className="headline mt-3 text-3xl">„{song.title}" bearbeiten</h1>
       <div className="card mt-8 p-6">
-        <SongForm song={song} links={links} />
+        <SongForm song={song} links={links} instrumentSuggestions={instrumentSuggestions()} />
       </div>
     </div>
   );

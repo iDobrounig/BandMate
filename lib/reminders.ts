@@ -22,6 +22,9 @@ import { isPushConfigured, sendToUser, PUSH_TTL } from "@/lib/push";
 import { planChannels, mailFallbackNeeded, toPushPayload } from "@/lib/notify-channels";
 import { createT } from "@/lib/i18n/dictionaries";
 
+// bis Task 10 (Empfänger-Sprache) fest Deutsch
+const tDe = createT("de");
+
 /**
  * Termin-Erinnerungen.
  * Entwurf: docs/specs/2026-07-23-benachrichtigungen-design.md
@@ -120,7 +123,7 @@ export async function planReminders(
       .from(eventAttendance)
       .where(eq(eventAttendance.eventId, event.id));
     const hatGeantwortet = new Set(geantwortet.map((a) => a.userId));
-    const kindLabel = createT("de")(`status.event.${event.kind}`);
+    const kindLabel = tDe(`status.event.${event.kind}`);
     const bandName = await bandNameFuer(event.bandId);
 
     for (const person of empfaenger) {
@@ -161,7 +164,7 @@ export async function planReminders(
           inArray(eventAttendance.status, ["yes", "maybe"])
         )
       );
-    const kindLabel = createT("de")(`status.event.${event.kind}`);
+    const kindLabel = tDe(`status.event.${event.kind}`);
     const agenda = await agendaZeilen(event.id);
     const bandName = await bandNameFuer(event.bandId);
 

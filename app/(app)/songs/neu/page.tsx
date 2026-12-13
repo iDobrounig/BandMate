@@ -1,5 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { SongForm } from "@/components/song-form";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export const metadata = { title: "Song vorschlagen" };
 
@@ -13,7 +14,7 @@ export default async function NeuerSongPage() {
         Nur der Titel ist Pflicht — alles andere kann die Band später ergänzen.
       </p>
       <div className="card mt-8 p-6">
-        <SongForm />
+        <SongForm instrumentSuggestions={instrumentSuggestions()} />
       </div>
     </div>
   );

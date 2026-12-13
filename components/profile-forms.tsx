@@ -7,8 +7,6 @@ import {
   type FormState,
 } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
-import { INSTRUMENT_IDS } from "@/lib/constants";
-import { useT } from "@/lib/i18n/client";
 import { NotifyMatrix } from "@/components/notify-matrix";
 import type { SettingsMap } from "@/lib/notifications";
 import type { User, NotifyChannel } from "@/lib/db/schema";
@@ -25,7 +23,9 @@ export function ProfileForm({
   channel,
   deviceCount,
   defaultLocale,
+  instrumentSuggestions,
 }: {
+  instrumentSuggestions: string[];
   user: User;
   /** Instrument in der aktiven Band (aus band_members). */
   instrument: string | null;
@@ -36,7 +36,6 @@ export function ProfileForm({
   /** Instanz-Standardsprache (für die Option „Standard“). */
   defaultLocale: Locale;
 }) {
-  const t = useT();
   const [state, action] = useActionState(updateProfile, initial);
   return (
     <form action={action} className="space-y-6">
@@ -84,8 +83,8 @@ export function ProfileForm({
               placeholder="z.B. Gitarre"
             />
             <datalist id="instruments">
-              {INSTRUMENT_IDS.map((id) => (
-                <option key={id} value={t(`status.instrument.${id}`)} />
+              {instrumentSuggestions.map((i) => (
+                <option key={i} value={i} />
               ))}
             </datalist>
           </div>

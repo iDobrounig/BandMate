@@ -5,6 +5,7 @@ import { fetchBandMemberAdmin } from "@/lib/queries";
 import { fetchSettings } from "@/lib/notifications";
 import { isPushConfigured } from "@/lib/push";
 import { MemberEditPanel } from "@/components/member-admin";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export const metadata = { title: "Mitglied bearbeiten" };
 
@@ -30,6 +31,7 @@ export default async function MitgliedBearbeitenPage({
 
       <div className="mt-6">
         <MemberEditPanel
+          instrumentSuggestions={instrumentSuggestions()}
           member={member}
           settings={settings}
           isSelf={member.id === user.id}

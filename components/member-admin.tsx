@@ -11,16 +11,13 @@ import {
 } from "@/lib/actions/users";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
-import { INSTRUMENT_IDS } from "@/lib/constants";
-import { useT } from "@/lib/i18n/client";
 import { NotifyMatrix } from "@/components/notify-matrix";
 import type { SettingsMap } from "@/lib/notifications";
 import type { BandMemberAdminRow } from "@/lib/queries";
 
 const initial: FormState = {};
 
-export function NewMemberForm() {
-  const t = useT();
+export function NewMemberForm({ instrumentSuggestions }: { instrumentSuggestions: string[] }) {
   const [state, action] = useActionState(createUser, initial);
   return (
     <form action={action} className="space-y-4">
@@ -55,8 +52,8 @@ export function NewMemberForm() {
             placeholder="z.B. Bass"
           />
           <datalist id="instruments-admin">
-            {INSTRUMENT_IDS.map((id) => (
-              <option key={id} value={t(`status.instrument.${id}`)} />
+            {instrumentSuggestions.map((i) => (
+              <option key={i} value={i} />
             ))}
           </datalist>
         </div>
@@ -76,13 +73,14 @@ function MemberDataForm({
   member,
   settings,
   pushAvailable,
+  instrumentSuggestions,
 }: {
+  instrumentSuggestions: string[];
   member: BandMemberAdminRow;
   settings: SettingsMap;
   /** Push am Server konfiguriert → Kanalwahl anzeigen. */
   pushAvailable: boolean;
 }) {
-  const t = useT();
   const [state, action] = useActionState(updateUser, initial);
   return (
     <form action={action} className="space-y-4">
@@ -114,8 +112,8 @@ function MemberDataForm({
             placeholder="z.B. Bass"
           />
           <datalist id="instruments-edit">
-            {INSTRUMENT_IDS.map((id) => (
-              <option key={id} value={t(`status.instrument.${id}`)} />
+            {instrumentSuggestions.map((i) => (
+              <option key={i} value={i} />
             ))}
           </datalist>
         </div>
@@ -166,7 +164,9 @@ export function MemberEditPanel({
   settings,
   isSelf,
   pushAvailable,
+  instrumentSuggestions,
 }: {
+  instrumentSuggestions: string[];
   member: BandMemberAdminRow;
   settings: SettingsMap;
   isSelf: boolean;
@@ -179,7 +179,12 @@ export function MemberEditPanel({
     <div className="space-y-6">
       <section className="card p-5">
         <h2 className="headline mb-4 text-lg">Stammdaten</h2>
-        <MemberDataForm member={member} settings={settings} pushAvailable={pushAvailable} />
+        <MemberDataForm
+          member={member}
+          settings={settings}
+          pushAvailable={pushAvailable}
+          instrumentSuggestions={instrumentSuggestions}
+        />
       </section>
 
       <section className="card p-5">

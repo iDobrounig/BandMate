@@ -17,6 +17,7 @@ import { SongStatusActions, DeleteSongButton } from "@/components/song-actions";
 import { IconEdit, IconSheet, IconMic } from "@/components/icons";
 import type { PracticeState } from "@/lib/db/schema";
 import { getT } from "@/lib/i18n/server";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export default async function SongDetailPage({
   params,
@@ -191,7 +192,7 @@ export default async function SongDetailPage({
                 />
               </div>
             ))}
-            <UploadForm songId={song.id} kind="audio" />
+            <UploadForm songId={song.id} kind="audio" instrumentSuggestions={instrumentSuggestions()} />
           </section>
 
           {/* Lyrics / Akkorde */}
@@ -319,7 +320,7 @@ export default async function SongDetailPage({
               ))}
             </div>
             <div className="mt-4 border-t border-line-soft pt-4">
-              <UploadForm songId={song.id} kind="sheet" />
+              <UploadForm songId={song.id} kind="sheet" instrumentSuggestions={instrumentSuggestions()} />
             </div>
           </section>
 

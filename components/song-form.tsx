@@ -7,7 +7,6 @@ import { createSong, updateSong, checkDuplicateTitle, type DuplicateMatch } from
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
 import { IconClose } from "@/components/icons";
-import { INSTRUMENT_IDS } from "@/lib/constants";
 import { formatDuration } from "@/lib/format";
 import type { Song, SongLink } from "@/lib/db/schema";
 
@@ -16,11 +15,13 @@ const initial: FormState = {};
 type LinkRow = { id: number; url: string; label: string };
 
 export function SongForm({
+  instrumentSuggestions,
   song,
   links,
 }: {
   song?: Song;
   links?: SongLink[];
+  instrumentSuggestions: string[];
 }) {
   const t = useT();
   const isEdit = Boolean(song);
@@ -230,8 +231,8 @@ export function SongForm({
               aria-label="Für welches Instrument?"
             />
             <datalist id="instruments-song">
-              {INSTRUMENT_IDS.map((id) => (
-                <option key={id} value={t(`status.instrument.${id}`)} />
+              {instrumentSuggestions.map((i) => (
+                <option key={i} value={i} />
               ))}
             </datalist>
           </div>

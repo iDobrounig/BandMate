@@ -5,6 +5,9 @@ import { deleteStoredFile, deleteStoredEquipmentFile } from "@/lib/files";
 import { TRASH_RETENTION_DAYS } from "@/lib/constants";
 import { createT } from "@/lib/i18n/dictionaries";
 
+// bis Task 10 (Empfänger-Sprache) fest Deutsch
+const tDe = createT("de");
+
 /**
  * Papierkorb — Abfragen und endgültiges Aufräumen.
  * Entwurf: docs/specs/2026-07-23-papierkorb-design.md
@@ -203,7 +206,7 @@ export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
   }
 
   for (const r of equipmentRows) {
-    const kategorie = createT("de")(`status.equipmentCategory.${r.category}`);
+    const kategorie = tDe(`status.equipmentCategory.${r.category}`);
     eintraege.push({
       kind: "equipment", id: r.id, label: r.name,
       sublabel: r.location ? `${kategorie} · ${r.location}` : kategorie,

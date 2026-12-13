@@ -10,6 +10,7 @@ import { ProfileForm, PasswordForm } from "@/components/profile-forms";
 import { getDefaultLocale } from "@/lib/i18n/config";
 import { PushSettings } from "@/components/push/push-settings";
 import { getT } from "@/lib/i18n/server";
+import { instrumentSuggestions } from "@/lib/instruments";
 
 export const metadata = { title: "Profil" };
 
@@ -38,6 +39,7 @@ export default async function ProfilPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
           <ProfileForm
+            instrumentSuggestions={instrumentSuggestions()}
             user={user}
             instrument={instrument}
             settings={settings}

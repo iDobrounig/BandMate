@@ -1,23 +1,22 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { useT } from "@/lib/i18n/client";
 import { uploadAttachment, deleteAttachment } from "@/lib/actions/attachments";
 import { restoreItem } from "@/lib/actions/trash";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
-import { INSTRUMENT_IDS } from "@/lib/constants";
 
 const initial: FormState = {};
 
 export function UploadForm({
   songId,
   kind,
+  instrumentSuggestions,
 }: {
   songId: number;
   kind: "audio" | "sheet";
+  instrumentSuggestions: string[];
 }) {
-  const t = useT();
   const [state, action] = useActionState(uploadAttachment, initial);
 
   return (
@@ -46,8 +45,8 @@ export function UploadForm({
               required
             />
             <datalist id={`instruments-upload-${songId}`}>
-              {INSTRUMENT_IDS.map((id) => (
-                <option key={id} value={t(`status.instrument.${id}`)} />
+              {instrumentSuggestions.map((i) => (
+                <option key={i} value={i} />
               ))}
             </datalist>
           </>
