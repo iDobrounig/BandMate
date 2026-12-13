@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
+import { LocaleSelect } from "@/components/locale-select";
+import { normalizeLocale, type Locale } from "@/lib/i18n/config";
 import {
   createBand,
   toggleBandActive,
@@ -102,7 +104,17 @@ export function ToggleUserButton({
 
 // ---- Eigenes Konto --------------------------------------------------------
 
-export function AccountForm({ name, email }: { name: string; email: string }) {
+export function AccountForm({
+  name,
+  email,
+  locale,
+  defaultLocale,
+}: {
+  name: string;
+  email: string;
+  locale: string | null;
+  defaultLocale: Locale;
+}) {
   const [state, action] = useActionState(updateOwnAccount, initial);
   return (
     <form action={action} className="space-y-4">
@@ -116,6 +128,7 @@ export function AccountForm({ name, email }: { name: string; email: string }) {
           <input id="acc-email" className="input" name="email" type="email" defaultValue={email} required />
         </div>
       </div>
+      <LocaleSelect id="acc-locale" value={normalizeLocale(locale)} defaultLocale={defaultLocale} />
       <FormMsg state={state} />
       <SubmitButton className="btn btn-sm">Speichern</SubmitButton>
     </form>

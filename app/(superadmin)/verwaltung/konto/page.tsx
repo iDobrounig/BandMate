@@ -1,4 +1,5 @@
 import { requireSuperAdmin } from "@/lib/auth";
+import { getDefaultLocale } from "@/lib/i18n/config";
 import { AccountForm, OwnPasswordForm } from "@/components/superadmin-forms";
 
 export const metadata = { title: "Mein Konto" };
@@ -15,7 +16,12 @@ export default async function VerwaltungKontoPage() {
 
       <section className="card p-5">
         <h2 className="headline mb-4 text-lg">Stammdaten</h2>
-        <AccountForm name={admin.name} email={admin.email} />
+        <AccountForm
+          name={admin.name}
+          email={admin.email}
+          locale={admin.locale}
+          defaultLocale={getDefaultLocale()}
+        />
       </section>
 
       <section className="card p-5">

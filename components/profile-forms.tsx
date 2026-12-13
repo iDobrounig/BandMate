@@ -12,6 +12,8 @@ import { NotifyMatrix } from "@/components/notify-matrix";
 import type { SettingsMap } from "@/lib/notifications";
 import type { User, NotifyChannel } from "@/lib/db/schema";
 import { currentSubscription } from "@/lib/push-client";
+import { LocaleSelect } from "@/components/locale-select";
+import { normalizeLocale, type Locale } from "@/lib/i18n/config";
 
 const initial: FormState = {};
 
@@ -21,6 +23,7 @@ export function ProfileForm({
   settings,
   channel,
   deviceCount,
+  defaultLocale,
 }: {
   user: User;
   /** Instrument in der aktiven Band (aus band_members). */
@@ -29,6 +32,8 @@ export function ProfileForm({
   /** Kanalwahl; undefined, wenn Push am Server aus ist. */
   channel?: NotifyChannel;
   deviceCount?: number;
+  /** Instanz-Standardsprache (für die Option „Standard“). */
+  defaultLocale: Locale;
 }) {
   const [state, action] = useActionState(updateProfile, initial);
   return (
@@ -82,6 +87,7 @@ export function ProfileForm({
               ))}
             </datalist>
           </div>
+          <LocaleSelect id="locale" value={normalizeLocale(user.locale)} defaultLocale={defaultLocale} />
         </div>
       </section>
 

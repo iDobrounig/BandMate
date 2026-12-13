@@ -10,6 +10,7 @@ import { requireSuperAdmin, setPassword, verifyCurrentPassword } from "@/lib/aut
 import { oneOf } from "@/lib/security";
 import { getSession } from "@/lib/session";
 import { makeInvite } from "@/lib/invites";
+import { readLocaleForm } from "@/lib/i18n/config";
 import type { FormState } from "@/lib/actions/auth";
 
 const asRole = (v: FormDataEntryValue | null): BandRole =>
@@ -98,8 +99,9 @@ export async function updateOwnAccount(
   if (existing && existing.id !== admin.id) {
     return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
   }
-  await db.update(users).set({ name, email }).where(eq(users.id, admin.id));
-  revalidatePath("/verwaltung", "layout");
+  await db.update(users).set({ name, email, locale: readLocaleForm(formData) })
+    .where(eq(users.id, admin.id));
+  revalidatePath("/", "layout");
   return { success: "Konto gespeichert." };
 }
 

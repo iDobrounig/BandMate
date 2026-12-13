@@ -6,6 +6,9 @@ import {
   Spline_Sans_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { getLocale } from "@/lib/i18n/server";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { I18nProvider } from "@/lib/i18n/client";
 
 const display = Bricolage_Grotesque({
   variable: "--font-display",
@@ -39,12 +42,17 @@ export default async function RootLayout({
   // aus proxy.ts (statisch vorgerenderte Seiten, z.B. /login, hätten keinen
   // und ihre Skripte würden blockiert).
   await connection();
+  const locale = await getLocale();
   return (
     <html
-      lang="de"
+      lang={locale}
       className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <I18nProvider locale={locale} dict={getDictionary(locale)}>
+          {children}
+        </I18nProvider>
+      </body>
     </html>
   );
 }

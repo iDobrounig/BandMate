@@ -53,3 +53,14 @@ export function pickLocale(acceptLanguage: string | null | undefined): Locale {
   }
   return best?.locale ?? getDefaultLocale();
 }
+
+/** Für neue Konten nur Abweichungen vom Instanz-Standard speichern (sonst null = folgt dem Standard). */
+export function localeForNewAccount(detected: Locale): Locale | null {
+  return detected === getDefaultLocale() ? null : detected;
+}
+
+/** Formularfeld `locale`: "" oder Unbekanntes → null (Standard), sonst die Sprache. */
+export function readLocaleForm(formData: FormData): Locale | null {
+  const v = formData.get("locale");
+  return isLocale(v) ? v : null;
+}

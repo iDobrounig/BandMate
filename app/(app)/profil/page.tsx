@@ -7,6 +7,7 @@ import { fetchUserContributions, fetchAttendanceStats } from "@/lib/queries";
 import { formatFee, formatDate, formatDateTime } from "@/lib/format";
 import { ATTENDANCE_STATUS } from "@/lib/constants";
 import { ProfileForm, PasswordForm } from "@/components/profile-forms";
+import { getDefaultLocale } from "@/lib/i18n/config";
 import { PushSettings } from "@/components/push/push-settings";
 
 export const metadata = { title: "Profil" };
@@ -40,6 +41,7 @@ export default async function ProfilPage() {
             settings={settings}
             channel={pushAvailable ? user.notifyChannel : undefined}
             deviceCount={devices.length}
+            defaultLocale={getDefaultLocale()}
           />
           {publicKey && (
             <PushSettings

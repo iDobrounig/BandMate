@@ -9,6 +9,8 @@ import { users, type BandRole } from "@/lib/db/schema";
 import { requireBandAdmin, requireUser } from "@/lib/auth";
 import { consumeInvite, fetchValidInvite, joinBand, makeInvite } from "@/lib/invites";
 import { getSession } from "@/lib/session";
+import { localeForNewAccount } from "@/lib/i18n/config";
+import { getLocale } from "@/lib/i18n/server";
 import type { FormState } from "@/lib/actions/auth";
 
 /**
@@ -83,6 +85,7 @@ export async function acceptInviteNew(
       name,
       email: valid.invite.email,
       passwordHash: bcrypt.hashSync(password, 10),
+      locale: localeForNewAccount(await getLocale()),
     })
     .returning({ id: users.id });
   await joinBand(neu.id, valid.invite.bandId, valid.invite.role);

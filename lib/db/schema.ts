@@ -43,6 +43,8 @@ export const users = sqliteTable("users", {
   notifyChannel: text("notify_channel", { enum: ["beides", "push", "mail"] })
     .notNull()
     .default("beides"),
+  /** Bevorzugte Sprache; null = Instanz-Standard (`DEFAULT_LOCALE`). */
+  locale: text("locale"),
   /** Für „neu seit deinem letzten Besuch"; höchstens stündlich fortgeschrieben. */
   lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
   // Globaler Konto-Schalter (nur Super-Admin). Die bandlokale Mitgliedschaft

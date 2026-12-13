@@ -1,3 +1,4 @@
 import { common } from "./common";
+import { profile } from "./profile";
 
-export const de = { common } as const;
+export const de = { common, profile } as const;

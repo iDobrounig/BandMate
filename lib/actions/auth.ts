@@ -18,6 +18,7 @@ import { safeNextPath, hashToken } from "@/lib/security";
 import { sendPasswordResetMail } from "@/lib/mail";
 import { clientIp, isLimited, record, reset, LOGIN_LIMIT, RESET_LIMIT } from "@/lib/rate-limit";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
+import { readLocaleForm } from "@/lib/i18n/config";
 import { readChannelForm } from "@/lib/notify-channels";
 
 export type FormState = { error?: string; success?: string };
@@ -84,7 +85,7 @@ export async function updateProfile(
   // Name/E-Mail/Digest sind global; das Instrument gehört zur aktiven Band.
   await db
     .update(users)
-    .set({ name, email, digestEnabled })
+    .set({ name, email, digestEnabled, locale: readLocaleForm(formData) })
     .where(eq(users.id, user.id));
   await db
     .update(bandMembers)
