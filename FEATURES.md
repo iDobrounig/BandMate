@@ -1,6 +1,6 @@
 # BandMate — Feature-Liste & Roadmap
 
-Stand: 12.12.2026 · Diese Liste ist das zentrale Dokument für „Was kann die App / was kommt als Nächstes".
+Stand: 13.12.2026 · Diese Liste ist das zentrale Dokument für „Was kann die App / was kommt als Nächstes".
 Grundlage der Priorisierung: [docs/review-2026-07.md](docs/review-2026-07.md).
 
 ## ✅ Umgesetzt
@@ -407,11 +407,14 @@ Entscheidungen):*
   `/api/health` (nur `{ ok }`) als Healthcheck. Nebenbei behoben: `next build` auf einer
   frischen DB scheiterte sporadisch mit `SQLITE_BUSY` beim WAL-Umschalten (Retry in
   `openSqlite()`). Der PM2-Weg bleibt unverändert. Anleitung: README „Docker"
-- [ ] **i18n-Minimalgerüst** — die UI ist heute komplett deutsch hartkodiert, die Routen sind
-  deutsch (`/mitglieder`, `/setlisten`, …). Ein schlankes Gerüst (String-Extraktion,
-  Locale-Dictionary, **DE zuerst, EN als Beweis**) vervielfacht die mögliche Community, ohne
-  alles sofort zu übersetzen. Kein Voll-i18n als Ziel — nur die Grundlage, damit Übersetzungen
-  additiv beitragbar werden. Routen-Entkopplung als eigene, spätere Stufe denkbar.
+- [x] **i18n (DE/EN)** — *erledigt 13.12.2026. Entwurf:
+  [docs/superpowers/specs/2026-12-13-i18n-design.md](docs/superpowers/specs/2026-12-13-i18n-design.md)*
+  Gesamte UI auf Deutsch und Englisch, typisiertes Wörterbuch (`lib/i18n/<code>/`, `tsc` zeigt
+  fehlende Schlüssel), echte Singular-/Plural-Formen. Sprache pro Person (Profil, Super-Admin),
+  Instanz-Standard `DEFAULT_LOCALE`; Login/Einladung folgen der Browsersprache. Mails, Push,
+  Digest und Erinnerungen in der Sprache der Empfänger:innen. Eigene 404-/Fehlerseite;
+  `npm run i18n:check` gegen hartkodierte Texte. Neue Sprache beitragen: README „Sprache". Die
+  deutschen Routen bleiben bewusst.
 - [ ] **Contribution-Reife** — die README lädt schon auf Englisch zu Beiträgen ein, das
   Projekt ist aber nicht dafür gerüstet. Nachziehen: englisches README (bzw. zweisprachig),
   `CONTRIBUTING.md` (Setup, Konventionen aus AGENTS.md, Migrations-Stolperfallen), aktuelle
@@ -589,7 +592,7 @@ Vollständige Liste mit Fundstellen in [docs/review-2026-07.md](docs/review-2026
 - [ ] Uploads streamen statt komplett in den RAM zu lesen (`lib/files.ts:52`)
 - [ ] Speicherplatz-Übersicht der Uploads
 - [ ] Health-Check / Monitoring (heute merkt niemand, wenn SMTP oder der Prozess ausfällt) —
-  *Grundlage seit 12.12.2026: `/api/health` (ohne Login, prüft die DB); fehlt noch: externer
+  *Grundlage seit 12.12.2026 (v2.5.0): `/api/health` (ohne Login, prüft die DB); fehlt noch: externer
   Monitor, SMTP-Prüfung*
 - [ ] **Equipment: weitere Ideen** *(zurückgestellt, Stand 20.08.2026 — Grundfunktion steht,
   das hier sind Ausbaustufen)*
@@ -658,9 +661,8 @@ preissensiblen Markt ist **self-hosted & datensouverän**. Die Umsetzung läuft 
 **Welle 5 — Marktreife & Öffnung** (siehe oben).
 
 Von den früher genannten Blockern sind zwei erledigt: Eine **Test-Basis existiert** seit
-Welle 0 (Vitest), und **Docker-Compose** steht seit 12.12.2026. Es bleiben das
-**i18n-Gerüst** und die Contribution-Reife (englisches README, `CONTRIBUTING.md`) — beide als
-konkrete Punkte in Welle 5. Die deutschen Routen sind bewusst eine spätere, additive Stufe.
+Welle 0 (Vitest), und **Docker-Compose** steht seit 12.12.2026. Das **i18n-Gerüst** steht seit 13.12.2026. Es bleibt die
+Contribution-Reife (englisches README, `CONTRIBUTING.md`) als konkreter Punkt in Welle 5. Die deutschen Routen sind bewusst eine spätere, additive Stufe.
 
 Die Tür zu **Open Core / Managed Hosting** (optionale gehostete Instanz für Nicht-Techniker)
 bleibt offen; die SaaS-spezifischen Brocken (Self-Signup, Billing, SQLite→MariaDB) stehen

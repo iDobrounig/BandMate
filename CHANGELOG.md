@@ -6,6 +6,20 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+### Neu
+- **Englische Oberfläche und Sprachwahl pro Person** (Profil bzw. Super-Admin-Konto). Instanz-Standard
+  über `DEFAULT_LOCALE=de|en`; Login- und Einladungsseite folgen der Browsersprache.
+- **Mails, Push, Digest und Erinnerungen** kommen in der Sprache der Empfänger:innen.
+- README „Sprache" inkl. Anleitung, wie man eine weitere Sprache beiträgt.
+
+### Geändert
+- Echte Singular-/Plural-Formen in den deutschen Texten.
+- Eigene 404- und Fehlerseite.
+
+### Intern
+- Typisiertes Wörterbuch (`lib/i18n/`), `npm run i18n:check` gegen hartkodierte UI-Texte,
+  Wächter-Test gegen Wörterbuch-Import im Client-Bundle.
+
 ## [2.5.0] — 2026-12-12
 
 ### Neu

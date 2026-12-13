@@ -51,6 +51,17 @@ Voting, Setlisten, Termine. Feature-Stand & Roadmap: `FEATURES.md`. Setup/Deploy
 - **Antwort-Stil:** knapp und auf den Punkt. Lieber kürzer mit dem Wesentlichen als lange,
   ausschweifende oder nichtssagende Texte.
 
+- **i18n (DE/EN):** Keine hartkodierten UI-Texte. Server: `getT()` (`lib/i18n/server.ts`),
+  Client: `useT()`, außerhalb von Requests (Cron, Skripte): `createT(locale)`. Wörterbuch:
+  `lib/i18n/de/*` ist die Quelle, `en/*` muss vollständig bleiben (`tsc` + Tests melden Lücken).
+  Mehrzahl über `{ one, other }`. Benachrichtigungen immer `content: (t) => …` an
+  `notifyBand()` — gerendert wird je Empfänger in dessen Sprache. Auszeichnung im Satz mit
+  `rich(t("key"), { b: … }, params)` (Rohtext + Params, nie vorher ersetzen). Nutzersichtbar
+  geworfene Fehler als `LocalizedError`. **R8:** Client-erreichbare Module dürfen
+  `lib/i18n/dictionaries` nicht importieren (sonst landen alle Sprachen im Bundle; Wächter-Test
+  `tests/i18n-client-bundle.test.ts`). Prüfen: `npm run i18n:check` (0 Treffer). Spec:
+  `docs/superpowers/specs/2026-12-13-i18n-design.md`.
+
 ## Stolperfallen (bereits erlebt)
 
 - **Drizzle + `sql`-Subqueries**: `${table.column}` wird dort unqualifiziert gerendert →

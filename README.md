@@ -85,7 +85,22 @@ automatisch die Band „Meine Band" an, ordnet ihr alle vorhandenen Inhalte zu u
 jedem bestehenden User ein Bandmitglied (bisheriger Admin → Band-Admin). Optional vorher
 `DEFAULT_BAND_NAME` setzen, um diese Band anders zu benennen.
 
-## Daten
+## Sprache
+
+Die Oberfläche gibt es auf Deutsch und Englisch. Die Instanz-Standardsprache setzt `DEFAULT_LOCALE=de|en` in der `.env` (Standard: `de`; unbekannte Werte fallen mit Warnung auf `de` zurück).
+
+- **Pro Person:** Jedes Konto wählt seine Sprache im Profil (Super-Admin im eigenen Konto). „Standard der Instanz" folgt `DEFAULT_LOCALE`.
+- **Login- und Einladungsseite** folgen der Browsersprache. Nimmt jemand eine Einladung an und die Browsersprache weicht vom Instanz-Standard ab, wird sie im neuen Konto gespeichert.
+- **Mails, Push, Digest und Erinnerungen** gehen in der Sprache der jeweiligen Empfänger:in.
+- **Instanzweit** (ohne Person als Bezug) gilt `DEFAULT_LOCALE`: Kalender-Feed (ICS), App-Manifest und die Instrument-Vorschläge.
+
+### Neue Sprache beitragen
+
+1. `lib/i18n/<code>/` anlegen und die Struktur von `lib/i18n/de/` spiegeln (`de` ist die Quelle).
+2. Die Sprache in `LOCALES` (`lib/i18n/config.ts`) und in `getDictionary` (`lib/i18n/dictionaries.ts`) eintragen.
+3. `npx tsc --noEmit` zeigt jeden fehlenden Schlüssel; die Tests prüfen zusätzlich, dass die Platzhalter (`{name}`) und Mehrzahlformen (`{ one, other }`) zum Deutschen passen.
+4. `npm run i18n:check` findet hartkodierte UI-Texte im Code (muss 0 Treffer liefern).
+
 
 Alle persistenten Daten liegen in `data/` (per `DATA_DIR` konfigurierbar):
 
@@ -259,7 +274,7 @@ Danach `http://127.0.0.1:3000` öffnen, als Super-Admin anmelden und unter `/ver
 - **Daten** liegen im Volume `bandmate-data` (SQLite + Uploads), **Backups** im Volume `bandmate-backups`. `DATA_DIR`/`BACKUP_DIR` sind im Container fest verdrahtet, Werte aus der `.env` werden dafür ignoriert.
 - **Port:** Die App ist nur auf `127.0.0.1:3000` des Hosts erreichbar (anderer Port: `BANDMATE_PORT` in der `.env`). Von außen geht es über HTTPS — per Caddy-Profil oder eigenem Reverse-Proxy. Über reines HTTP im LAN klappt das Login nicht: das Session-Cookie ist in Produktion `Secure`, und das akzeptiert der Browser nur über HTTPS oder `localhost`.
 - **Nie skalieren:** genau ein `app`-Container (SQLite, siehe unten). Der `cron`-Container startet erst, wenn die App gesund ist — beim ersten Start migriert die App die Datenbank.
-- Weitere Einstellungen (SMTP, Web Push, `APP_URL`, `TZ`) wie gewohnt in der `.env`; nach Änderungen `docker compose up -d`.
+- Weitere Einstellungen (SMTP, Web Push, `APP_URL`, `TZ`, `DEFAULT_LOCALE`) wie gewohnt in der `.env`; nach Änderungen `docker compose up -d`.
 - VAPID-Schlüssel für Web Push: `docker compose run --rm app npm run push:keys`, Ausgabe in die `.env` übernehmen.
 
 ### HTTPS mit Caddy
@@ -458,6 +473,7 @@ Vollständige Checkliste: [FEATURES.md](FEATURES.md), Abschnitt „Vor dem erste
 | `./scripts/backup.sh` | Backup von DB + Uploads (für Cron; siehe „Backup & Restore") |
 | `./scripts/restore.sh` | Backup zurückspielen — mit Vorschau, Bestätigung und Sicherheitsnetz |
 | `./scripts/cron.sh` | Cron-Dispatcher (ein Eintrag, minütlich); `--list` / `--run <name>` |
+| `npm run i18n:check` | Findet hartkodierte UI-Texte (muss 0 Treffer liefern) |
 | `npm test` | Tests (Vitest, Query-Ebene) |
 | `npm run trash:purge` | Papierkorb endgültig aufräumen (für Cron) |
 | `./deploy.sh` | Produktiv-Update auf dem Server (pull, install, build, Snapshot, PM2-restart) |
