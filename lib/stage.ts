@@ -1,4 +1,3 @@
-import { createT } from "@/lib/i18n/dictionaries";
 import type { T } from "@/lib/i18n/translate";
 
 /**
@@ -52,7 +51,7 @@ export function upcomingItems<T>(items: T[], index: number, n: number): T[] {
  * Song: „Titel · Interpret · Tonart X". Pause: „⏸ Pause · N min".
  * Set-Überschrift: „▸ Set: Name".
  */
-export function describeUpcoming(item: StageItem, t: T = createT("de")): string {
+export function describeUpcoming(item: StageItem, t: T): string {
   if (item.kind === "break") {
     const min = item.breakSeconds ? Math.round(item.breakSeconds / 60) : 0;
     if (min > 0) {

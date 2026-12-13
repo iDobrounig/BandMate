@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createT } from "@/lib/i18n/dictionaries";
 import {
   nextSongTitle,
   formatCountdown,
@@ -74,12 +75,12 @@ describe("upcomingItems", () => {
 describe("describeUpcoming", () => {
   it("beschreibt eine Pause mit Dauer und Label", () => {
     expect(
-      describeUpcoming({ id: 1, kind: "break", label: "Umbau", title: null, breakSeconds: 120 })
+      describeUpcoming({ id: 1, kind: "break", label: "Umbau", title: null, breakSeconds: 120 }, createT("de"))
     ).toBe("⏸ Pause · 2 min: Umbau");
   });
   it("beschreibt eine Set-Überschrift", () => {
     expect(
-      describeUpcoming({ id: 1, kind: "section", label: "Zugaben", title: null })
+      describeUpcoming({ id: 1, kind: "section", label: "Zugaben", title: null }, createT("de"))
     ).toBe("▸ Set: Zugaben");
   });
   it("beschreibt einen Song mit Interpret und Tonart", () => {
@@ -91,12 +92,12 @@ describe("describeUpcoming", () => {
         title: "Sultans of Swing",
         artist: "Dire Straits",
         songKey: "Dm",
-      })
+      }, createT("de"))
     ).toBe("Sultans of Swing · Dire Straits · Tonart Dm");
   });
   it("lässt fehlende Song-Felder weg", () => {
     expect(
-      describeUpcoming({ id: 1, kind: "song", label: null, title: "Nur Titel" })
+      describeUpcoming({ id: 1, kind: "song", label: null, title: "Nur Titel" }, createT("de"))
     ).toBe("Nur Titel");
   });
 });
