@@ -1,5 +1,7 @@
 import { formatDate } from "@/lib/format";
 import type { EventKind } from "@/lib/db/schema";
+import { createT } from "@/lib/i18n/dictionaries";
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Welche Termin-Felder sind eine Benachrichtigung wert?
@@ -30,27 +32,46 @@ export type EventNotifyFields = {
 export function describeEventChanges(
   alt: EventNotifyFields,
   neu: EventNotifyFields,
-  kind: EventKind = "rehearsal"
+  kind: EventKind = "rehearsal",
+  t: T = createT("de")
 ): string[] {
   const zeilen: string[] = [];
   const zeige = (v: string | null | undefined) => (v && v.trim() ? v : "—");
-  const zeit = (v: string | null | undefined) => (v ? `${v} Uhr` : "—");
+  const zeit = (v: string | null | undefined) => (v ? t("events.timeAt", { time: v }) : "—");
 
   if (alt.date !== neu.date) {
-    zeilen.push(`Datum: ${formatDate(alt.date)} → ${formatDate(neu.date)}`);
+    zeilen.push(
+      t("events.changes.date", {
+        from: formatDate(alt.date, t.locale),
+        to: formatDate(neu.date, t.locale),
+      })
+    );
   }
   if ((alt.startTime ?? "") !== (neu.startTime ?? "")) {
-    const label = kind === "gig" ? "Load-in" : "Uhrzeit";
-    zeilen.push(`${label}: ${zeit(alt.startTime)} → ${zeit(neu.startTime)}`);
+    zeilen.push(
+      t(kind === "gig" ? "events.changes.loadIn" : "events.changes.time", {
+        from: zeit(alt.startTime),
+        to: zeit(neu.startTime),
+      })
+    );
   }
   if ((alt.location ?? "") !== (neu.location ?? "")) {
-    zeilen.push(`Ort: ${zeige(alt.location)} → ${zeige(neu.location)}`);
+    zeilen.push(
+      t("events.changes.location", { from: zeige(alt.location), to: zeige(neu.location) })
+    );
   }
   if ((alt.soundcheckTime ?? "") !== (neu.soundcheckTime ?? "")) {
-    zeilen.push(`Soundcheck: ${zeit(alt.soundcheckTime)} → ${zeit(neu.soundcheckTime)}`);
+    zeilen.push(
+      t("events.changes.soundcheck", {
+        from: zeit(alt.soundcheckTime),
+        to: zeit(neu.soundcheckTime),
+      })
+    );
   }
   if ((alt.stageTime ?? "") !== (neu.stageTime ?? "")) {
-    zeilen.push(`Auftritt: ${zeit(alt.stageTime)} → ${zeit(neu.stageTime)}`);
+    zeilen.push(
+      t("events.changes.stage", { from: zeit(alt.stageTime), to: zeit(neu.stageTime) })
+    );
   }
   return zeilen;
 }

@@ -5,6 +5,7 @@ import { createEvent, updateEvent, updateEventSeries, deleteEvent } from "@/lib/
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
 import type { BandEvent, EventKind } from "@/lib/db/schema";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
@@ -15,6 +16,7 @@ export function EventForm({
   event?: BandEvent;
   setlistOptions: { id: number; name: string }[];
 }) {
+  const t = useT();
   const isEdit = Boolean(event);
   const [state, action] = useActionState(isEdit ? updateEvent : createEvent, initial);
   const [kind, setKind] = useState<EventKind>(event?.kind ?? "rehearsal");
@@ -25,12 +27,7 @@ export function EventForm({
       {isEdit && <input type="hidden" name="eventId" value={event!.id} />}
 
       <div className="flex gap-2">
-        {(
-          [
-            ["rehearsal", "Probe"],
-            ["gig", "Gig"],
-          ] as const
-        ).map(([value, label]) => (
+        {(["rehearsal", "gig"] as const).map((value) => (
           <label
             key={value}
             className={`btn btn-sm cursor-pointer ${
@@ -49,25 +46,29 @@ export function EventForm({
               onChange={() => setKind(value)}
               className="sr-only"
             />
-            {label}
+            {t(`status.event.${value}`)}
           </label>
         ))}
       </div>
 
       <div>
-        <label className="label" htmlFor="ev-title">Titel</label>
+        <label className="label" htmlFor="ev-title">{t("events.form.titleLabel")}</label>
         <input
           id="ev-title"
           className="input"
           name="title"
           defaultValue={event?.title ?? ""}
-          placeholder={kind === "gig" ? "z.B. Stadtfest Hauptbühne" : "z.B. Bandprobe"}
+          placeholder={
+            kind === "gig"
+              ? t("events.form.titlePlaceholderGig")
+              : t("events.form.titlePlaceholderRehearsal")
+          }
           required
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="ev-date">Datum</label>
+          <label className="label" htmlFor="ev-date">{t("events.form.date")}</label>
           <input
             id="ev-date"
             className="input"
@@ -79,7 +80,7 @@ export function EventForm({
         </div>
         <div>
           <label className="label" htmlFor="ev-startTime">
-            {kind === "gig" ? "Load-in (optional)" : "Uhrzeit (optional)"}
+            {kind === "gig" ? t("events.form.loadInOptional") : t("events.form.timeOptional")}
           </label>
           <input
             id="ev-startTime"
@@ -91,24 +92,24 @@ export function EventForm({
         </div>
       </div>
       <div>
-        <label className="label" htmlFor="ev-location">Ort (optional)</label>
+        <label className="label" htmlFor="ev-location">{t("events.form.locationOptional")}</label>
         <input
           id="ev-location"
           className="input"
           name="location"
           defaultValue={event?.location ?? ""}
-          placeholder="z.B. Proberaum"
+          placeholder={t("events.form.locationPlaceholder")}
         />
       </div>
       <div>
-        <label className="label" htmlFor="ev-setlistId">Setliste (optional)</label>
+        <label className="label" htmlFor="ev-setlistId">{t("events.form.setlistOptional")}</label>
         <select
           id="ev-setlistId"
           className="input"
           name="setlistId"
           defaultValue={event?.setlistId ?? ""}
         >
-          <option value="">— keine —</option>
+          <option value="">{t("events.form.noSetlist")}</option>
           {setlistOptions.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -117,7 +118,7 @@ export function EventForm({
         </select>
       </div>
       <div>
-        <label className="label" htmlFor="ev-notes">Notizen</label>
+        <label className="label" htmlFor="ev-notes">{t("events.form.notes")}</label>
         <textarea
           id="ev-notes"
           className="input min-h-16"
@@ -128,10 +129,10 @@ export function EventForm({
 
       {kind === "gig" && (
         <div className="space-y-4 rounded-lg border border-line-soft p-3">
-          <p className="label !mb-0">Gig-Logistik</p>
+          <p className="label !mb-0">{t("events.form.logistics")}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="label" htmlFor="ev-soundcheck">Soundcheck</label>
+              <label className="label" htmlFor="ev-soundcheck">{t("events.form.soundcheck")}</label>
               <input
                 id="ev-soundcheck"
                 className="input"
@@ -141,7 +142,7 @@ export function EventForm({
               />
             </div>
             <div>
-              <label className="label" htmlFor="ev-stage">Auftritt</label>
+              <label className="label" htmlFor="ev-stage">{t("events.form.stage")}</label>
               <input
                 id="ev-stage"
                 className="input"
@@ -153,30 +154,30 @@ export function EventForm({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="label" htmlFor="ev-contactName">Ansprechpartner</label>
+              <label className="label" htmlFor="ev-contactName">{t("events.form.contactName")}</label>
               <input
                 id="ev-contactName"
                 className="input"
                 name="contactName"
                 defaultValue={event?.contactName ?? ""}
-                placeholder="z.B. Max Huber"
+                placeholder={t("events.form.contactNamePlaceholder")}
               />
             </div>
             <div>
-              <label className="label" htmlFor="ev-contactPhone">Telefon</label>
+              <label className="label" htmlFor="ev-contactPhone">{t("events.form.contactPhone")}</label>
               <input
                 id="ev-contactPhone"
                 className="input"
                 name="contactPhone"
                 type="tel"
                 defaultValue={event?.contactPhone ?? ""}
-                placeholder="z.B. 0664 1234567"
+                placeholder={t("events.form.contactPhonePlaceholder")}
               />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="label" htmlFor="ev-fee">Gage (€)</label>
+              <label className="label" htmlFor="ev-fee">{t("events.form.fee")}</label>
               <input
                 id="ev-fee"
                 className="input"
@@ -185,22 +186,22 @@ export function EventForm({
                 step="0.01"
                 inputMode="decimal"
                 defaultValue={event?.fee ?? ""}
-                placeholder="z.B. 400"
+                placeholder={t("events.form.feePlaceholder")}
               />
             </div>
             <div>
-              <label className="label" htmlFor="ev-feeExtras">Verpflegung &amp; Extras</label>
+              <label className="label" htmlFor="ev-feeExtras">{t("events.form.feeExtras")}</label>
               <input
                 id="ev-feeExtras"
                 className="input"
                 name="feeExtras"
                 defaultValue={event?.feeExtras ?? ""}
-                placeholder="z.B. warmes Essen, 2 Kisten Bier"
+                placeholder={t("events.form.feeExtrasPlaceholder")}
               />
             </div>
           </div>
           <div>
-            <label className="label" htmlFor="ev-travel">Anfahrt &amp; Parken</label>
+            <label className="label" htmlFor="ev-travel">{t("events.form.travel")}</label>
             <textarea
               id="ev-travel"
               className="input min-h-16"
@@ -209,7 +210,7 @@ export function EventForm({
             />
           </div>
           <div>
-            <label className="label" htmlFor="ev-backline">Backline &amp; Technik</label>
+            <label className="label" htmlFor="ev-backline">{t("events.form.backline")}</label>
             <textarea
               id="ev-backline"
               className="input min-h-16"
@@ -230,11 +231,11 @@ export function EventForm({
               onChange={(e) => setRepeat(e.target.checked)}
               className="size-4 accent-(--color-accent)"
             />
-            Wöchentlich wiederholen
+            {t("events.form.repeatWeekly")}
           </label>
           {repeat && (
             <div>
-              <label className="label" htmlFor="ev-repeatUntil">Wiederholen bis</label>
+              <label className="label" htmlFor="ev-repeatUntil">{t("events.form.repeatUntil")}</label>
               <input
                 id="ev-repeatUntil"
                 className="input"
@@ -243,7 +244,7 @@ export function EventForm({
                 required
               />
               <p className="mt-1 text-xs text-faint">
-                Erzeugt einzelne Termine (max. 30), die auch einzeln absagbar sind.
+                {t("events.form.repeatHint")}
               </p>
             </div>
           )}
@@ -260,13 +261,11 @@ export function EventForm({
           defaultChecked
           className="size-4 accent-(--color-accent)"
         />
-        {isEdit
-          ? "Band bei Änderung von Datum/Uhrzeit/Ort benachrichtigen"
-          : "Band per E-Mail benachrichtigen"}
+        {isEdit ? t("events.form.notifyEdit") : t("events.form.notifyNew")}
       </label>
 
       <FormMsg state={state} />
-      <SubmitButton>{isEdit ? "Speichern" : "Termin anlegen"}</SubmitButton>
+      <SubmitButton>{isEdit ? t("common.save") : t("events.form.create")}</SubmitButton>
     </form>
   );
 }
@@ -278,6 +277,7 @@ export function EventSeriesForm({
   event: BandEvent;
   futureCount: number;
 }) {
+  const t = useT();
   const [state, action] = useActionState(updateEventSeries, initial);
 
   return (
@@ -285,7 +285,7 @@ export function EventSeriesForm({
       <input type="hidden" name="eventId" value={event.id} />
       <div>
         <label className="label" htmlFor="ser-startTime">
-          {event.kind === "gig" ? "Load-in" : "Uhrzeit"} (optional)
+          {event.kind === "gig" ? t("events.form.loadInOptional") : t("events.form.timeOptional")}
         </label>
         <input
           id="ser-startTime"
@@ -296,17 +296,17 @@ export function EventSeriesForm({
         />
       </div>
       <div>
-        <label className="label" htmlFor="ser-location">Ort (optional)</label>
+        <label className="label" htmlFor="ser-location">{t("events.form.locationOptional")}</label>
         <input
           id="ser-location"
           className="input"
           name="location"
           defaultValue={event.location ?? ""}
-          placeholder="z.B. Proberaum"
+          placeholder={t("events.form.locationPlaceholder")}
         />
       </div>
       <div>
-        <label className="label" htmlFor="ser-notes">Notizen</label>
+        <label className="label" htmlFor="ser-notes">{t("events.form.notes")}</label>
         <textarea
           id="ser-notes"
           className="input min-h-16"
@@ -322,12 +322,12 @@ export function EventSeriesForm({
           defaultChecked
           className="size-4 accent-(--color-accent)"
         />
-        Band bei Änderung von Uhrzeit/Ort benachrichtigen
+        {t("events.form.seriesNotify")}
       </label>
 
       <FormMsg state={state} />
       <SubmitButton disabled={futureCount === 0}>
-        Alle {futureCount} kommenden Termine speichern
+        {t("events.form.seriesSave", { count: futureCount })}
       </SubmitButton>
     </form>
   );
@@ -340,6 +340,7 @@ export function DeleteEventButtons({
   eventId: number;
   isSeries: boolean;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -349,11 +350,11 @@ export function DeleteEventButtons({
         disabled={pending}
         className="btn btn-sm btn-danger"
         onClick={() => {
-          if (confirm("Diesen Termin in den Papierkorb legen?"))
+          if (confirm(t("events.form.deleteConfirm")))
             startTransition(() => deleteEvent(eventId, "single"));
         }}
       >
-        {isSeries ? "Nur diesen Termin" : "In den Papierkorb"}
+        {isSeries ? t("events.form.deleteOnly") : t("events.form.deleteToTrash")}
       </button>
       {isSeries && (
         <button
@@ -361,15 +362,11 @@ export function DeleteEventButtons({
           disabled={pending}
           className="btn btn-sm btn-danger"
           onClick={() => {
-            if (
-            confirm(
-              "Die GANZE Serie in den Papierkorb legen?\n\nAlle Termine der Serie landen als ein Eintrag dort und lassen sich gemeinsam zurückholen."
-            )
-          )
+            if (confirm(t("events.form.deleteSeriesConfirm")))
               startTransition(() => deleteEvent(eventId, "series"));
           }}
         >
-          Ganze Serie
+          {t("events.form.deleteSeries")}
         </button>
       )}
     </div>

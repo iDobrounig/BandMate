@@ -20,6 +20,7 @@ import { notifyBand } from "@/lib/notify";
 import { describeEventChanges } from "@/lib/event-notify";
 import { formatDate } from "@/lib/format";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 const MAX_SERIES_INSTANCES = 30;
 
@@ -79,11 +80,12 @@ export async function createEvent(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const fields = readEventFields(formData);
-  if (!fields.title) return { error: "Der Termin braucht einen Titel." };
+  if (!fields.title) return { error: t("events.errors.titleRequired") };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date))
-    return { error: "Bitte ein Datum angeben." };
+    return { error: t("events.errors.dateRequired") };
   fields.setlistId = await sanitizeSetlistId(fields.setlistId, bandId);
 
   const repeatWeekly = formData.get("repeatWeekly") === "on";
@@ -94,9 +96,9 @@ export async function createEvent(
   const dates: string[] = [fields.date];
   if (repeatWeekly) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(repeatUntil))
-      return { error: "Bitte ein Enddatum für die Wiederholung angeben." };
+      return { error: t("events.errors.repeatUntilRequired") };
     if (repeatUntil <= fields.date)
-      return { error: "Das Enddatum muss nach dem ersten Termin liegen." };
+      return { error: t("events.errors.repeatUntilAfter") };
     const cursor = new Date(`${fields.date}T12:00:00`);
     while (dates.length < MAX_SERIES_INSTANCES) {
       cursor.setDate(cursor.getDate() + 7);
@@ -152,17 +154,18 @@ export async function updateEvent(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const eventId = Number(formData.get("eventId"));
   const fields = readEventFields(formData);
-  if (!fields.title) return { error: "Der Termin braucht einen Titel." };
+  if (!fields.title) return { error: t("events.errors.titleRequired") };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.date))
-    return { error: "Bitte ein Datum angeben." };
+    return { error: t("events.errors.dateRequired") };
   fields.setlistId = await sanitizeSetlistId(fields.setlistId, bandId);
 
   // Alten Stand VOR dem Speichern lesen, damit die Mail „alt → neu" nennen kann.
   const alt = await eventInBand(eventId, bandId);
-  if (!alt) return { error: "Termin nicht gefunden." };
+  if (!alt) return { error: t("events.errors.notFound") };
 
   await db.update(events).set(fields).where(and(eq(events.id, eventId), eq(events.bandId, bandId)));
 
@@ -202,6 +205,7 @@ export async function updateEventSeries(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const eventId = Number(formData.get("eventId"));
   const startTime = String(formData.get("startTime") ?? "").trim() || null;
@@ -209,8 +213,8 @@ export async function updateEventSeries(
   const notes = String(formData.get("notes") ?? "").trim() || null;
 
   const event = await eventInBand(eventId, bandId);
-  if (!event) return { error: "Termin nicht gefunden." };
-  if (!event.seriesId) return { error: "Dieser Termin gehört zu keiner Serie." };
+  if (!event) return { error: t("events.errors.notFound") };
+  if (!event.seriesId) return { error: t("events.errors.notInSeries") };
 
   const today = new Date().toISOString().slice(0, 10);
   await db

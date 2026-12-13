@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildIcs } from "@/lib/calendar";
+import { createT } from "@/lib/i18n/dictionaries";
 import type { BandEvent } from "@/lib/db/schema";
 
 function termin(over: Partial<BandEvent> = {}): BandEvent {
@@ -168,5 +169,25 @@ describe("Grundgerüst", () => {
     );
     expect(zeilen).toContain("SUMMARY:Probe: Gig\\; mit\\, Komma");
     expect(zeilen).toContain("LOCATION:Weg\\\\Gasse");
+  });
+});
+
+describe("buildIcs (EN)", () => {
+  it("schreibt Alarme, Beschreibung und Kalendertitel englisch", () => {
+    const ics = buildIcs(
+      [termin({ kind: "gig", title: "Stadtfest", startTime: "15:00", stageTime: "21:00", fee: 400 })],
+      "https://band.example.com",
+      createT("en")
+    );
+    const zeilen = entfalten(ics);
+    expect(zeilen).toContain("SUMMARY:Gig: Stadtfest");
+    expect(zeilen).toContain("DESCRIPTION:Tomorrow — Gig: Stadtfest");
+    expect(zeilen).toContain("X-WR-CALDESC:Rehearsals and gigs of the band");
+    const desc = beschreibung(ics) ?? "";
+    expect(desc).toContain("Load-in 15:00");
+    expect(desc).toContain("On stage 21:00");
+    expect(desc).toContain("Fee: €400");
+    expect(desc).toContain("RSVP: https://band.example.com/termine/1");
+    expect(desc).not.toMatch(/Gage|Auftritt|Zu-\/Absagen/);
   });
 });

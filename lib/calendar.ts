@@ -1,5 +1,8 @@
 import { formatFee } from "@/lib/format";
 import type { BandEvent } from "@/lib/db/schema";
+import { createT } from "@/lib/i18n/dictionaries";
+import { getDefaultLocale } from "@/lib/i18n/config";
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Feed-Pfad für eine Band. Der Token ist pro Band ein gespeicherter
@@ -75,7 +78,7 @@ function foldIcsLine(line: string): string[] {
  * nur einen, zwölf Stunden vor Mitternacht — also mittags am Vortag; `-P1D`
  * wäre dort Mitternacht und damit nutzlos.
  */
-function valarms(event: BandEvent, kindLabel: string): string[] {
+function valarms(event: BandEvent, kindLabel: string, t: T): string[] {
   const titel = `${kindLabel}: ${event.title}`;
   const alarm = (trigger: string, text: string) => [
     "BEGIN:VALARM",
@@ -85,15 +88,19 @@ function valarms(event: BandEvent, kindLabel: string): string[] {
     "END:VALARM",
   ];
 
-  if (!event.startTime) return alarm("-PT12H", `Morgen — ${titel}`);
+  if (!event.startTime) return alarm("-PT12H", t("events.ics.alarmTomorrow", { title: titel }));
   return [
-    ...alarm("-P1D", `Morgen — ${titel}`),
-    ...alarm("-PT2H", `In 2 Stunden — ${titel}`),
+    ...alarm("-P1D", t("events.ics.alarmTomorrow", { title: titel })),
+    ...alarm("-PT2H", t("events.ics.alarmIn2h", { title: titel })),
   ];
 }
 
 /** Baut den kompletten VCALENDAR-Text für alle Termine. */
-export function buildIcs(eventList: BandEvent[], appUrl: string): string {
+export function buildIcs(
+  eventList: BandEvent[],
+  appUrl: string,
+  t: T = createT(getDefaultLocale())
+): string {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   const dtstamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(
@@ -109,11 +116,11 @@ export function buildIcs(eventList: BandEvent[], appUrl: string): string {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "X-WR-CALNAME:BandMate",
-    "X-WR-CALDESC:Proben und Gigs der Band",
+    `X-WR-CALDESC:${t("events.ics.calendarDescription")}`,
   ];
 
   for (const event of eventList) {
-    const kindLabel = event.kind === "gig" ? "Gig" : "Probe";
+    const kindLabel = t(`status.event.${event.kind}`);
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:bandmate-${event.id}@bandmate`);
     lines.push(`DTSTAMP:${dtstamp}`);
@@ -134,31 +141,35 @@ export function buildIcs(eventList: BandEvent[], appUrl: string): string {
     const logistik: string[] = [];
     if (event.kind === "gig") {
       const zeiten = [
-        event.startTime ? `Load-in ${event.startTime}` : null,
-        event.soundcheckTime ? `Soundcheck ${event.soundcheckTime}` : null,
-        event.stageTime ? `Auftritt ${event.stageTime}` : null,
+        event.startTime ? t("events.flow.loadIn", { time: event.startTime }) : null,
+        event.soundcheckTime ? t("events.flow.soundcheck", { time: event.soundcheckTime }) : null,
+        event.stageTime ? t("events.flow.stage", { time: event.stageTime }) : null,
       ].filter(Boolean);
       if (zeiten.length) logistik.push(zeiten.join(" · "));
       if (event.contactName || event.contactPhone)
         logistik.push(
-          `Kontakt: ${[event.contactName, event.contactPhone].filter(Boolean).join(", ")}`
+          t("events.ics.contact", {
+            value: [event.contactName, event.contactPhone].filter(Boolean).join(", "),
+          })
         );
       if (event.fee != null || event.feeExtras)
         logistik.push(
-          `Gage: ${[formatFee(event.fee), event.feeExtras].filter(Boolean).join(" · ")}`
+          t("events.ics.fee", {
+            value: [formatFee(event.fee, t.locale), event.feeExtras].filter(Boolean).join(" · "),
+          })
         );
-      if (event.travelNotes) logistik.push(`Anfahrt: ${event.travelNotes}`);
-      if (event.backlineNotes) logistik.push(`Backline: ${event.backlineNotes}`);
+      if (event.travelNotes) logistik.push(t("events.ics.travel", { value: event.travelNotes }));
+      if (event.backlineNotes) logistik.push(t("events.ics.backline", { value: event.backlineNotes }));
     }
     const descParts = [
       logistik.length ? logistik.join("\n") : "",
       event.notes ?? "",
-      appUrl ? `Zu-/Absagen: ${appUrl}/termine/${event.id}` : "",
+      appUrl ? t("events.ics.respond", { url: `${appUrl}/termine/${event.id}` }) : "",
     ].filter(Boolean);
     if (descParts.length > 0) {
       lines.push(`DESCRIPTION:${escapeIcs(descParts.join("\n\n"))}`);
     }
-    lines.push(...valarms(event, kindLabel));
+    lines.push(...valarms(event, kindLabel, t));
     lines.push("END:VEVENT");
   }
 

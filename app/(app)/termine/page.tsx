@@ -9,7 +9,9 @@ import { UndoBanner } from "@/components/undo-banner";
 import { IconRepeat } from "@/components/icons";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Termine" };
+export async function generateMetadata() {
+  return { title: (await getT())("events.title") };
+}
 
 type Search = { vergangene?: string; undo?: string; q?: string };
 
@@ -54,9 +56,9 @@ export default async function TerminePage({
       <UndoBanner undo={params.undo} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">Termine</h1>
+          <h1 className="headline text-3xl">{t("events.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            Proben und Gigs — mit Zu- und Absagen der Band.
+            {t("events.intro")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -65,7 +67,7 @@ export default async function TerminePage({
             appUrl={process.env.APP_URL ?? null}
           />
           <Link href="/termine/neu" className="btn btn-primary">
-            + Neuer Termin
+            {t("events.newButton")}
           </Link>
         </div>
       </div>
@@ -76,8 +78,8 @@ export default async function TerminePage({
           type="search"
           name="q"
           defaultValue={params.q ?? ""}
-          placeholder="Titel oder Ort suchen …"
-          aria-label="Termine suchen"
+          placeholder={t("events.list.searchPlaceholder")}
+          aria-label={t("events.list.searchAria")}
         />
         {showPast && <input type="hidden" name="vergangene" value="1" />}
       </form>
@@ -85,9 +87,7 @@ export default async function TerminePage({
       <div className="mt-4 space-y-3">
         {upcoming.length === 0 && (
           <div className="card p-10 text-center text-mute">
-            {q
-              ? "Nichts gefunden."
-              : `Noch keine anstehenden Termine — oben auf „+ Neuer Termin".`}
+            {q ? t("events.list.nothingFound") : t("events.list.empty")}
           </div>
         )}
         {upcoming.map((event) => {
@@ -104,7 +104,7 @@ export default async function TerminePage({
               <div className="mono-display w-20 shrink-0 text-sm sm:w-24">
                 <p className="font-bold">{formatDate(event.date, t.locale)}</p>
                 <p className="text-xs text-mute">
-                  {event.startTime ? `${event.startTime} Uhr` : ""}
+                  {event.startTime ? t("events.timeAt", { time: event.startTime }) : ""}
                 </p>
               </div>
               <div className="flex flex-1 flex-col gap-1 min-w-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
@@ -113,13 +113,13 @@ export default async function TerminePage({
                     <span className="truncate">{event.title}</span>
                     <span className={`badge ${kindMeta.badge}`}>{t(`status.event.${event.kind}`)}</span>
                     {event.seriesId && (
-                      <span className="badge border-line text-faint" title="Teil einer Serie">
-                        <IconRepeat className="size-3" /> Serie
+                      <span className="badge border-line text-faint" title={t("events.partOfSeries")}>
+                        <IconRepeat className="size-3" /> {t("events.series")}
                       </span>
                     )}
                   </p>
                   <p className="truncate text-sm text-mute">
-                    {[event.location, event.setlistName ? `Setliste: ${event.setlistName}` : null]
+                    {[event.location, event.setlistName ? t("events.list.setlist", { name: event.setlistName }) : null]
                       .filter(Boolean)
                       .join(" · ") || " "}
                   </p>
@@ -138,8 +138,8 @@ export default async function TerminePage({
                     }
                   >
                     {event.myStatus
-                      ? `Du: ${ATTENDANCE_STATUS[event.myStatus].symbol}`
-                      : "Du: offen"}
+                      ? t("events.list.you", { symbol: ATTENDANCE_STATUS[event.myStatus].symbol })
+                      : t("events.list.youOpen")}
                   </p>
                 </div>
               </div>
@@ -150,7 +150,7 @@ export default async function TerminePage({
         <div className="pt-2">
           {showPast ? (
             <>
-              <h2 className="headline mb-3 text-lg text-mute">Vergangene Termine</h2>
+              <h2 className="headline mb-3 text-lg text-mute">{t("events.list.pastHeading")}</h2>
               <div className="space-y-2 opacity-60">
                 {past.map((event) => (
                   <Link
@@ -168,14 +168,14 @@ export default async function TerminePage({
                   </Link>
                 ))}
                 {past.length === 0 && (
-                  <p className="text-sm text-faint">Keine vergangenen Termine.</p>
+                  <p className="text-sm text-faint">{t("events.list.noPast")}</p>
                 )}
               </div>
               <Link
                 href={buildQuery({ vergangene: undefined })}
                 className="mt-3 inline-block text-sm text-mute hover:text-ink"
               >
-                ← Vergangene ausblenden
+                {t("events.list.hidePast")}
               </Link>
             </>
           ) : (
@@ -183,7 +183,7 @@ export default async function TerminePage({
               href={buildQuery({ vergangene: "1" })}
               className="text-sm text-mute hover:text-ink"
             >
-              Vergangene Termine anzeigen →
+              {t("events.list.showPast")}
             </Link>
           )}
         </div>

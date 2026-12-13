@@ -59,7 +59,9 @@ export function AttendanceButtons({
               }
             }}
             placeholder={
-              mine ? "Kommentar (z.B. komme später)" : "Erst zu-/absagen, dann kommentieren"
+              mine
+                ? t("events.attendance.commentPlaceholder")
+                : t("events.attendance.commentDisabled")
             }
             maxLength={200}
           />

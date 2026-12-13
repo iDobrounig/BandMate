@@ -6,14 +6,18 @@ import { db } from "@/lib/db";
 import { events, setlists } from "@/lib/db/schema";
 import { eventAktiv, setlistAktiv } from "@/lib/db/filters";
 import { EventForm } from "@/components/event-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Termin bearbeiten" };
+export async function generateMetadata() {
+  return { title: (await getT())("events.editTitle") };
+}
 
 export default async function TerminBearbeitenPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   await requireUser();
   const { id } = await params;
   const eventId = Number(id);
@@ -36,12 +40,12 @@ export default async function TerminBearbeitenPage({
         href={`/termine/${event.id}`}
         className="text-sm text-mute hover:text-ink"
       >
-        ← Zurück zum Termin
+        {t("events.backToEvent")}
       </Link>
-      <h1 className="headline mt-3 text-3xl">„{event.title}" bearbeiten</h1>
+      <h1 className="headline mt-3 text-3xl">{t("events.editHeading", { title: event.title })}</h1>
       {event.seriesId && (
         <p className="mt-1 text-sm text-faint">
-          Änderungen betreffen nur diesen einzelnen Termin, nicht die Serie.
+          {t("events.editSeriesNote")}
         </p>
       )}
       <div className="card mt-8 p-6">

@@ -7,14 +7,18 @@ import { events } from "@/lib/db/schema";
 import { eventAktiv } from "@/lib/db/filters";
 import { fetchSeriesInstances } from "@/lib/queries";
 import { EventSeriesForm } from "@/components/event-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Serie bearbeiten" };
+export async function generateMetadata() {
+  return { title: (await getT())("events.seriesEdit.title") };
+}
 
 export default async function SerieBearbeitenPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const { id } = await params;
   const eventId = Number(id);
@@ -35,14 +39,12 @@ export default async function SerieBearbeitenPage({
         href={`/termine/${event.id}`}
         className="text-sm text-mute hover:text-ink"
       >
-        ← Zurück zum Termin
+        {t("events.backToEvent")}
       </Link>
-      <h1 className="headline mt-3 text-3xl">Serie „{event.title}" bearbeiten</h1>
+      <h1 className="headline mt-3 text-3xl">{t("events.seriesEdit.heading", { title: event.title })}</h1>
       <p className="mt-1 text-sm text-faint">
-        Betrifft {futureCount} kommende{" "}
-        {futureCount === 1 ? "Termin" : "Termine"} der Serie.
-        {pastCount > 0 &&
-          ` ${pastCount} bereits vergangene ${pastCount === 1 ? "Termin bleibt" : "Termine bleiben"} unverändert.`}
+        {t("events.seriesEdit.affects", { count: futureCount })}
+        {pastCount > 0 && ` ${t("events.seriesEdit.pastUnchanged", { count: pastCount })}`}
       </p>
       <div className="card mt-8 p-6">
         <EventSeriesForm event={event} futureCount={futureCount} />

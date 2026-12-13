@@ -91,7 +91,7 @@ export default async function TerminDetailPage({
     <div className="space-y-8">
       <div>
         <Link href="/termine" className="text-sm text-mute hover:text-ink">
-          ← Alle Termine
+          {t("events.detail.allEvents")}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -100,7 +100,7 @@ export default async function TerminDetailPage({
               <span className={`badge ${kindMeta.badge}`}>{t(`status.event.${event.kind}`)}</span>
               {event.seriesId && (
                 <span className="badge border-line text-faint">
-                  <IconRepeat className="size-3" /> Teil einer Serie
+                  <IconRepeat className="size-3" /> {t("events.partOfSeries")}
                 </span>
               )}
             </div>
@@ -108,8 +108,8 @@ export default async function TerminDetailPage({
               {formatDate(event.date, t.locale)}
               {event.startTime
                 ? event.kind === "gig"
-                  ? ` · Load-in ${event.startTime}`
-                  : ` · ${event.startTime} Uhr`
+                  ? ` · ${t("events.flow.loadIn", { time: event.startTime })}`
+                  : ` · ${t("events.timeAt", { time: event.startTime })}`
                 : ""}
               {event.location ? ` · ${event.location}` : ""}
             </p>
@@ -118,7 +118,7 @@ export default async function TerminDetailPage({
             )}
             {setlist && (
               <p className="mt-2 text-sm">
-                Setliste:{" "}
+                {t("events.detail.setlist")}{" "}
                 <Link
                   href={`/setlisten/${setlist.id}`}
                   className="text-accent-hi hover:underline"
@@ -130,11 +130,11 @@ export default async function TerminDetailPage({
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/termine/${event.id}/bearbeiten`} className="btn">
-              <IconEdit className="size-4" /> Bearbeiten
+              <IconEdit className="size-4" /> {t("events.detail.edit")}
             </Link>
             {event.seriesId && (
               <Link href={`/termine/${event.id}/serie-bearbeiten`} className="btn">
-                <IconRepeat className="size-4" /> Serie bearbeiten
+                <IconRepeat className="size-4" /> {t("events.detail.editSeries")}
               </Link>
             )}
             <DeleteEventButtons eventId={event.id} isSeries={Boolean(event.seriesId)} />
@@ -144,16 +144,16 @@ export default async function TerminDetailPage({
 
       {hasLogistik && (
         <section className="card p-5">
-          <h2 className="headline mb-3 text-lg">Gig-Logistik</h2>
+          <h2 className="headline mb-3 text-lg">{t("events.detail.logistics")}</h2>
           <dl className="space-y-2 text-sm">
             {(event.startTime || event.soundcheckTime || event.stageTime) && (
               <div className="flex gap-3">
-                <dt className="w-28 shrink-0 text-mute">Ablauf</dt>
+                <dt className="w-28 shrink-0 text-mute">{t("events.detail.schedule")}</dt>
                 <dd className="mono-display">
                   {[
-                    event.startTime ? `Load-in ${event.startTime}` : null,
-                    event.soundcheckTime ? `Soundcheck ${event.soundcheckTime}` : null,
-                    event.stageTime ? `Auftritt ${event.stageTime}` : null,
+                    event.startTime ? t("events.flow.loadIn", { time: event.startTime }) : null,
+                    event.soundcheckTime ? t("events.flow.soundcheck", { time: event.soundcheckTime }) : null,
+                    event.stageTime ? t("events.flow.stage", { time: event.stageTime }) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -162,7 +162,7 @@ export default async function TerminDetailPage({
             )}
             {(event.contactName || event.contactPhone) && (
               <div className="flex gap-3">
-                <dt className="w-28 shrink-0 text-mute">Kontakt</dt>
+                <dt className="w-28 shrink-0 text-mute">{t("events.detail.contact")}</dt>
                 <dd>
                   {event.contactName}
                   {event.contactName && event.contactPhone ? " · " : ""}
@@ -179,7 +179,7 @@ export default async function TerminDetailPage({
             )}
             {(event.fee != null || event.feeExtras) && (
               <div className="flex gap-3">
-                <dt className="w-28 shrink-0 text-mute">Gage</dt>
+                <dt className="w-28 shrink-0 text-mute">{t("events.detail.fee")}</dt>
                 <dd>
                   {[formatFee(event.fee, t.locale), event.feeExtras].filter(Boolean).join(" · ")}
                 </dd>
@@ -187,13 +187,13 @@ export default async function TerminDetailPage({
             )}
             {event.travelNotes && (
               <div className="flex gap-3">
-                <dt className="w-28 shrink-0 text-mute">Anfahrt</dt>
+                <dt className="w-28 shrink-0 text-mute">{t("events.detail.travel")}</dt>
                 <dd className="whitespace-pre-wrap">{event.travelNotes}</dd>
               </div>
             )}
             {event.backlineNotes && (
               <div className="flex gap-3">
-                <dt className="w-28 shrink-0 text-mute">Backline</dt>
+                <dt className="w-28 shrink-0 text-mute">{t("events.detail.backline")}</dt>
                 <dd className="whitespace-pre-wrap">{event.backlineNotes}</dd>
               </div>
             )}
@@ -202,14 +202,14 @@ export default async function TerminDetailPage({
       )}
 
       <section className="card p-5">
-        <h2 className="headline mb-3 text-lg">Bist du dabei?</h2>
+        <h2 className="headline mb-3 text-lg">{t("events.detail.attending")}</h2>
         <AttendanceButtons
           eventId={event.id}
           mine={mine?.status ?? null}
           myComment={mine?.comment}
           withComment
         />
-        <h3 className="label mt-5">Rückmeldungen</h3>
+        <h3 className="label mt-5">{t("events.detail.responses")}</h3>
         <ul className="space-y-1.5">
           {allUsers.map((member) => {
             const a = attendance.find((x) => x.userId === member.id);
@@ -231,7 +231,7 @@ export default async function TerminDetailPage({
                 </span>
                 {a?.comment && (
                   <span className="ml-auto shrink-0 text-xs text-mute">
-                    „{a.comment}"
+                    {t("events.detail.commentQuote", { comment: a.comment })}
                   </span>
                 )}
               </li>
@@ -242,7 +242,7 @@ export default async function TerminDetailPage({
 
       <section className="card p-5">
         <h2 className="headline mb-3 text-lg">
-          {event.kind === "gig" ? "Programm-Fokus" : "Probe-Agenda"}
+          {event.kind === "gig" ? t("events.detail.focusGig") : t("events.detail.agendaRehearsal")}
         </h2>
         <EventAgenda
           eventId={event.id}

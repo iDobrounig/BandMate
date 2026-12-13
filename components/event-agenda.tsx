@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { addSongToEvent, removeEventSong } from "@/lib/actions/events";
 import { IconClose } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
 
 export type AgendaItem = {
   id: number;
@@ -32,6 +33,7 @@ export function EventAgenda({
   songOptions: AgendaSongOption[];
   memberCount: number;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -47,7 +49,7 @@ export function EventAgenda({
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
         >
-          <option value="">Song für diese Probe auswählen …</option>
+          <option value="">{t("events.agenda.selectPlaceholder")}</option>
           {available.map((song) => (
             <option key={song.id} value={song.id}>
               {song.title}
@@ -65,13 +67,13 @@ export function EventAgenda({
             startTransition(() => addSongToEvent(eventId, songId));
           }}
         >
-          + Auf die Agenda
+          {t("events.agenda.add")}
         </button>
       </div>
 
       {items.length === 0 ? (
         <p className="text-sm text-faint">
-          Noch keine Songs geplant — was probt ihr an diesem Termin?
+          {t("events.agenda.empty")}
         </p>
       ) : (
         <ol className="space-y-2">
@@ -91,7 +93,7 @@ export function EventAgenda({
                   {[
                     item.artist,
                     item.songKey,
-                    item.tempoBpm ? `${item.tempoBpm} BPM` : null,
+                    item.tempoBpm ? t("events.agenda.bpm", { bpm: item.tempoBpm }) : null,
                   ]
                     .filter(Boolean)
                     .join(" · ") || "—"}
@@ -99,7 +101,7 @@ export function EventAgenda({
               </div>
               <span
                 className="mono-display shrink-0 text-xs"
-                title="Mitglieder, die den Song schon können"
+                title={t("events.agenda.readyTitle")}
               >
                 <span className={item.readyCount >= memberCount ? "text-emerald-400" : "text-mute"}>
                   ✓ {item.readyCount}/{memberCount}
@@ -110,7 +112,7 @@ export function EventAgenda({
                 disabled={pending}
                 className="link-danger px-1"
                 onClick={() => startTransition(() => removeEventSong(item.id))}
-                title="Von der Agenda nehmen"
+                title={t("events.agenda.remove")}
               >
                 <IconClose className="size-4" />
               </button>

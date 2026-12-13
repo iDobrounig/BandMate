@@ -1,5 +1,6 @@
 import { formatDateTime } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/dictionaries";
 import type { ReminderStatus } from "@/lib/notifications";
 import { IconCalendar } from "@/components/icons";
 
@@ -11,12 +12,15 @@ import { IconCalendar } from "@/components/icons";
  */
 export function ReminderStatusLine({ status, locale }: { status: ReminderStatus; locale: Locale }) {
   const { lastRunAt, sentCount, errorCount, stale } = status;
+  const t = createT(locale);
 
   const text = !lastRunAt
-    ? "Noch kein Erinnerungs-Lauf verzeichnet — Cron-Job eingerichtet?"
-    : `Letzter Erinnerungs-Lauf: ${formatDateTime(lastRunAt, locale)} · ` +
-      `${sentCount} Mail${sentCount === 1 ? "" : "s"}` +
-      (errorCount > 0 ? ` · ${errorCount} Fehler` : " · keine Fehler");
+    ? t("events.reminder.never")
+    : t(errorCount > 0 ? "events.reminder.lastRunErrors" : "events.reminder.lastRun", {
+        when: formatDateTime(lastRunAt, locale),
+        sent: t("events.reminder.mails", { count: sentCount }),
+        errors: errorCount,
+      });
 
   return (
     <div
@@ -30,7 +34,7 @@ export function ReminderStatusLine({ status, locale }: { status: ReminderStatus;
       <span className="min-w-0 flex-1">{text}</span>
       {stale && (
         <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-amber-300">
-          prüfen
+          {t("events.reminder.check")}
         </span>
       )}
     </div>

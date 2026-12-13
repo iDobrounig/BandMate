@@ -4,10 +4,14 @@ import { db } from "@/lib/db";
 import { setlists } from "@/lib/db/schema";
 import { setlistAktiv } from "@/lib/db/filters";
 import { EventForm } from "@/components/event-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Neuer Termin" };
+export async function generateMetadata() {
+  return { title: (await getT())("events.newTitle") };
+}
 
 export default async function NeuerTerminPage() {
+  const t = await getT();
   await requireUser();
 
   const setlistOptions = await db
@@ -18,9 +22,9 @@ export default async function NeuerTerminPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="headline text-3xl">Neuer Termin</h1>
+      <h1 className="headline text-3xl">{t("events.newTitle")}</h1>
       <p className="mt-1 text-sm text-mute">
-        Probe oder Gig — nur Titel und Datum sind Pflicht.
+        {t("events.newIntro")}
       </p>
       <div className="card mt-8 p-6">
         <EventForm setlistOptions={setlistOptions} />

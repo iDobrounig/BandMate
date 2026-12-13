@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { IconCalendar } from "@/components/icons";
+import { useT } from "@/lib/i18n/client";
+
+// Platzhalter-Marker, an dem der Einleitungssatz für das <strong> geteilt wird.
+const MARK = "\u0001";
 
 /**
  * Zeigt die Abo-URL des ICS-Feeds mit Kopier-Button. Die absolute URL wird
@@ -14,6 +18,7 @@ export function CalendarSubscribe({
   feedPath: string;
   appUrl: string | null;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -27,15 +32,17 @@ export function CalendarSubscribe({
         onClick={() => setOpen((v) => !v)}
       >
         <IconCalendar className="size-4" />
-        Kalender abonnieren
+        {t("events.calendar.subscribe")}
       </button>
       {open && (
         <div className="card absolute right-0 z-30 mt-2 w-80 space-y-2 p-4 text-left text-sm sm:w-96">
           <p className="text-mute">
-            Diese URL in deiner Kalender-App als <strong>Kalender-Abo</strong>{" "}
-            hinzufügen (iPhone: Einstellungen → Kalender → Accounts →
-            Kalenderabo; Google Kalender: „Per URL hinzufügen"). Neue Termine
-            erscheinen dann automatisch.
+            {t("events.calendar.intro", { subscription: MARK })
+              .split(MARK)
+              .flatMap((part, i) => [
+                i > 0 ? <strong key="kw">{t("events.calendar.introKeyword")}</strong> : null,
+                part,
+              ])}
           </p>
           <div className="flex gap-2">
             <input
@@ -53,12 +60,11 @@ export function CalendarSubscribe({
                 setTimeout(() => setCopied(false), 2000);
               }}
             >
-              {copied ? "✓ Kopiert" : "Kopieren"}
+              {copied ? t("events.calendar.copied") : t("events.calendar.copy")}
             </button>
           </div>
           <p className="text-xs text-faint">
-            Die URL enthält einen geheimen Schlüssel — nur mit Bandmitgliedern
-            teilen.
+            {t("events.calendar.secretWarning")}
           </p>
         </div>
       )}

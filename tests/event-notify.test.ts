@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describeEventChanges } from "@/lib/event-notify";
+import { createT } from "@/lib/i18n/dictionaries";
 
 const basis = { date: "2026-08-01", startTime: "19:30", location: "Proberaum" };
 
@@ -67,5 +68,33 @@ describe("describeEventChanges", () => {
   it("erkennt eine geänderte Auftrittszeit", () => {
     const z = describeEventChanges(basis, { ...basis, stageTime: "20:00" }, "gig");
     expect(z).toEqual(["Auftritt: — → 20:00 Uhr"]);
+  });
+});
+
+describe("describeEventChanges (EN)", () => {
+  const en = createT("en");
+
+  it("liefert englische Zeilen mit en-GB-Datum", () => {
+    const z = describeEventChanges(basis, { ...basis, date: "2026-08-02" }, "rehearsal", en);
+    expect(z).toEqual(["Date: 01/08/2026 → 02/08/2026"]);
+  });
+
+  it("nennt die Zeitzeile bei einem Gig „Load-in“ und lässt „Uhr“ weg", () => {
+    const z = describeEventChanges(basis, { ...basis, startTime: "15:00" }, "gig", en);
+    expect(z).toEqual(["Load-in: 19:30 → 15:00"]);
+  });
+
+  it("übersetzt Ort, Soundcheck und Auftritt", () => {
+    const z = describeEventChanges(
+      { ...basis, soundcheckTime: "17:00", stageTime: "21:00" },
+      { ...basis, location: null, soundcheckTime: "16:30", stageTime: null },
+      "gig",
+      en
+    );
+    expect(z).toEqual([
+      "Location: Proberaum → —",
+      "Soundcheck: 17:00 → 16:30",
+      "On stage: 21:00 → —",
+    ]);
   });
 });
