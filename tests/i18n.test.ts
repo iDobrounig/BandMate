@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDefaultLocale, pickLocale, resolveLocale } from "@/lib/i18n/config";
 import { createT, getDictionary } from "@/lib/i18n/dictionaries";
 import { translate, type Dictionary } from "@/lib/i18n/translate";
@@ -15,6 +15,7 @@ const tf = (locale: "de" | "en", key: string, params?: Record<string, string | n
 
 const origEnv = process.env.DEFAULT_LOCALE;
 afterEach(() => {
+  vi.restoreAllMocks();
   if (origEnv === undefined) delete process.env.DEFAULT_LOCALE;
   else process.env.DEFAULT_LOCALE = origEnv;
 });
@@ -26,6 +27,7 @@ describe("translate", () => {
   it("lässt fehlende Platzhalter stehen", () => {
     expect(tf("de", "common.greeting")).toBe("Hallo {name}");
     expect(tf("de", "common.greeting", { other: 1 })).toBe("Hallo {name}");
+    expect(translate({ x: "a {toString}" } as unknown as Dictionary, "de", "x" as never, { y: 1 })).toBe("a {toString}");
   });
   it.each([
     [0, "0 Songs"],
@@ -61,6 +63,9 @@ describe("Sprachauflösung", () => {
     [null, "de"],
     ["de;q=0.1,en;q=0.9", "en"],
     [";;;q=", "de"],
+    ["en;q=5", "de"],
+    ["en;q=-1,de;q=0.2", "de"],
+    ["en;q=0", "de"],
   ])("pickLocale(%s)", (h, out) => {
     delete process.env.DEFAULT_LOCALE;
     expect(pickLocale(h)).toBe(out);
@@ -71,9 +76,20 @@ describe("Sprachauflösung", () => {
     ["fr", "de"],
     [undefined, "de"],
   ])("DEFAULT_LOCALE=%s", (v, out) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     if (v === undefined) delete process.env.DEFAULT_LOCALE;
     else process.env.DEFAULT_LOCALE = v;
     expect(getDefaultLocale()).toBe(out);
+  });
+  it("warnt bei ungültigem DEFAULT_LOCALE genau einmal", async () => {
+    vi.resetModules();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    process.env.DEFAULT_LOCALE = "fr";
+    const cfg = await import("@/lib/i18n/config");
+    expect(cfg.getDefaultLocale()).toBe("de");
+    expect(cfg.getDefaultLocale()).toBe("de");
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
   it("resolveLocale: unbekannter DB-Wert → Standard", () => {
     delete process.env.DEFAULT_LOCALE;

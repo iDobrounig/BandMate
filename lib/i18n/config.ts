@@ -44,10 +44,11 @@ export function pickLocale(acceptLanguage: string | null | undefined): Locale {
     if (!locale) continue;
     let q = 1;
     for (const a of attrs) {
-      const m = /^\s*q\s*=\s*([\d.]+)\s*$/i.exec(a);
+      const m = /^\s*q\s*=\s*(-?[\d.]+)\s*$/i.exec(a);
       if (m) q = Number(m[1]);
     }
-    if (!Number.isFinite(q) || q <= 0) continue;
+    if (!Number.isFinite(q) || q < 0 || q > 1) continue; // ungültig → Eintrag ignorieren
+    if (q === 0) continue; // q=0 heißt „nicht akzeptabel“
     if (!best || q > best.q) best = { locale, q };
   }
   return best?.locale ?? getDefaultLocale();

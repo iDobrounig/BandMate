@@ -2,6 +2,8 @@
 import type { de } from "./de";
 import type { Locale } from "./config";
 
+// Achtung: Ein Bereich, dessen einzige Schlüssel `one` und `other` sind, gilt als Plural-Blatt —
+// Bereiche nie so benennen.
 export type PluralForms = { one: string; other: string };
 export type Leaf = string | PluralForms;
 
@@ -24,6 +26,13 @@ export type Params = Record<string, string | number>;
 
 export type T = ((key: TranslationKey, params?: Params) => string) & { locale: Locale };
 
+const pluralRules = new Map<Locale, Intl.PluralRules>();
+function pluralCategory(locale: Locale, count: number): Intl.LDMLPluralRule {
+  let rules = pluralRules.get(locale);
+  if (!rules) pluralRules.set(locale, (rules = new Intl.PluralRules(locale)));
+  return rules.select(count);
+}
+
 export function translate(
   dict: Dictionary,
   locale: Locale,
@@ -40,13 +49,13 @@ export function translate(
   } else if (node && typeof node === "object") {
     const forms = node as Partial<PluralForms> & Record<string, string>;
     const count = Number(params?.count);
-    const category = Number.isFinite(count) ? new Intl.PluralRules(locale).select(count) : "other";
+    const category = Number.isFinite(count) ? pluralCategory(locale, count) : "other";
     text = forms[category] ?? forms.other ?? key;
   } else {
     return key; // Schlüssel fehlt — sichtbar statt Absturz
   }
   if (!params) return text;
   return text.replace(/\{(\w+)\}/g, (m, name: string) =>
-    name in params ? String(params[name]) : m,
+    Object.hasOwn(params, name) ? String(params[name]) : m,
   );
 }
