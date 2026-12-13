@@ -27,7 +27,8 @@ export function ProfileForm({
   instrumentSuggestions,
 }: {
   instrumentSuggestions: string[];
-  user: User;
+  /** Nur die Felder, die das Formular braucht — nie den ganzen User (passwordHash, resetToken) an den Client geben. */
+  user: Pick<User, "name" | "email" | "digestEnabled" | "locale">;
   /** Instrument in der aktiven Band (aus band_members). */
   instrument: string | null;
   settings: SettingsMap;

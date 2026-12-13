@@ -43,7 +43,12 @@ export default async function ProfilPage() {
         <div className="min-w-0 space-y-6">
           <ProfileForm
             instrumentSuggestions={instrumentSuggestions()}
-            user={user}
+            user={{
+              name: user.name,
+              email: user.email,
+              digestEnabled: user.digestEnabled,
+              locale: user.locale,
+            }}
             instrument={instrument}
             settings={settings}
             channel={pushAvailable ? user.notifyChannel : undefined}
