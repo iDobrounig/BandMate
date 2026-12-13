@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { LocalizedError } from "@/lib/i18n/localized-error";
 import { RECORDING_BITRATE_KBPS } from "@/lib/constants";
 
 const TRANSCODE_TIMEOUT_MS = 15 * 60 * 1000;
@@ -39,7 +40,7 @@ export function transcodeToOpus(
       { timeout: TRANSCODE_TIMEOUT_MS },
       (error) => {
         if (error) {
-          reject(new Error("Konvertierung fehlgeschlagen."));
+          reject(new LocalizedError("songs.errors.conversionFailed"));
           return;
         }
         resolve();

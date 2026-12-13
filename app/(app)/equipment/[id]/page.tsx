@@ -32,7 +32,7 @@ export default async function EquipmentDetailPage({
     <div className="space-y-8">
       <div>
         <Link href="/equipment" className="text-sm text-mute hover:text-ink">
-          ← Alles Equipment
+          {t("equipment.detail.back")}
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -44,11 +44,11 @@ export default async function EquipmentDetailPage({
                 {t(`status.equipmentStatus.${equipment.status}`)}
               </span>
             </div>
-            {createdByName && <p className="mt-1 text-mute">angelegt von {createdByName}</p>}
+            {createdByName && <p className="mt-1 text-mute">{t("equipment.detail.createdBy", { name: createdByName })}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/equipment/${equipment.id}/bearbeiten`} className="btn">
-              <IconEdit className="size-4" /> Bearbeiten
+              <IconEdit className="size-4" /> {t("equipment.detail.edit")}
             </Link>
             <DeleteEquipmentButton equipmentId={equipment.id} name={equipment.name} />
           </div>
@@ -57,23 +57,23 @@ export default async function EquipmentDetailPage({
         <div className="card mt-4 p-4 sm:px-5 sm:py-3">
           <div className="mono-display flex flex-wrap gap-x-8 gap-y-2 text-sm">
             <span>
-              <span className="text-faint">STANDORT </span>
+              <span className="text-faint">{t("equipment.detail.location")}</span>
               {equipment.location ?? "–"}
             </span>
             <span>
-              <span className="text-faint">ANGESCHAFFT </span>
+              <span className="text-faint">{t("equipment.detail.acquired")}</span>
               {formatDate(equipment.acquisitionDate, t.locale)}
             </span>
             <span>
-              <span className="text-faint">KOSTEN </span>
+              <span className="text-faint">{t("equipment.detail.cost")}</span>
               {equipment.acquisitionCost != null ? formatFee(equipment.acquisitionCost, t.locale) : "–"}
             </span>
             <span>
-              <span className="text-faint">BEITRÄGE </span>
+              <span className="text-faint">{t("equipment.detail.contributions")}</span>
               {formatFee(contributionTotal, t.locale)}
             </span>
             <span>
-              <span className="text-faint">BANDKASSE </span>
+              <span className="text-faint">{t("equipment.detail.treasury")}</span>
               {equipment.treasuryAmount != null ? formatFee(equipment.treasuryAmount, t.locale) : "–"}
             </span>
           </div>
@@ -83,7 +83,7 @@ export default async function EquipmentDetailPage({
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-8">
           <section className="space-y-3">
-            <h2 className="headline text-lg">Fotos</h2>
+            <h2 className="headline text-lg">{t("equipment.detail.photos")}</h2>
             {photos.length > 0 && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((file) => (
@@ -104,12 +104,12 @@ export default async function EquipmentDetailPage({
                 ))}
               </div>
             )}
-            {photos.length === 0 && <p className="text-sm text-faint">Noch keine Fotos hochgeladen.</p>}
+            {photos.length === 0 && <p className="text-sm text-faint">{t("equipment.detail.noPhotos")}</p>}
             <EquipmentUploadForm equipmentId={equipment.id} kind="foto" />
           </section>
 
           <section className="space-y-3">
-            <h2 className="headline text-lg">Rechnungen &amp; Belege</h2>
+            <h2 className="headline text-lg">{t("equipment.detail.invoices")}</h2>
             {invoices.length > 0 && (
               <ul className="space-y-2">
                 {invoices.map((file) => (
@@ -127,20 +127,20 @@ export default async function EquipmentDetailPage({
                       className="shrink-0 text-xs text-accent-hi hover:underline"
                       href={`/api/equipment-files/${file.id}?download=1`}
                     >
-                      Download
+                      {t("equipment.detail.download")}
                     </a>
                     <DeleteEquipmentAttachmentButton attachmentId={file.id} name={file.originalName} />
                   </li>
                 ))}
               </ul>
             )}
-            {invoices.length === 0 && <p className="text-sm text-faint">Noch keine Rechnungen hochgeladen.</p>}
+            {invoices.length === 0 && <p className="text-sm text-faint">{t("equipment.detail.noInvoices")}</p>}
             <EquipmentUploadForm equipmentId={equipment.id} kind="rechnung" />
           </section>
 
           {equipment.notes && (
             <section>
-              <h2 className="headline mb-3 text-lg">Notizen</h2>
+              <h2 className="headline mb-3 text-lg">{t("equipment.detail.notes")}</h2>
               <div className="card p-5 text-sm whitespace-pre-wrap">{equipment.notes}</div>
             </section>
           )}
@@ -148,9 +148,9 @@ export default async function EquipmentDetailPage({
 
         <div className="min-w-0 space-y-8">
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Beteiligungen</h2>
+            <h2 className="headline mb-3 text-lg">{t("equipment.detail.participations")}</h2>
             {contributions.length === 0 ? (
-              <p className="text-sm text-faint">Noch keine Beteiligungen eingetragen.</p>
+              <p className="text-sm text-faint">{t("equipment.detail.noParticipations")}</p>
             ) : (
               <ul className="space-y-2">
                 {contributions.map((c) => (
@@ -166,18 +166,18 @@ export default async function EquipmentDetailPage({
             )}
             <div className="mono-display mt-4 border-t border-line-soft pt-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-faint">SUMME</span>
+                <span className="text-faint">{t("equipment.detail.sum")}</span>
                 <span>{formatFee(contributionTotal, t.locale)}</span>
               </div>
               {equipment.treasuryAmount != null && equipment.treasuryAmount > 0 && (
                 <div className="mt-1 flex items-center justify-between">
-                  <span className="text-faint">BANDKASSE</span>
+                  <span className="text-faint">{t("equipment.detail.treasuryShort")}</span>
                   <span>{formatFee(equipment.treasuryAmount, t.locale)}</span>
                 </div>
               )}
               {equipment.acquisitionCost != null && Math.abs(diff) > 0.001 && (
                 <div className="mt-1 flex items-center justify-between text-amber-300">
-                  <span className="text-faint">{diff > 0 ? "OFFEN" : "MEHR ALS KOSTEN"}</span>
+                  <span className="text-faint">{diff > 0 ? t("equipment.detail.openUpper") : t("equipment.detail.overCostUpper")}</span>
                   <span>{formatFee(Math.abs(diff), t.locale)}</span>
                 </div>
               )}

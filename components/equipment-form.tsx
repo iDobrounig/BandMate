@@ -62,7 +62,7 @@ export function EquipmentForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="ef-name">Name *</label>
+          <label className="label" htmlFor="ef-name">{t("equipment.form.name")}</label>
           <input
             id="ef-name"
             className="input text-lg"
@@ -73,7 +73,7 @@ export function EquipmentForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="ef-category">Kategorie</label>
+          <label className="label" htmlFor="ef-category">{t("equipment.form.category")}</label>
           <select id="ef-category" className="input" name="category" defaultValue={equipment?.category ?? "other"}>
             {EQUIPMENT_CATEGORY_ORDER.map((c) => (
               <option key={c} value={c}>{t(`status.equipmentCategory.${c}`)}</option>
@@ -81,7 +81,7 @@ export function EquipmentForm({
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="ef-status">Zustand</label>
+          <label className="label" htmlFor="ef-status">{t("equipment.form.status")}</label>
           <select id="ef-status" className="input" name="status" defaultValue={equipment?.status ?? "in_use"}>
             {EQUIPMENT_STATUS_ORDER.map((s) => (
               <option key={s} value={s}>{t(`status.equipmentStatus.${s}`)}</option>
@@ -89,7 +89,7 @@ export function EquipmentForm({
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="ef-date">Anschaffungsdatum</label>
+          <label className="label" htmlFor="ef-date">{t("equipment.form.date")}</label>
           <input
             id="ef-date"
             className="input mono-display"
@@ -99,7 +99,7 @@ export function EquipmentForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="ef-cost">Anschaffungskosten (€)</label>
+          <label className="label" htmlFor="ef-cost">{t("equipment.form.cost")}</label>
           <input
             id="ef-cost"
             className="input mono-display"
@@ -113,7 +113,7 @@ export function EquipmentForm({
           />
         </div>
         <div>
-          <label className="label" htmlFor="ef-treasury">Anteil Bandkasse (€)</label>
+          <label className="label" htmlFor="ef-treasury">{t("equipment.form.treasury")}</label>
           <input
             id="ef-treasury"
             className="input mono-display"
@@ -126,23 +126,23 @@ export function EquipmentForm({
             placeholder="0.00"
           />
           <p className="mt-1 text-xs text-faint">
-            Anteil, den die Band direkt aus der Kasse zahlt — nicht über eine Mitglieds-Beteiligung.
+            {t("equipment.form.treasuryHint")}
           </p>
         </div>
         <div className="sm:col-span-2">
-          <label className="label" htmlFor="ef-location">Standort/Lagerort</label>
+          <label className="label" htmlFor="ef-location">{t("equipment.form.location")}</label>
           <input
             id="ef-location"
             className="input"
             name="location"
             defaultValue={equipment?.location ?? ""}
-            placeholder="z.B. Proberaum"
+            placeholder={t("equipment.form.locationPlaceholder")}
           />
         </div>
       </div>
 
       <div>
-        <h3 className="label">Kostenbeteiligung der Mitglieder</h3>
+        <h3 className="label">{t("equipment.form.contributionsTitle")}</h3>
         <div className="space-y-3">
           {rows.map((row) => (
             <div
@@ -155,7 +155,7 @@ export function EquipmentForm({
                 value={row.userId}
                 onChange={(e) => updateRow(row.id, { userId: e.target.value })}
               >
-                <option value="">Mitglied wählen …</option>
+                <option value="">{t("equipment.form.chooseMember")}</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}</option>
                 ))}
@@ -166,7 +166,7 @@ export function EquipmentForm({
                 type="number"
                 step="0.01"
                 min="0"
-                placeholder="Betrag €"
+                placeholder={t("equipment.form.amountPlaceholder")}
                 value={row.amount}
                 onChange={(e) => updateRow(row.id, { amount: e.target.value })}
               />
@@ -174,7 +174,7 @@ export function EquipmentForm({
                 <input
                   className="input flex-1"
                   name="contribNote"
-                  placeholder="Vermerk (optional)"
+                  placeholder={t("equipment.form.notePlaceholder")}
                   value={row.note}
                   onChange={(e) => updateRow(row.id, { note: e.target.value })}
                 />
@@ -183,7 +183,7 @@ export function EquipmentForm({
                     type="button"
                     className="btn btn-sm btn-danger self-center px-3"
                     onClick={() => removeRow(row.id)}
-                    title="Zeile entfernen"
+                    title={t("equipment.form.removeRow")}
                   >
                     <IconClose className="size-3.5" />
                   </button>
@@ -193,36 +193,36 @@ export function EquipmentForm({
           ))}
         </div>
         <button type="button" className="btn btn-sm mt-2" onClick={addRow}>
-          + weitere Beteiligung
+          {t("equipment.form.addRow")}
         </button>
         <p className="mono-display mt-2 text-sm text-mute">
-          Summe der Beteiligungen: {formatFee(sum, t.locale)}
-          {treasuryNum > 0 && ` + ${formatFee(treasuryNum, t.locale)} Bandkasse`}
+          {t("equipment.form.sum", { amount: formatFee(sum, t.locale) })}
+          {treasuryNum > 0 && t("equipment.form.sumTreasury", { amount: formatFee(treasuryNum, t.locale) })}
         </p>
         {cost.trim() !== "" && Math.abs(diff) > 0.001 && (
           <p className="mt-1 text-xs text-amber-300">
             {diff > 0
-              ? `${formatFee(diff, t.locale)} der Anschaffungskosten sind weder einem Mitglied noch der Bandkasse zugeordnet.`
-              : `${formatFee(Math.abs(diff), t.locale)} mehr eingetragen als die Anschaffungskosten.`}
+              ? t("equipment.form.unassigned", { amount: formatFee(diff, t.locale) })
+              : t("equipment.form.overEntered", { amount: formatFee(Math.abs(diff), t.locale) })}
           </p>
         )}
       </div>
 
       <div>
-        <label className="label" htmlFor="ef-notes">Notizen</label>
+        <label className="label" htmlFor="ef-notes">{t("equipment.form.notes")}</label>
         <textarea
           id="ef-notes"
           className="input min-h-20"
           name="notes"
           defaultValue={equipment?.notes ?? ""}
-          placeholder="z.B. Seriennummer, Garantie, Kaufort, …"
+          placeholder={t("equipment.form.notesPlaceholder")}
         />
       </div>
 
       <FormMsg state={state} />
       <div className="flex gap-3">
-        <SubmitButton pendingText={isEdit ? "Speichern …" : "Anlegen …"}>
-          {isEdit ? "Änderungen speichern" : "Gerät anlegen"}
+        <SubmitButton pendingText={isEdit ? t("equipment.form.saving") : t("equipment.form.creating")}>
+          {isEdit ? t("equipment.form.saveChanges") : t("equipment.form.create")}
         </SubmitButton>
       </div>
     </form>

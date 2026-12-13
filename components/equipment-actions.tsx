@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { deleteEquipment } from "@/lib/actions/equipment";
+import { useT } from "@/lib/i18n/client";
 
 /** Gerät löschen (Papierkorb), an derselben Stelle wie bei Song/Setliste/Termin. */
 export function DeleteEquipmentButton({
@@ -11,6 +12,7 @@ export function DeleteEquipmentButton({
   equipmentId: number;
   name: string;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -19,15 +21,11 @@ export function DeleteEquipmentButton({
       disabled={pending}
       className="btn btn-sm btn-danger"
       onClick={() => {
-        if (
-          confirm(
-            `„${name}" in den Papierkorb legen?\n\nFotos, Rechnungen und Beteiligungen bleiben erhalten und kommen bei einer Wiederherstellung mit zurück.`
-          )
-        )
+        if (confirm(t("equipment.actions.confirmTrash", { name })))
           startTransition(() => deleteEquipment(equipmentId));
       }}
     >
-      In den Papierkorb
+      {t("equipment.actions.toTrash")}
     </button>
   );
 }

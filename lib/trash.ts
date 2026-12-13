@@ -4,9 +4,7 @@ import { songs, setlists, events, attachments, users, equipment, equipmentAttach
 import { deleteStoredFile, deleteStoredEquipmentFile } from "@/lib/files";
 import { TRASH_RETENTION_DAYS } from "@/lib/constants";
 import { createT } from "@/lib/i18n/dictionaries";
-
-// bis Task 10 (Empfänger-Sprache) fest Deutsch
-const tDe = createT("de");
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Papierkorb — Abfragen und endgültiges Aufräumen.
@@ -18,15 +16,6 @@ const tDe = createT("de");
  */
 
 export type TrashKind = "song" | "setlist" | "event" | "attachment" | "equipment" | "equipmentAttachment";
-
-export const TRASH_LABEL: Record<TrashKind, string> = {
-  song: "Song",
-  setlist: "Setliste",
-  event: "Termin",
-  attachment: "Datei",
-  equipment: "Equipment",
-  equipmentAttachment: "Equipment-Datei",
-};
 
 export type TrashEntry = {
   kind: TrashKind;
@@ -107,7 +96,7 @@ function restTage(deletedAt: Date): number {
 }
 
 /** Alle Einträge im Papierkorb der Band, neueste zuerst. */
-export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
+export async function fetchTrash(bandId: number, t: T = createT("de")): Promise<TrashEntry[]> {
   const [songRows, setlistRows, eventRows, attachmentRows, equipmentRows, equipmentAttachmentRows] = await Promise.all([
     db
       .select({ id: songs.id, title: songs.title, artist: songs.artist, deletedAt: songs.deletedAt, byName: users.name })
@@ -186,10 +175,10 @@ export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
     eintraege.push({
       kind: "event",
       id: erster.id,
-      label: gruppe.length > 1 ? `Serie: ${erster.title}` : erster.title,
+      label: gruppe.length > 1 ? t("trash.series", { title: erster.title }) : erster.title,
       sublabel:
         gruppe.length > 1
-          ? `${gruppe.length} Termine, ${erster.date} bis ${gruppe[gruppe.length - 1].date}`
+          ? t("trash.seriesRange", { count: gruppe.length, from: erster.date, to: gruppe[gruppe.length - 1].date })
           : erster.date,
       deletedAt: erster.deletedAt!,
       deletedByName: erster.byName,
@@ -200,13 +189,13 @@ export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
 
   for (const r of attachmentRows) {
     eintraege.push({
-      kind: "attachment", id: r.id, label: r.name, sublabel: `zu „${r.songTitle}"`,
+      kind: "attachment", id: r.id, label: r.name, sublabel: t("trash.attachmentOf", { title: r.songTitle }),
       deletedAt: r.deletedAt!, deletedByName: r.byName, count: 1, restTage: restTage(r.deletedAt!),
     });
   }
 
   for (const r of equipmentRows) {
-    const kategorie = tDe(`status.equipmentCategory.${r.category}`);
+    const kategorie = t(`status.equipmentCategory.${r.category}`);
     eintraege.push({
       kind: "equipment", id: r.id, label: r.name,
       sublabel: r.location ? `${kategorie} · ${r.location}` : kategorie,
@@ -216,7 +205,7 @@ export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
 
   for (const r of equipmentAttachmentRows) {
     eintraege.push({
-      kind: "equipmentAttachment", id: r.id, label: r.name, sublabel: `zu „${r.equipmentName}"`,
+      kind: "equipmentAttachment", id: r.id, label: r.name, sublabel: t("trash.attachmentOf", { title: r.equipmentName }),
       deletedAt: r.deletedAt!, deletedByName: r.byName, count: 1, restTage: restTage(r.deletedAt!),
     });
   }

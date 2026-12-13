@@ -8,6 +8,7 @@ import { equipment, equipmentContributions, bandMembers, type EquipmentCategory,
 import { requireBandContext } from "@/lib/auth";
 import { EQUIPMENT_CATEGORY_ORDER, EQUIPMENT_STATUS_ORDER } from "@/lib/constants";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 /** Beteiligungen auf tatsächliche Mitglieder DIESER Band beschränken (inkl.
  *  ausgetretener — sie können bestehende Beteiligungen behalten). */
@@ -71,9 +72,10 @@ export async function createEquipment(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const fields = readEquipmentFields(formData);
-  if (!fields.name) return { error: "Der Name darf nicht leer sein." };
+  if (!fields.name) return { error: t("equipment.errors.nameEmpty") };
 
   const [item] = await db
     .insert(equipment)
@@ -95,16 +97,17 @@ export async function updateEquipment(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const equipmentId = Number(formData.get("equipmentId"));
   const fields = readEquipmentFields(formData);
-  if (!fields.name) return { error: "Der Name darf nicht leer sein." };
+  if (!fields.name) return { error: t("equipment.errors.nameEmpty") };
 
   // Fremdes Gerät? Dann nicht anfassen.
   const vorhanden = await db.query.equipment.findFirst({
     where: and(eq(equipment.id, equipmentId), eq(equipment.bandId, bandId)),
   });
-  if (!vorhanden) return { error: "Gerät nicht gefunden." };
+  if (!vorhanden) return { error: t("equipment.errors.notFound") };
 
   await db
     .update(equipment)

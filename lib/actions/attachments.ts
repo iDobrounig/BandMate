@@ -7,6 +7,7 @@ import { attachments, songs } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import { saveUpload } from "@/lib/files";
 import type { FormState } from "@/lib/actions/auth";
+import { errorText } from "@/lib/i18n/localized-error";
 import { getT } from "@/lib/i18n/server";
 
 export async function uploadAttachment(
@@ -35,7 +36,7 @@ export async function uploadAttachment(
   try {
     await saveUpload({ file, songId, kind, instrument, userId: user.id });
   } catch (err) {
-    return { error: err instanceof Error ? err.message : t("songs.errors.uploadFailed") };
+    return { error: errorText(err, t, "songs.errors.uploadFailed") };
   }
 
   revalidatePath(`/songs/${songId}`);

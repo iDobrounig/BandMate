@@ -10,6 +10,7 @@ import { db, uploadsDir } from "@/lib/db";
 import { attachments, songs } from "@/lib/db/schema";
 import { requireBandContext } from "@/lib/auth";
 import { transcodeToOpus } from "@/lib/audio-transcode";
+import { errorText } from "@/lib/i18n/localized-error";
 import { getT } from "@/lib/i18n/server";
 
 function tempExtFor(mime: string): string {
@@ -68,7 +69,7 @@ export async function saveRecording(
       // nichts (oder nichts Vollständiges) geschrieben — ignorieren
     }
     return {
-      error: err instanceof Error ? err.message : t("songs.errors.conversionFailed"),
+      error: errorText(err, t, "songs.errors.conversionFailed"),
     };
   } finally {
     try {

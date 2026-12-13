@@ -13,6 +13,7 @@ import {
   EQUIPMENT_PHOTO_MIMES,
   EQUIPMENT_INVOICE_MIMES,
 } from "@/lib/constants";
+import { LocalizedError } from "@/lib/i18n/localized-error";
 
 const EXT_WHITELIST = new Set([
   ".mp3", ".m4a", ".wav", ".ogg", ".flac", ".aac",
@@ -21,7 +22,7 @@ const EXT_WHITELIST = new Set([
 
 /**
  * Validiert und speichert einen Upload unter data/uploads/<songId>/,
- * legt den Attachment-Datensatz an. Wirft Error mit deutscher Meldung.
+ * legt den Attachment-Datensatz an. Wirft LocalizedError (Schlüssel + Parameter).
  */
 export async function saveUpload(opts: {
   file: File;
@@ -31,24 +32,18 @@ export async function saveUpload(opts: {
   userId: number;
 }) {
   const { file, songId, kind, userId } = opts;
-  if (!file || file.size === 0) throw new Error("Keine Datei ausgewählt.");
+  if (!file || file.size === 0) throw new LocalizedError("uploads.noFile");
 
   const maxBytes = kind === "audio" ? AUDIO_MAX_BYTES : SHEET_MAX_BYTES;
   if (file.size > maxBytes) {
-    throw new Error(
-      `Datei ist zu groß (max. ${Math.round(maxBytes / 1024 / 1024)} MB).`
-    );
+    throw new LocalizedError("uploads.tooLarge", { max: Math.round(maxBytes / 1024 / 1024) });
   }
   const allowed = kind === "audio" ? AUDIO_MIMES : SHEET_MIMES;
   if (!allowed.has(file.type)) {
-    throw new Error(
-      kind === "audio"
-        ? "Nur Audio-Dateien erlaubt (MP3, M4A, WAV, OGG, FLAC)."
-        : "Nur PDF oder Bilder erlaubt (PDF, PNG, JPG, WebP)."
-    );
+    throw new LocalizedError(kind === "audio" ? "uploads.audioOnly" : "uploads.sheetOnly");
   }
   const ext = path.extname(file.name).toLowerCase();
-  if (!EXT_WHITELIST.has(ext)) throw new Error("Dateiendung nicht erlaubt.");
+  if (!EXT_WHITELIST.has(ext)) throw new LocalizedError("uploads.badExtension");
 
   const dir = path.join(uploadsDir, String(songId));
   fs.mkdirSync(dir, { recursive: true });
@@ -99,24 +94,18 @@ export async function saveEquipmentUpload(opts: {
   userId: number;
 }) {
   const { file, equipmentId, kind, userId } = opts;
-  if (!file || file.size === 0) throw new Error("Keine Datei ausgewählt.");
+  if (!file || file.size === 0) throw new LocalizedError("uploads.noFile");
 
   const maxBytes = kind === "foto" ? EQUIPMENT_PHOTO_MAX_BYTES : EQUIPMENT_INVOICE_MAX_BYTES;
   if (file.size > maxBytes) {
-    throw new Error(
-      `Datei ist zu groß (max. ${Math.round(maxBytes / 1024 / 1024)} MB).`
-    );
+    throw new LocalizedError("uploads.tooLarge", { max: Math.round(maxBytes / 1024 / 1024) });
   }
   const allowed = kind === "foto" ? EQUIPMENT_PHOTO_MIMES : EQUIPMENT_INVOICE_MIMES;
   if (!allowed.has(file.type)) {
-    throw new Error(
-      kind === "foto"
-        ? "Nur Bilder erlaubt (PNG, JPG, WebP, HEIC)."
-        : "Nur PDF oder Bilder erlaubt (PDF, PNG, JPG, WebP, HEIC)."
-    );
+    throw new LocalizedError(kind === "foto" ? "uploads.photoOnly" : "uploads.invoiceOnly");
   }
   const ext = path.extname(file.name).toLowerCase();
-  if (!EQUIPMENT_EXT_WHITELIST.has(ext)) throw new Error("Dateiendung nicht erlaubt.");
+  if (!EQUIPMENT_EXT_WHITELIST.has(ext)) throw new LocalizedError("uploads.badExtension");
 
   const dir = path.join(uploadsDir, "equipment", String(equipmentId));
   fs.mkdirSync(dir, { recursive: true });

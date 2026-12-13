@@ -3,13 +3,14 @@
 import { useTransition } from "react";
 import { restoreItem, purgeItem } from "@/lib/actions/trash";
 import type { TrashKind } from "@/lib/trash";
+import { useT } from "@/lib/i18n/client";
 
 export function RestoreButton({
   kind,
   id,
   label,
   className = "btn btn-sm",
-  children = "Wiederherstellen",
+  children,
 }: {
   kind: TrashKind;
   id: number;
@@ -17,16 +18,17 @@ export function RestoreButton({
   className?: string;
   children?: React.ReactNode;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   return (
     <button
       type="button"
       disabled={pending}
       className={className}
-      title={label ? `„${label}" wiederherstellen` : undefined}
+      title={label ? t("trash.restoreTitle", { label }) : undefined}
       onClick={() => startTransition(() => restoreItem(kind, id))}
     >
-      {pending ? "Einen Moment …" : children}
+      {pending ? t("trash.pending") : (children ?? t("trash.restore"))}
     </button>
   );
 }
@@ -42,6 +44,7 @@ export function PurgeButton({
   label: string;
   count: number;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   return (
     <button
@@ -49,16 +52,15 @@ export function PurgeButton({
       disabled={pending}
       className="btn btn-sm btn-danger"
       onClick={() => {
-        const was = count > 1 ? `${count} Termine („${label}")` : `„${label}"`;
-        if (
-          confirm(
-            `${was} endgültig löschen?\n\nDas lässt sich nicht mehr rückgängig machen — auch nicht über den Papierkorb.`
-          )
-        )
+        const text =
+          count > 1
+            ? t("trash.confirmPurgeSeries", { count, label })
+            : t("trash.confirmPurge", { label });
+        if (confirm(text))
           startTransition(() => purgeItem(kind, id));
       }}
     >
-      {pending ? "Lösche …" : "Endgültig löschen"}
+      {pending ? t("trash.purging") : t("trash.purge")}
     </button>
   );
 }

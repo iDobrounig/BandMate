@@ -31,7 +31,10 @@ const CATEGORY_ICON: Record<EquipmentCategory, (p: { className?: string }) => Re
   other: IconBox,
 };
 
-export const metadata = { title: "Equipment" };
+export async function generateMetadata() {
+  const t = await getT();
+  return { title: t("equipment.title") };
+}
 
 type Search = { category?: string; status?: string; q?: string; undo?: string };
 
@@ -68,13 +71,13 @@ export default async function EquipmentPage({
       <UndoBanner undo={params.undo} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">Equipment</h1>
+          <h1 className="headline text-3xl">{t("equipment.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            Gemeinsam angeschafftes Band-Equipment mit Kostenbeteiligungen.
+            {t("equipment.subtitle")}
           </p>
         </div>
         <Link href="/equipment/neu" className="btn btn-primary">
-          + Gerät anlegen
+          {t("equipment.add")}
         </Link>
       </div>
 
@@ -84,27 +87,27 @@ export default async function EquipmentPage({
           type="search"
           name="q"
           defaultValue={params.q ?? ""}
-          placeholder="Gerät suchen …"
+          placeholder={t("equipment.list.searchPlaceholder")}
         />
         <select className="input w-full sm:max-w-48" name="category" defaultValue={category ?? ""}>
-          <option value="">Alle Kategorien</option>
+          <option value="">{t("equipment.list.allCategories")}</option>
           {EQUIPMENT_CATEGORY_ORDER.map((c) => (
             <option key={c} value={c}>{t(`status.equipmentCategory.${c}`)}</option>
           ))}
         </select>
         <select className="input w-full sm:max-w-48" name="status" defaultValue={status ?? ""}>
-          <option value="">Alle Zustände</option>
+          <option value="">{t("equipment.list.allStatuses")}</option>
           {EQUIPMENT_STATUS_ORDER.map((s) => (
             <option key={s} value={s}>{t(`status.equipmentStatus.${s}`)}</option>
           ))}
         </select>
-        <button className="btn w-full sm:w-auto" type="submit">Filtern</button>
+        <button className="btn w-full sm:w-auto" type="submit">{t("equipment.list.filter")}</button>
       </form>
 
       <div className="mt-6 space-y-2">
         {list.length === 0 && (
           <div className="card p-10 text-center text-mute">
-            {q || category || status ? "Nichts gefunden." : "Noch kein Equipment angelegt."}
+            {q || category || status ? t("equipment.list.nothingFound") : t("equipment.list.empty")}
           </div>
         )}
         {list.map((item) => {
@@ -132,17 +135,17 @@ export default async function EquipmentPage({
                 <p className="truncate font-semibold">{item.name}</p>
                 <p className="truncate text-sm text-mute">
                   {item.location ?? "—"}
-                  {item.acquisitionDate ? ` · angeschafft ${formatDate(item.acquisitionDate, t.locale)}` : ""}
+                  {item.acquisitionDate ? t("equipment.list.acquired", { date: formatDate(item.acquisitionDate, t.locale) }) : ""}
                 </p>
               </div>
               <div className="flex shrink-0 gap-3 text-xs text-faint">
                 {item.photoCount > 0 && (
-                  <span className="inline-flex items-center gap-1" title="Fotos">
+                  <span className="inline-flex items-center gap-1" title={t("equipment.list.photos")}>
                     <IconCamera className="size-3.5" /> {item.photoCount}
                   </span>
                 )}
                 {item.invoiceCount > 0 && (
-                  <span className="inline-flex items-center gap-1" title="Rechnungen">
+                  <span className="inline-flex items-center gap-1" title={t("equipment.list.invoices")}>
                     <IconSheet className="size-3.5" /> {item.invoiceCount}
                   </span>
                 )}
@@ -154,11 +157,14 @@ export default async function EquipmentPage({
               <div className="mono-display hidden shrink-0 text-right text-xs text-mute sm:block">
                 {item.acquisitionCost != null && <p>{formatFee(item.acquisitionCost, t.locale)}</p>}
                 {item.contributionTotal > 0 && (
-                  <p className="text-faint">{formatFee(item.contributionTotal, t.locale)} beigetragen</p>
+                  <p className="text-faint">{t("equipment.list.contributed", { amount: formatFee(item.contributionTotal, t.locale) })}</p>
                 )}
                 {item.acquisitionCost != null && Math.abs(diff) > 0.001 && (
                   <p className="text-amber-300">
-                    {diff > 0 ? "offen" : "mehr als Kosten"}: {formatFee(Math.abs(diff), t.locale)}
+                    {t("equipment.list.diffLine", {
+                      label: diff > 0 ? t("equipment.list.open") : t("equipment.list.overCost"),
+                      amount: formatFee(Math.abs(diff), t.locale),
+                    })}
                   </p>
                 )}
               </div>
