@@ -2,6 +2,8 @@ import crypto from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { invites, users, bandMembers, bands, type BandRole } from "@/lib/db/schema";
+import { createT } from "@/lib/i18n/dictionaries";
+import type { T } from "@/lib/i18n/translate";
 
 // Bewusst KEIN "use server": Alles, was eine "use server"-Datei exportiert, ist
 // potenziell per POST aufrufbar. Diese Helper prüfen keine Rechte selbst — das
@@ -18,7 +20,8 @@ export async function makeInvite(
   bandId: number,
   email: string,
   role: BandRole,
-  invitedById: number
+  invitedById: number,
+  t: T = createT("de")
 ): Promise<{ url: string } | { error: string }> {
   const bereits = await db
     .select({ userId: bandMembers.userId })
@@ -26,7 +29,7 @@ export async function makeInvite(
     .innerJoin(users, eq(bandMembers.userId, users.id))
     .where(and(eq(bandMembers.bandId, bandId), eq(users.email, email), eq(bandMembers.active, true)))
     .limit(1);
-  if (bereits.length > 0) return { error: "Diese Person ist bereits in der Band." };
+  if (bereits.length > 0) return { error: t("members.errors.alreadyInBand") };
 
   const token = crypto.randomUUID();
   await db.insert(invites).values({

@@ -13,6 +13,7 @@ import type { User, NotifyChannel } from "@/lib/db/schema";
 import { currentSubscription } from "@/lib/push-client";
 import { LocaleSelect } from "@/components/locale-select";
 import { normalizeLocale, type Locale } from "@/lib/i18n/config";
+import { useT } from "@/lib/i18n/client";
 
 const initial: FormState = {};
 
@@ -36,15 +37,16 @@ export function ProfileForm({
   /** Instanz-Standardsprache (für die Option „Standard“). */
   defaultLocale: Locale;
 }) {
+  const t = useT();
   const [state, action] = useActionState(updateProfile, initial);
   return (
     <form action={action} className="space-y-6">
       <section className="card p-5">
-        <h2 className="headline mb-4 text-lg">Stammdaten</h2>
+        <h2 className="headline mb-4 text-lg">{t("profile.data")}</h2>
         <div className="space-y-4">
           <div>
             <label className="label" htmlFor="name">
-              Name
+              {t("common.name")}
             </label>
             <input
               className="input"
@@ -56,7 +58,7 @@ export function ProfileForm({
           </div>
           <div>
             <label className="label" htmlFor="email">
-              E-Mail
+              {t("auth.email")}
             </label>
             <input
               className="input"
@@ -67,12 +69,12 @@ export function ProfileForm({
               required
             />
             <p className="mt-1 text-xs text-faint">
-              Diese Adresse dient auch zum Anmelden.
+              {t("profile.emailHint")}
             </p>
           </div>
           <div>
             <label className="label" htmlFor="instrument">
-              Instrument
+              {t("profile.instrument")}
             </label>
             <input
               className="input"
@@ -80,7 +82,7 @@ export function ProfileForm({
               name="instrument"
               defaultValue={instrument ?? ""}
               list="instruments"
-              placeholder="z.B. Gitarre"
+              placeholder={t("profile.instrumentPlaceholder")}
             />
             <datalist id="instruments">
               {instrumentSuggestions.map((i) => (
@@ -93,7 +95,7 @@ export function ProfileForm({
       </section>
 
       <section className="card p-5">
-        <h2 className="headline mb-4 text-lg">Benachrichtigungen</h2>
+        <h2 className="headline mb-4 text-lg">{t("profile.notifications")}</h2>
         <NotifyMatrix
           settings={settings}
           digestEnabled={user.digestEnabled}
@@ -103,12 +105,13 @@ export function ProfileForm({
       </section>
 
       <FormMsg state={state} />
-      <SubmitButton>Profil speichern</SubmitButton>
+      <SubmitButton>{t("profile.save")}</SubmitButton>
     </form>
   );
 }
 
 export function PasswordForm() {
+  const t = useT();
   const [state, action] = useActionState(changePassword, initial);
   // Push-Abo DIESES Geräts mitschicken: Beim Passwortwechsel werden die Abos
   // der anderen (abgemeldeten) Geräte entfernt, dieses bleibt.
@@ -123,7 +126,7 @@ export function PasswordForm() {
       <input type="hidden" name="pushEndpoint" value={pushEndpoint} />
       <div>
         <label className="label" htmlFor="current">
-          Aktuelles Passwort
+          {t("profile.password.current")}
         </label>
         <input
           className="input"
@@ -136,7 +139,7 @@ export function PasswordForm() {
       </div>
       <div>
         <label className="label" htmlFor="next">
-          Neues Passwort
+          {t("profile.password.new")}
         </label>
         <input
           className="input"
@@ -150,7 +153,7 @@ export function PasswordForm() {
       </div>
       <div>
         <label className="label" htmlFor="repeat">
-          Neues Passwort wiederholen
+          {t("profile.password.repeat")}
         </label>
         <input
           className="input"
@@ -163,7 +166,7 @@ export function PasswordForm() {
         />
       </div>
       <FormMsg state={state} />
-      <SubmitButton>Passwort ändern</SubmitButton>
+      <SubmitButton>{t("profile.password.submit")}</SubmitButton>
     </form>
   );
 }

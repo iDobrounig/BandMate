@@ -11,6 +11,7 @@ import { sendTestMail } from "@/lib/mail";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
 import { readChannelForm } from "@/lib/notify-channels";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 /** Ist der User Mitglied der Band? (egal ob aktiv) */
 async function membershipOf(userId: number, bandId: number) {
@@ -28,6 +29,7 @@ export async function createUser(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "")
@@ -37,16 +39,15 @@ export async function createUser(
   const instrument = String(formData.get("instrument") ?? "").trim();
   const role: BandRole = formData.get("role") === "admin" ? "band_admin" : "member";
 
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
   if (password.length < 8)
-    return { error: "Das Startpasswort braucht mindestens 8 Zeichen." };
+    return { error: t("members.errors.startPasswordShort") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (existing) {
     return {
-      error:
-        "Diese Person hat schon ein BandMate-Konto. Nimm sie über einen Einladungslink auf.",
+      error: t("members.errors.existingAccount"),
     };
   }
 
@@ -62,7 +63,7 @@ export async function createUser(
   });
 
   revalidatePath("/mitglieder");
-  return { success: `${name} wurde angelegt.` };
+  return { success: t("members.success.created", { name }) };
 }
 
 /**
@@ -74,6 +75,7 @@ export async function updateUser(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandAdmin();
   const userId = Number(formData.get("userId"));
   const name = String(formData.get("name") ?? "").trim();
@@ -83,14 +85,14 @@ export async function updateUser(
   const instrument = String(formData.get("instrument") ?? "").trim();
   const digestEnabled = formData.get("digestEnabled") === "on";
 
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
   if (!(await membershipOf(userId, bandId)))
-    return { error: "Kein Mitglied dieser Band." };
+    return { error: t("members.errors.notMember") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (existing && existing.id !== userId) {
-    return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
+    return { error: t("auth.errors.emailTaken") };
   }
 
   await db.update(users).set({ name, email, digestEnabled }).where(eq(users.id, userId));
@@ -107,23 +109,24 @@ export async function updateUser(
   }
 
   revalidatePath("/", "layout");
-  return { success: "Profil gespeichert." };
+  return { success: t("auth.success.profileSaved") };
 }
 
 export async function setUserPassword(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const { bandId } = await requireBandAdmin();
   const userId = Number(formData.get("userId"));
   const password = String(formData.get("password") ?? "");
   if (password.length < 8)
-    return { error: "Das Passwort braucht mindestens 8 Zeichen." };
+    return { error: t("members.errors.passwordShort") };
   if (!(await membershipOf(userId, bandId)))
-    return { error: "Kein Mitglied dieser Band." };
+    return { error: t("members.errors.notMember") };
   await setPassword(userId, password);
   revalidatePath("/mitglieder");
-  return { success: "Passwort neu gesetzt." };
+  return { success: t("members.success.passwordSet") };
 }
 
 /**
@@ -159,11 +162,12 @@ export async function sendTestEmail(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireBandAdmin();
   const to = String(formData.get("to") ?? "").trim();
-  if (!to) return { error: "Bitte eine E-Mail-Adresse angeben." };
+  if (!to) return { error: t("settings.smtp.addressRequired") };
 
   const result = await sendTestMail(to);
   if (!result.ok) return { error: result.error };
-  return { success: `Test-Mail an ${to} gesendet.` };
+  return { success: t("settings.smtp.sent", { to }) };
 }

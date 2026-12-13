@@ -12,8 +12,11 @@ import {
   AssignToBandControl,
   ToggleUserButton,
 } from "@/components/superadmin-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Nutzer" };
+export async function generateMetadata() {
+  return { title: (await getT())("superadmin.users.metaTitle") };
+}
 
 export default async function VerwaltungNutzerDetailPage({
   params,
@@ -21,6 +24,7 @@ export default async function VerwaltungNutzerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const admin = await requireSuperAdmin();
+  const t = await getT();
   const { id } = await params;
   const userId = Number(id);
 
@@ -44,37 +48,37 @@ export default async function VerwaltungNutzerDetailPage({
     <div className="max-w-2xl space-y-8">
       <div>
         <Link href="/verwaltung/nutzer" className="text-sm text-mute hover:text-ink">
-          ← Alle Nutzer
+          {t("superadmin.users.back")}
         </Link>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <h1 className="headline text-3xl">
             {user.name}
             {user.isSuperAdmin && (
-              <span className="badge ml-2 border-accent/40 bg-accent/10 text-accent-hi">Super-Admin</span>
+              <span className="badge ml-2 border-accent/40 bg-accent/10 text-accent-hi">{t("superadmin.superAdmin")}</span>
             )}
-            {!user.active && <span className="badge ml-2 border-line text-faint">gesperrt</span>}
+            {!user.active && <span className="badge ml-2 border-line text-faint">{t("superadmin.blocked")}</span>}
           </h1>
           <ToggleUserButton userId={user.id} active={user.active} isSelf={user.id === admin.id} />
         </div>
       </div>
 
       <section className="card p-5">
-        <h2 className="headline mb-4 text-lg">Stammdaten</h2>
+        <h2 className="headline mb-4 text-lg">{t("superadmin.account.data")}</h2>
         <UserEditForm userId={user.id} name={user.name} email={user.email} />
       </section>
 
       <section className="card p-5">
-        <h2 className="headline mb-4 text-lg">Passwort zurücksetzen</h2>
+        <h2 className="headline mb-4 text-lg">{t("superadmin.users.resetPasswordTitle")}</h2>
         <UserPasswordForm userId={user.id} />
       </section>
 
       {user.isSuperAdmin ? (
-        <p className="text-sm text-faint">Super-Admin-Konten sind keine Bandmitglieder.</p>
+        <p className="text-sm text-faint">{t("superadmin.users.notMembers")}</p>
       ) : (
         <section className="space-y-4">
-          <h2 className="headline text-lg">Bandzugehörigkeiten</h2>
+          <h2 className="headline text-lg">{t("superadmin.users.memberships")}</h2>
           {memberships.length === 0 ? (
-            <p className="text-sm text-faint">In keiner Band.</p>
+            <p className="text-sm text-faint">{t("superadmin.users.noMemberships")}</p>
           ) : (
             memberships.map((m) => (
               <div key={m.bandId} className={`card flex flex-wrap items-center gap-3 p-4 ${m.active ? "" : "opacity-50"}`}>
@@ -83,7 +87,7 @@ export default async function VerwaltungNutzerDetailPage({
                     <Link href={`/verwaltung/bands/${m.bandId}`} className="hover:text-accent-hi hover:underline">
                       {m.bandName}
                     </Link>
-                    {!m.active && <span className="badge ml-2 border-line text-faint">ausgetreten</span>}
+                    {!m.active && <span className="badge ml-2 border-line text-faint">{t("superadmin.left")}</span>}
                   </p>
                 </div>
                 {m.active && <MemberRoleSelect bandId={m.bandId} userId={user.id} role={m.role} />}
@@ -92,7 +96,7 @@ export default async function VerwaltungNutzerDetailPage({
             ))
           )}
           <div className="card p-5">
-            <h3 className="label mb-3">Zu einer Band hinzufügen</h3>
+            <h3 className="label mb-3">{t("superadmin.users.addToBand")}</h3>
             <AssignToBandControl userId={user.id} bands={zuweisbar} />
           </div>
         </section>

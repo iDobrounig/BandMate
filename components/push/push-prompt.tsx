@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { pushSupport, currentSubscription, subscribe } from "@/lib/push-client";
 import { savePushSubscription, removePushSubscription } from "@/lib/actions/push";
+import { useT } from "@/lib/i18n/client";
 
 const SPEICHER_KEY = "bandmate.pushPrompt";
 
@@ -29,6 +30,7 @@ function merkeWeggeklickt() {
  * Tippen auf „Aktivieren“. Erscheint nur, wo es auch funktioniert.
  */
 export function PushPrompt({ publicKey }: { publicKey: string }) {
+  const t = useT();
   const router = useRouter();
   const [sichtbar, setSichtbar] = useState(false);
   const [laeuft, setLaeuft] = useState(false);
@@ -72,7 +74,7 @@ export function PushPrompt({ publicKey }: { publicKey: string }) {
       router.refresh();
     } catch (err) {
       console.error("[push] Aktivieren fehlgeschlagen:", err);
-      setFehler("Aktivieren hat nicht geklappt. Du kannst es später im Profil erneut versuchen.");
+      setFehler(t("profile.push.promptFailed"));
     } finally {
       setLaeuft(false);
     }
@@ -86,19 +88,18 @@ export function PushPrompt({ publicKey }: { publicKey: string }) {
   return (
     <section className="card mt-6 flex flex-wrap items-center gap-3 p-4">
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">Benachrichtigungen auf diesem Gerät aktivieren?</p>
+        <p className="font-semibold">{t("profile.push.promptTitle")}</p>
         <p className="text-sm text-mute">
-          Neue Termine, Erinnerungen und Vorschläge kommen dann direkt aufs Gerät. Im Profil
-          jederzeit änderbar.
+          {t("profile.push.promptText")}
         </p>
         {fehler && <p className="mt-1 text-sm text-red-300">{fehler}</p>}
       </div>
       <div className="flex gap-2">
         <button type="button" className="btn btn-primary btn-sm" onClick={aktivieren} disabled={laeuft}>
-          {laeuft ? "Aktiviere …" : "Aktivieren"}
+          {laeuft ? t("profile.push.activating") : t("profile.push.activate")}
         </button>
         <button type="button" className="btn btn-sm" onClick={neinDanke} disabled={laeuft}>
-          Nein, danke
+          {t("profile.push.decline")}
         </button>
       </div>
     </section>

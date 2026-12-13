@@ -16,6 +16,19 @@ import {
   removeMyDevice,
   sendTestPush,
 } from "@/lib/actions/push";
+import { useT } from "@/lib/i18n/client";
+
+/** Setzt `node` (fett) an die Stelle des Platzhalters `token` im übersetzten Satz. */
+function withBold(text: string, token: string, label: string) {
+  const [before, after] = text.split(token);
+  return (
+    <>
+      {before}
+      <span className="font-semibold text-ink">{label}</span>
+      {after}
+    </>
+  );
+}
 
 export type PushDevice = {
   id: number;
@@ -41,6 +54,7 @@ export function PushSettings({
   publicKey: string;
   devices: PushDevice[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [zustand, setZustand] = useState<Zustand>({ art: "laedt" });
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string } | null>(null);
@@ -82,7 +96,7 @@ export function PushSettings({
         setZustand({
           art: Notification.permission === "denied" ? "blockiert" : "aus",
         });
-        setMeldung({ ok: false, text: "Ohne Erlaubnis kann BandMate keine Push-Nachrichten schicken." });
+        setMeldung({ ok: false, text: t("profile.push.permissionDenied") });
         return;
       }
       const { sub, ersetzt } = ergebnis;
@@ -94,13 +108,13 @@ export function PushSettings({
       // Altes Abo (Schlüsselwechsel) auch am Server entfernen.
       if (ersetzt && ersetzt !== sub.endpoint) await removePushSubscription(ersetzt);
       setZustand({ art: "aktiv", endpoint: sub.endpoint });
-      setMeldung({ ok: true, text: "Push ist auf diesem Gerät aktiv." });
+      setMeldung({ ok: true, text: t("profile.push.enabled") });
       startTransition(() => router.refresh());
     } catch (err) {
       console.error("[push] Aktivieren fehlgeschlagen:", err);
       setMeldung({
         ok: false,
-        text: "Aktivieren hat nicht geklappt. Bitte später noch einmal versuchen.",
+        text: t("profile.push.enableFailed"),
       });
     } finally {
       setBeschaeftigt(false);
@@ -114,7 +128,7 @@ export function PushSettings({
       const endpoint = await unsubscribeHere();
       if (endpoint) await removePushSubscription(endpoint);
       setZustand({ art: "aus" });
-      setMeldung({ ok: true, text: "Push ist auf diesem Gerät ausgeschaltet." });
+      setMeldung({ ok: true, text: t("profile.push.disabled") });
       startTransition(() => router.refresh());
     } catch (err) {
       console.error("[push] Deaktivieren fehlgeschlagen:", err);
@@ -122,7 +136,7 @@ export function PushSettings({
       // Zustand neu ermitteln lassen und Bescheid geben.
       setMeldung({
         ok: false,
-        text: "Deaktivieren hat nicht ganz geklappt. Bitte Seite neu laden und unter „Meine Geräte“ prüfen.",
+        text: t("profile.push.disableFailed"),
       });
       startTransition(() => router.refresh());
     } finally {
@@ -140,12 +154,11 @@ export function PushSettings({
           ? {
               ok: true,
               text:
-                (r.delivered === 1
-                  ? "Test-Push verschickt."
-                  : `Test-Push an ${r.delivered} Geräte verschickt.`) +
+                t("profile.push.testSent", { count: r.delivered }) +
                 // Häufigste Ursache für „kommt nicht an": Fokus/Nicht stören
                 // unterdrückt Banner und Ton, obwohl die Nachricht zugestellt ist.
-                " Nichts angekommen? Prüfe „Nicht stören“ bzw. den Fokus und ob Mitteilungen für BandMate erlaubt sind.",
+                " " +
+                t("profile.push.testHint"),
             }
           : { ok: false, text: r.error }
       );
@@ -168,39 +181,35 @@ export function PushSettings({
 
   return (
     <section className="card p-5">
-      <h2 className="headline mb-1 text-lg">Push-Benachrichtigungen</h2>
+      <h2 className="headline mb-1 text-lg">{t("profile.push.title")}</h2>
       <p className="mb-4 text-sm text-mute">
-        Nachrichten direkt aufs Gerät, auch wenn der Mailversand mal hakt.
+        {t("profile.push.intro")}
       </p>
 
-      {zustand.art === "laedt" && <p className="text-sm text-faint">Prüfe dieses Gerät …</p>}
+      {zustand.art === "laedt" && <p className="text-sm text-faint">{t("profile.push.checking")}</p>}
 
       {zustand.art === "unsupported" && (
         <p className="text-sm text-mute">
-          Dieser Browser unterstützt keine Push-Benachrichtigungen.
+          {t("profile.push.unsupported")}
         </p>
       )}
 
       {zustand.art === "ios-install" && (
         <div className="space-y-2 text-sm text-mute">
-          <p>Auf iPhone und iPad geht Push nur in der installierten App:</p>
+          <p>{t("profile.push.iosIntro")}</p>
           <ol className="list-decimal space-y-1 pl-5">
+            <li>{withBold(t("profile.push.iosStep1"), "{share}", t("profile.push.iosShare"))}</li>
             <li>
-              In Safari auf <span className="font-semibold text-ink">Teilen</span> tippen
+              {withBold(t("profile.push.iosStep2"), "{homescreen}", t("profile.push.iosHomescreen"))}
             </li>
-            <li>
-              <span className="font-semibold text-ink">Zum Home-Bildschirm</span> wählen
-            </li>
-            <li>BandMate vom Home-Bildschirm öffnen und hier aktivieren</li>
+            <li>{t("profile.push.iosStep3")}</li>
           </ol>
         </div>
       )}
 
       {zustand.art === "blockiert" && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
-          Benachrichtigungen sind für BandMate blockiert. Erlaube sie in den Einstellungen
-          deines Geräts bzw. Browsers (Website-Einstellungen → Benachrichtigungen) und lade
-          die Seite danach neu.
+          {t("profile.push.blocked")}
         </p>
       )}
 
@@ -211,18 +220,19 @@ export function PushSettings({
           onClick={aktivieren}
           disabled={gesperrt}
         >
-          {beschaeftigt ? "Aktiviere …" : "Auf diesem Gerät aktivieren"}
+          {beschaeftigt ? t("profile.push.activating") : t("profile.push.activateHere")}
         </button>
       )}
 
       {zustand.art === "aktiv" && (
         <div className="space-y-3">
           <p className="text-sm">
-            <span className="badge mr-2">Aktiv</span>auf diesem Gerät
+            <span className="badge mr-2">{t("profile.push.activeBadge")}</span>
+            {t("profile.push.activeHere")}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-sm" onClick={testen} disabled={gesperrt}>
-              Test-Push senden
+              {t("profile.push.test")}
             </button>
             <button
               type="button"
@@ -230,7 +240,7 @@ export function PushSettings({
               onClick={deaktivieren}
               disabled={gesperrt}
             >
-              Deaktivieren
+              {t("profile.push.deactivate")}
             </button>
           </div>
         </div>
@@ -251,7 +261,7 @@ export function PushSettings({
 
       {devices.length > 0 && (
         <div className="mt-5 border-t border-line-soft pt-4">
-          <h3 className="label">Meine Geräte</h3>
+          <h3 className="label">{t("profile.push.devices")}</h3>
           <ul className="space-y-2">
             {devices.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-3 text-sm">
@@ -259,12 +269,13 @@ export function PushSettings({
                   <p className="truncate font-medium">
                     {d.label}
                     {d.endpoint === hier && (
-                      <span className="ml-2 text-xs text-accent-hi">dieses Gerät</span>
+                      <span className="ml-2 text-xs text-accent-hi">{t("profile.push.thisDevice")}</span>
                     )}
                   </p>
                   <p className="text-xs text-faint">
-                    aktiviert {d.aktiviert} ·{" "}
-                    {d.zugestellt ? `zuletzt zugestellt ${d.zugestellt}` : "noch nichts zugestellt"}
+                    {d.zugestellt
+                      ? t("profile.push.deviceLine", { date: d.aktiviert, delivered: d.zugestellt })
+                      : t("profile.push.deviceLineNever", { date: d.aktiviert })}
                   </p>
                 </div>
                 <button
@@ -273,7 +284,7 @@ export function PushSettings({
                   onClick={() => entfernen(d.id)}
                   disabled={gesperrt}
                 >
-                  Entfernen
+                  {t("common.remove")}
                 </button>
               </li>
             ))}

@@ -11,8 +11,11 @@ import {
   AddMemberByEmailForm,
   ToggleBandButton,
 } from "@/components/superadmin-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Band" };
+export async function generateMetadata() {
+  return { title: (await getT())("superadmin.band.metaTitle") };
+}
 
 export default async function VerwaltungBandDetailPage({
   params,
@@ -20,6 +23,7 @@ export default async function VerwaltungBandDetailPage({
   params: Promise<{ id: string }>;
 }) {
   await requireSuperAdmin();
+  const t = await getT();
   const { id } = await params;
   const bandId = Number(id);
 
@@ -44,26 +48,26 @@ export default async function VerwaltungBandDetailPage({
     <div className="space-y-8">
       <div>
         <Link href="/verwaltung" className="text-sm text-mute hover:text-ink">
-          ← Alle Bands
+          {t("superadmin.band.back")}
         </Link>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <h1 className="headline text-3xl">
             {band.name}
-            {!band.active && <span className="badge ml-2 border-line text-faint">deaktiviert</span>}
+            {!band.active && <span className="badge ml-2 border-line text-faint">{t("superadmin.disabled")}</span>}
           </h1>
           <ToggleBandButton bandId={band.id} active={band.active} />
         </div>
       </div>
 
       <section className="card max-w-2xl p-5">
-        <h2 className="headline mb-4 text-lg">Band umbenennen</h2>
+        <h2 className="headline mb-4 text-lg">{t("superadmin.band.renameTitle")}</h2>
         <RenameBandForm bandId={band.id} name={band.name} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="headline text-lg">Mitglieder ({members.filter((m) => m.active).length} aktiv)</h2>
+        <h2 className="headline text-lg">{t("superadmin.band.members", { count: members.filter((m) => m.active).length })}</h2>
         {members.length === 0 ? (
-          <p className="text-sm text-faint">Noch keine Mitglieder.</p>
+          <p className="text-sm text-faint">{t("superadmin.band.noMembers")}</p>
         ) : (
           members.map((m) => (
             <div key={m.id} className={`card flex flex-wrap items-center gap-3 p-4 ${m.active ? "" : "opacity-50"}`}>
@@ -72,8 +76,8 @@ export default async function VerwaltungBandDetailPage({
                   <Link href={`/verwaltung/nutzer/${m.id}`} className="hover:text-accent-hi hover:underline">
                     {m.name}
                   </Link>
-                  {!m.globalActive && <span className="badge ml-2 border-line text-faint">gesperrt</span>}
-                  {!m.active && <span className="badge ml-2 border-line text-faint">ausgetreten</span>}
+                  {!m.globalActive && <span className="badge ml-2 border-line text-faint">{t("superadmin.blocked")}</span>}
+                  {!m.active && <span className="badge ml-2 border-line text-faint">{t("superadmin.left")}</span>}
                 </p>
                 <p className="truncate text-sm text-mute">{m.email}</p>
               </div>
@@ -85,10 +89,9 @@ export default async function VerwaltungBandDetailPage({
       </section>
 
       <section className="card max-w-2xl p-5">
-        <h2 className="headline mb-1 text-lg">Mitglied aufnehmen</h2>
+        <h2 className="headline mb-1 text-lg">{t("superadmin.band.addTitle")}</h2>
         <p className="mb-4 text-sm text-mute">
-          Bekannte E-Mail → sofort Mitglied. Unbekannte E-Mail → Einladungslink (die Person
-          setzt Name und Passwort selbst).
+          {t("superadmin.band.addText")}
         </p>
         <AddMemberByEmailForm bandId={band.id} />
       </section>

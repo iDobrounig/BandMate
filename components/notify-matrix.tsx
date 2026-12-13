@@ -85,17 +85,15 @@ export function NotifyMatrix({
             className="mt-0.5 size-4 accent-(--color-accent)"
           />
           <span>
-            <span className="font-semibold">Wochen-Digest am Sonntag</span>
+            <span className="font-semibold">{t("profile.notify.digestTitle")}</span>
             <span className="block text-xs text-faint">
-              Was ansteht, worüber du noch nicht abgestimmt hast — und alles,
-              was oben auf „Gesammelt" steht.
+              {t("profile.notify.digestHint")}
             </span>
           </span>
         </label>
         {zeigeDigestHinweis && !digestEnabled && (
           <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-            Du hast etwas auf „Gesammelt" gestellt, aber den Wochen-Digest
-            abgeschaltet — diese Benachrichtigungen erreichen dich dann gar nicht.
+            {t("profile.notify.digestWarning")}
           </p>
         )}
       </div>
@@ -120,10 +118,9 @@ function ChannelChoice({
   const [gewaehlt, setGewaehlt] = useState(channel);
   return (
     <div className="border-t border-line-soft pt-4">
-      <p className="text-sm font-semibold">Wie sollen Benachrichtigungen kommen?</p>
+      <p className="text-sm font-semibold">{t("profile.notify.channelTitle")}</p>
       <p className="mb-2 text-xs text-faint">
-        Push kommt auf jedes Gerät, auf dem du es aktiviert hast. Der Wochen-Digest kommt
-        immer per Mail.
+        {t("profile.notify.channelHint")}
       </p>
       <div className="flex flex-wrap gap-2">
         {NOTIFY_CHANNEL_ORDER.map((c) => {
@@ -152,7 +149,7 @@ function ChannelChoice({
       <p className="mt-2 text-xs text-faint">{t(`status.notifyChannel.${gewaehlt}.hint`)}</p>
       {gewaehlt === "push" && deviceCount === 0 && (
         <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-          Auf keinem Gerät ist Push aktiv — du bekommst bis dahin weiter Mails.
+          {t("profile.notify.noDevice")}
         </p>
       )}
     </div>

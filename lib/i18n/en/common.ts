@@ -5,4 +5,7 @@ export const common: Dictionary["common"] = {
   cancel: "Cancel",
   saving: "Saving …",
   saved: "saved",
+  name: "Name",
+  edit: "Edit",
+  remove: "Remove",
 };

@@ -12,7 +12,9 @@ import { PushSettings } from "@/components/push/push-settings";
 import { getT } from "@/lib/i18n/server";
 import { instrumentSuggestions } from "@/lib/instruments";
 
-export const metadata = { title: "Profil" };
+export async function generateMetadata() {
+  return { title: (await getT())("profile.metaTitle") };
+}
 
 export default async function ProfilPage() {
   const t = await getT();
@@ -30,10 +32,11 @@ export default async function ProfilPage() {
 
   return (
     <div>
-      <h1 className="headline text-3xl">Mein Profil</h1>
+      <h1 className="headline text-3xl">{t("profile.title")}</h1>
       <p className="mt-1 text-sm text-mute">
-        Angemeldet als {user.email}
-        {role === "band_admin" ? " · Band-Admin" : ""}
+        {t(role === "band_admin" ? "profile.signedInAsAdmin" : "profile.signedInAs", {
+          email: user.email,
+        })}
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -60,16 +63,16 @@ export default async function ProfilPage() {
             />
           )}
           <section className="card p-5">
-            <h2 className="headline mb-4 text-lg">Passwort</h2>
+            <h2 className="headline mb-4 text-lg">{t("auth.password")}</h2>
             <PasswordForm />
           </section>
         </div>
 
         <div className="min-w-0 space-y-6">
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Meine Beteiligungen</h2>
+            <h2 className="headline mb-3 text-lg">{t("profile.contributions.title")}</h2>
             {contributions.length === 0 ? (
-              <p className="text-sm text-faint">Noch keine Beteiligungen eingetragen.</p>
+              <p className="text-sm text-faint">{t("profile.contributions.none")}</p>
             ) : (
               <>
                 <ul className="space-y-2">
@@ -90,7 +93,7 @@ export default async function ProfilPage() {
                 </ul>
                 <div className="mono-display mt-4 border-t border-line-soft pt-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-faint">SUMME</span>
+                    <span className="text-faint">{t("profile.contributions.sum")}</span>
                     <span>{formatFee(contributionTotal, t.locale)}</span>
                   </div>
                 </div>
@@ -99,15 +102,15 @@ export default async function ProfilPage() {
           </section>
 
           <section className="card p-5">
-            <h2 className="headline mb-3 text-lg">Über dich</h2>
+            <h2 className="headline mb-3 text-lg">{t("profile.about.title")}</h2>
             <div className="mono-display space-y-2 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-faint">MITGLIED SEIT</span>
+                <span className="text-faint">{t("profile.about.memberSince")}</span>
                 <span>{formatDate(user.createdAt, t.locale)}</span>
               </div>
               {ownAttendance && (
                 <div className="flex items-center justify-between">
-                  <span className="text-faint">ANWESENHEIT PROBEN</span>
+                  <span className="text-faint">{t("profile.about.attendance")}</span>
                   <span>
                     {ownAttendance.percentage == null ? "–" : `${ownAttendance.percentage}%`}
                     {ownAttendance.yes + ownAttendance.no + ownAttendance.maybe > 0 && (

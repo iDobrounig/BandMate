@@ -11,6 +11,7 @@ import {
 } from "@/lib/push-subscriptions";
 import { isPushConfigured, sendToUser } from "@/lib/push";
 import { isLimited, record } from "@/lib/rate-limit";
+import { getT } from "@/lib/i18n/server";
 
 /**
  * Web Push: Geräte an- und abmelden, Test-Push.
@@ -22,20 +23,20 @@ import { isLimited, record } from "@/lib/rate-limit";
 export type PushActionResult = { ok: true } | { ok: false; error: string };
 
 export async function savePushSubscription(raw: unknown): Promise<PushActionResult> {
+  const t = await getT();
   const user = await requireUser();
   if (!isPushConfigured()) {
-    return { ok: false, error: "Push ist auf dem Server nicht eingerichtet." };
+    return { ok: false, error: t("profile.push.errors.notConfigured") };
   }
   const sub = parseSubscription(raw);
   if (!sub) {
-    return { ok: false, error: "Die Push-Anmeldung dieses Geräts ist ungültig." };
+    return { ok: false, error: t("profile.push.errors.invalidSubscription") };
   }
   const ua = (await headers()).get("user-agent");
   if (!(await saveSubscription(user.id, sub, deviceLabel(ua)))) {
     return {
       ok: false,
-      error:
-        "Dieses Gerät ist noch für eine andere Person angemeldet. Bitte Push deaktivieren und erneut aktivieren.",
+      error: t("profile.push.errors.otherPerson"),
     };
   }
   revalidatePath("/", "layout");
@@ -64,13 +65,14 @@ const TEST_FENSTER_MS = 60_000;
 export async function sendTestPush(): Promise<
   { ok: true; delivered: number } | { ok: false; error: string }
 > {
+  const t = await getT();
   const user = await requireUser();
   if (!isPushConfigured()) {
-    return { ok: false, error: "Push ist auf dem Server nicht eingerichtet." };
+    return { ok: false, error: t("profile.push.errors.notConfigured") };
   }
   const key = `push-test:${user.id}`;
   if (isLimited(key, TEST_LIMIT)) {
-    return { ok: false, error: "Zu viele Test-Pushes. Bitte in einer Minute erneut versuchen." };
+    return { ok: false, error: t("profile.push.errors.tooManyTests") };
   }
   record(key, TEST_FENSTER_MS);
 
@@ -86,12 +88,12 @@ export async function sendTestPush(): Promise<
   );
   revalidatePath("/", "layout");
   if (r.delivered > 0) return { ok: true, delivered: r.delivered };
-  if (r.failed > 0) return { ok: false, error: `Zustellung fehlgeschlagen: ${r.lastError}` };
+  if (r.failed > 0) return { ok: false, error: t("profile.push.errors.deliveryFailed", { error: String(r.lastError) }) };
   if (r.removed > 0) {
     return {
       ok: false,
-      error: "Das Gerät war beim Push-Dienst abgelaufen und wurde entfernt. Bitte neu aktivieren.",
+      error: t("profile.push.errors.expired"),
     };
   }
-  return { ok: false, error: "Auf keinem Gerät ist Push aktiv." };
+  return { ok: false, error: t("profile.push.errors.noDevice") };
 }

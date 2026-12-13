@@ -29,7 +29,7 @@ export async function createInvite(
   const role: BandRole = formData.get("role") === "admin" ? "band_admin" : "member";
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.inviteEmail") };
 
-  const res = await makeInvite(bandId, email, role, user.id);
+  const res = await makeInvite(bandId, email, role, user.id, t);
   if ("error" in res) return { error: res.error };
 
   revalidatePath("/mitglieder");

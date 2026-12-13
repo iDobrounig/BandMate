@@ -4,11 +4,15 @@ import { requireSuperAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users, bands, bandMembers } from "@/lib/db/schema";
 import { ToggleUserButton, CreateUserGlobalForm } from "@/components/superadmin-forms";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = { title: "Nutzer" };
+export async function generateMetadata() {
+  return { title: (await getT())("superadmin.users.metaTitle") };
+}
 
 export default async function VerwaltungNutzerPage() {
   const admin = await requireSuperAdmin();
+  const t = await getT();
 
   const [alleUsers, mitgliedschaften, alleBands] = await Promise.all([
     db
@@ -43,14 +47,14 @@ export default async function VerwaltungNutzerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="headline text-3xl">Nutzer</h1>
+        <h1 className="headline text-3xl">{t("superadmin.users.title")}</h1>
         <p className="mt-1 text-sm text-mute">
-          Alle Konten und ihre Bandzugehörigkeiten. Sperren wirkt global (über alle Bands).
+          {t("superadmin.users.intro")}
         </p>
       </div>
 
       <section className="card max-w-2xl p-5">
-        <h2 className="headline mb-4 text-lg">Neuer Nutzer</h2>
+        <h2 className="headline mb-4 text-lg">{t("superadmin.users.newTitle")}</h2>
         <CreateUserGlobalForm bands={alleBands} />
       </section>
 
@@ -65,20 +69,20 @@ export default async function VerwaltungNutzerPage() {
                     {u.name}
                   </Link>
                   {u.isSuperAdmin && (
-                    <span className="badge ml-2 border-accent/40 bg-accent/10 text-accent-hi">Super-Admin</span>
+                    <span className="badge ml-2 border-accent/40 bg-accent/10 text-accent-hi">{t("superadmin.superAdmin")}</span>
                   )}
-                  {!u.active && <span className="badge ml-2 border-line text-faint">gesperrt</span>}
+                  {!u.active && <span className="badge ml-2 border-line text-faint">{t("superadmin.blocked")}</span>}
                 </p>
                 <p className="truncate text-sm text-mute">{u.email}</p>
                 <p className="mt-1 text-xs text-faint">
                   {memberships.length === 0
                     ? u.isSuperAdmin
-                      ? "— keine Band (reine Verwaltung)"
-                      : "— in keiner Band"
+                      ? t("superadmin.users.noBandAdmin")
+                      : t("superadmin.users.noBand")
                     : memberships
                         .map(
                           (m) =>
-                            `${m.bandName}${m.role === "band_admin" ? " (Admin)" : ""}${m.active ? "" : " – ausgetreten"}`
+                            `${m.bandName}${m.role === "band_admin" ? t("superadmin.users.adminSuffix") : ""}${m.active ? "" : t("superadmin.users.leftSuffix")}`
                         )
                         .join(" · ")}
                 </p>

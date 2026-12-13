@@ -8,23 +8,27 @@ import {
   type BandMemberAdminRow,
 } from "@/lib/queries";
 import { ATTENDANCE_STATUS } from "@/lib/constants";
+import { getT } from "@/lib/i18n/server";
+import type { T } from "@/lib/i18n/translate";
 
-export const metadata = { title: "Mitglieder" };
+export async function generateMetadata() {
+  return { title: (await getT())("members.title") };
+}
 
-function AttendanceStatsCard({ stats }: { stats: AttendanceStats[] }) {
+function AttendanceStatsCard({ stats, t }: { stats: AttendanceStats[]; t: T }) {
   return (
     <section className="card p-5 lg:sticky lg:top-8">
-      <h2 className="headline text-lg">Anwesenheits-Statistik</h2>
-      <p className="mt-1 text-sm text-mute">Nur vergangene Proben, ohne Gigs.</p>
+      <h2 className="headline text-lg">{t("members.stats.title")}</h2>
+      <p className="mt-1 text-sm text-mute">{t("members.stats.hint")}</p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line-soft text-left text-xs text-faint uppercase">
-              <th className="py-2 pr-3 font-semibold">Mitglied</th>
+              <th className="py-2 pr-3 font-semibold">{t("members.stats.member")}</th>
               <th className="px-3 py-2 text-right font-semibold">{ATTENDANCE_STATUS.yes.symbol}</th>
               <th className="px-3 py-2 text-right font-semibold">{ATTENDANCE_STATUS.no.symbol}</th>
               <th className="px-3 py-2 text-right font-semibold">{ATTENDANCE_STATUS.maybe.symbol}</th>
-              <th className="py-2 pl-3 text-right font-semibold">Quote</th>
+              <th className="py-2 pl-3 text-right font-semibold">{t("members.stats.quote")}</th>
             </tr>
           </thead>
           <tbody>
@@ -53,6 +57,7 @@ function AttendanceStatsCard({ stats }: { stats: AttendanceStats[] }) {
 }
 
 export default async function MitgliederPage() {
+  const t = await getT();
   const { bandId, role } = await requireBandContext();
   const isAdmin = role === "band_admin";
   const stats = await fetchAttendanceStats(bandId);
@@ -65,16 +70,14 @@ export default async function MitgliederPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="headline text-3xl">Mitglieder</h1>
+          <h1 className="headline text-3xl">{t("members.title")}</h1>
           <p className="mt-1 text-sm text-mute">
-            {isAdmin
-              ? "Mitglieder anlegen, Rollen verwalten und Passwörter setzen."
-              : "Wer spielt was — und wie erreicht man wen."}
+            {isAdmin ? t("members.introAdmin") : t("members.introMember")}
           </p>
         </div>
         {isAdmin && (
           <Link href="/mitglieder/neu" className="btn btn-primary">
-            + Mitglied anlegen
+            {t("members.create")}
           </Link>
         )}
       </div>
@@ -94,18 +97,18 @@ export default async function MitgliederPage() {
                       {member.name}
                       {isMemberAdmin && (
                         <span className="badge ml-2 border-accent/40 bg-accent/10 text-accent-hi">
-                          Band-Admin
+                          {t("members.roles.bandAdmin")}
                         </span>
                       )}
                       {inactive && (
-                        <span className="badge ml-2 border-line text-faint">ausgetreten</span>
+                        <span className="badge ml-2 border-line text-faint">{t("members.badge.left")}</span>
                       )}
                       {pushDevices > 0 && (
                         <span
                           className="badge ml-2 border-line text-mute"
-                          title="Web Push ist auf so vielen Geräten aktiv"
+                          title={t("members.badge.pushTitle")}
                         >
-                          Push · {pushDevices} {pushDevices === 1 ? "Gerät" : "Geräte"}
+                          {t("members.badge.push", { count: pushDevices })}
                         </span>
                       )}
                     </p>
@@ -124,7 +127,7 @@ export default async function MitgliederPage() {
                       href={`/mitglieder/${member.id}/bearbeiten`}
                       className="btn btn-sm w-full sm:w-auto"
                     >
-                      Bearbeiten
+                      {t("common.edit")}
                     </Link>
                   )}
                 </div>
@@ -134,7 +137,7 @@ export default async function MitgliederPage() {
         </section>
 
         <div className="min-w-0">
-          <AttendanceStatsCard stats={stats} />
+          <AttendanceStatsCard stats={stats} t={t} />
         </div>
       </div>
     </div>

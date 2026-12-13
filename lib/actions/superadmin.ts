@@ -12,6 +12,7 @@ import { getSession } from "@/lib/session";
 import { makeInvite } from "@/lib/invites";
 import { readLocaleForm } from "@/lib/i18n/config";
 import type { FormState } from "@/lib/actions/auth";
+import { getT } from "@/lib/i18n/server";
 
 const asRole = (v: FormDataEntryValue | null): BandRole =>
   v === "admin" || v === "band_admin" ? "band_admin" : "member";
@@ -25,21 +26,22 @@ export async function createBand(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireSuperAdmin();
   const bandName = String(formData.get("bandName") ?? "").trim();
   const adminName = String(formData.get("adminName") ?? "").trim();
   const adminEmail = String(formData.get("adminEmail") ?? "").trim().toLowerCase();
   const adminPassword = String(formData.get("adminPassword") ?? "");
 
-  if (!bandName) return { error: "Die Band braucht einen Namen." };
-  if (!adminName || !adminEmail) return { error: "Name und E-Mail des Band-Admins sind Pflicht." };
-  if (!/^\S+@\S+\.\S+$/.test(adminEmail)) return { error: "Ungültige E-Mail-Adresse." };
-  if (adminPassword.length < 8) return { error: "Das Startpasswort braucht mindestens 8 Zeichen." };
+  if (!bandName) return { error: t("superadmin.errors.bandNameRequired") };
+  if (!adminName || !adminEmail) return { error: t("superadmin.errors.adminRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(adminEmail)) return { error: t("auth.errors.invalidEmail") };
+  if (adminPassword.length < 8) return { error: t("members.errors.startPasswordShort") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, adminEmail) });
   if (existing) {
     return {
-      error: "Für diese E-Mail gibt es schon ein Konto — leg die Band an und lade die Person per Link ein.",
+      error: t("superadmin.errors.accountExists"),
     };
   }
 
@@ -58,7 +60,7 @@ export async function createBand(
     .values({ bandId: band.id, userId: admin.id, role: "band_admin" });
 
   revalidatePath("/verwaltung");
-  return { success: `Band „${bandName}" mit Admin ${adminName} angelegt.` };
+  return { success: t("superadmin.success.bandCreated", { band: bandName, admin: adminName }) };
 }
 
 /** Band aktiv/inaktiv schalten (inaktive Bands verschwinden für ihre Mitglieder). */
@@ -89,41 +91,43 @@ export async function updateOwnAccount(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const admin = await requireSuperAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (existing && existing.id !== admin.id) {
-    return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
+    return { error: t("auth.errors.emailTaken") };
   }
   await db.update(users).set({ name, email, locale: readLocaleForm(formData) })
     .where(eq(users.id, admin.id));
   revalidatePath("/", "layout");
-  return { success: "Konto gespeichert." };
+  return { success: t("superadmin.success.accountSaved") };
 }
 
 export async function changeOwnPassword(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const admin = await requireSuperAdmin();
   const current = String(formData.get("current") ?? "");
   const next = String(formData.get("next") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
   const check = verifyCurrentPassword(admin, current);
   if (check === "gesperrt") {
-    return { error: "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen." };
+    return { error: t("auth.errors.tooManyAttempts") };
   }
-  if (check === "falsch") return { error: "Das aktuelle Passwort ist falsch." };
-  if (next.length < 8) return { error: "Das neue Passwort braucht mindestens 8 Zeichen." };
-  if (next !== repeat) return { error: "Die Wiederholung stimmt nicht überein." };
+  if (check === "falsch") return { error: t("auth.errors.currentWrong") };
+  if (next.length < 8) return { error: t("auth.errors.passwordTooShort") };
+  if (next !== repeat) return { error: t("auth.errors.mismatch") };
   const session = await getSession();
   session.sessionVersion = await setPassword(admin.id, next);
   await session.save();
-  return { success: "Passwort geändert. Andere Geräte wurden abgemeldet." };
+  return { success: t("auth.success.passwordChanged") };
 }
 
 // ---- Band bearbeiten ------------------------------------------------------
@@ -132,15 +136,16 @@ export async function renameBand(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireSuperAdmin();
   const bandId = Number(formData.get("bandId"));
   const name = String(formData.get("name") ?? "").trim();
-  if (!name) return { error: "Die Band braucht einen Namen." };
+  if (!name) return { error: t("superadmin.errors.bandNameRequired") };
   const band = await db.query.bands.findFirst({ where: eq(bands.id, bandId) });
-  if (!band) return { error: "Band nicht gefunden." };
+  if (!band) return { error: t("superadmin.errors.bandNotFound") };
   await db.update(bands).set({ name }).where(eq(bands.id, bandId));
   revalidatePath("/verwaltung", "layout");
-  return { success: "Bandname gespeichert." };
+  return { success: t("superadmin.success.bandRenamed") };
 }
 
 // ---- Mitgliedschaften (bandId + userId explizit) --------------------------
@@ -195,23 +200,24 @@ export async function saAddMemberByEmail(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   const admin = await requireSuperAdmin();
   const bandId = Number(formData.get("bandId"));
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = asRole(formData.get("role"));
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Bitte eine gültige E-Mail angeben." };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("superadmin.errors.inviteEmail") };
   const band = await db.query.bands.findFirst({ where: eq(bands.id, bandId) });
-  if (!band) return { error: "Band nicht gefunden." };
+  if (!band) return { error: t("superadmin.errors.bandNotFound") };
 
   const user = await db.query.users.findFirst({ where: eq(users.email, email) });
   if (user) {
-    if (user.isSuperAdmin) return { error: "Super-Admin-Konten sind keine Bandmitglieder." };
+    if (user.isSuperAdmin) return { error: t("superadmin.errors.superAdminNoMember") };
     await saAddMembership(bandId, user.id, role);
-    return { success: `${user.name} wurde aufgenommen.` };
+    return { success: t("superadmin.success.memberAdded", { name: user.name }) };
   }
-  const res = await makeInvite(bandId, email, role, admin.id);
+  const res = await makeInvite(bandId, email, role, admin.id, t);
   if ("error" in res) return { error: res.error };
-  return { success: `Konto unbekannt — Einladungslink (7 Tage): ${res.url}` };
+  return { success: t("superadmin.success.inviteCreated", { url: res.url }) };
 }
 
 // ---- Globale Nutzer-Verwaltung -------------------------------------------
@@ -220,18 +226,19 @@ export async function createUserGlobal(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireSuperAdmin();
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const bandIdRaw = String(formData.get("bandId") ?? "").trim();
   const role = asRole(formData.get("role"));
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
-  if (password.length < 8) return { error: "Das Startpasswort braucht mindestens 8 Zeichen." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
+  if (password.length < 8) return { error: t("members.errors.startPasswordShort") };
 
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (existing) return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
+  if (existing) return { error: t("auth.errors.emailTaken") };
 
   const [neu] = await db
     .insert(users)
@@ -245,35 +252,37 @@ export async function createUserGlobal(
   }
 
   revalidatePath("/verwaltung/nutzer");
-  return { success: `${name} wurde angelegt.` };
+  return { success: t("members.success.created", { name }) };
 }
 
 export async function updateUserGlobal(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireSuperAdmin();
   const userId = Number(formData.get("userId"));
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!name || !email) return { error: "Name und E-Mail sind Pflichtfelder." };
-  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Ungültige E-Mail-Adresse." };
+  if (!name || !email) return { error: t("auth.errors.nameEmailRequired") };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: t("auth.errors.invalidEmail") };
   const existing = await db.query.users.findFirst({ where: eq(users.email, email) });
-  if (existing && existing.id !== userId) return { error: "Diese E-Mail-Adresse ist bereits vergeben." };
+  if (existing && existing.id !== userId) return { error: t("auth.errors.emailTaken") };
   await db.update(users).set({ name, email }).where(eq(users.id, userId));
   revalidatePath("/verwaltung", "layout");
-  return { success: "Konto gespeichert." };
+  return { success: t("superadmin.success.accountSaved") };
 }
 
 export async function setUserGlobalPassword(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
+  const t = await getT();
   await requireSuperAdmin();
   const userId = Number(formData.get("userId"));
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) return { error: "Das Passwort braucht mindestens 8 Zeichen." };
+  if (password.length < 8) return { error: t("members.errors.passwordShort") };
   await setPassword(userId, password);
   revalidatePath("/verwaltung/nutzer");
-  return { success: "Passwort neu gesetzt." };
+  return { success: t("members.success.passwordSet") };
 }
