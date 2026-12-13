@@ -3,14 +3,14 @@
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { users, type BandRole } from "@/lib/db/schema";
 import { requireBandAdmin, requireUser } from "@/lib/auth";
 import { consumeInvite, fetchValidInvite, joinBand, makeInvite } from "@/lib/invites";
 import { getSession } from "@/lib/session";
-import { localeForNewAccount } from "@/lib/i18n/config";
-import { getLocale } from "@/lib/i18n/server";
+import { localeForNewAccount, pickLocale } from "@/lib/i18n/config";
 import type { FormState } from "@/lib/actions/auth";
 
 /**
@@ -85,7 +85,7 @@ export async function acceptInviteNew(
       name,
       email: valid.invite.email,
       passwordHash: bcrypt.hashSync(password, 10),
-      locale: localeForNewAccount(await getLocale()),
+      locale: localeForNewAccount(pickLocale((await headers()).get("accept-language"))),
     })
     .returning({ id: users.id });
   await joinBand(neu.id, valid.invite.bandId, valid.invite.role);

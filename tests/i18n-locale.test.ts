@@ -1,9 +1,18 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { localeForNewAccount, readLocaleForm } from "@/lib/i18n/config";
-import { anlegen, leeren } from "./helpers/fixtures";
+import { updateProfile } from "@/lib/actions/auth";
+import { anlegen } from "./helpers/fixtures";
+
+// updateProfile braucht Session/Cache — nur die Auflösung des Nutzers wird ersetzt.
+const ctx = vi.hoisted(() => ({ current: null as unknown }));
+vi.mock("@/lib/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth")>()),
+  requireBandContext: vi.fn(async () => ctx.current),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const origEnv = process.env.DEFAULT_LOCALE;
 afterEach(() => {
@@ -40,11 +49,11 @@ describe("readLocaleForm", () => {
 });
 
 describe("users.locale", () => {
+  let f: Awaited<ReturnType<typeof anlegen>>;
   beforeEach(async () => {
-    await leeren();
+    f = await anlegen();
   });
   it("Fixture-User haben locale null; Wert lässt sich setzen und lesen", async () => {
-    const f = await anlegen();
     const all = await db.select().from(users);
     expect(all.length).toBeGreaterThan(0);
     for (const u of all) expect(u.locale).toBeNull();
@@ -52,6 +61,25 @@ describe("users.locale", () => {
     await db.update(users).set({ locale: "en" }).where(eq(users.id, id));
     const [u] = await db.select().from(users).where(eq(users.id, id));
     expect(u.locale).toBe("en");
-    void f;
+  });
+
+  it("updateProfile speichert die gewählte Sprache und setzt auf Standard zurück", async () => {
+    const [user] = await db.select().from(users).where(eq(users.email, "anna@test.at"));
+    ctx.current = { user, bandId: f.band.id };
+    const submit = (locale: string) => {
+      const fd = new FormData();
+      fd.set("name", user.name);
+      fd.set("email", user.email);
+      fd.set("locale", locale);
+      return updateProfile({}, fd);
+    };
+    const read = async () =>
+      (await db.select().from(users).where(eq(users.id, user.id)))[0].locale;
+    expect((await submit("en")).error).toBeUndefined();
+    expect(await read()).toBe("en");
+    await submit("");
+    expect(await read()).toBeNull();
+    await submit("fr");
+    expect(await read()).toBeNull();
   });
 });
