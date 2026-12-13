@@ -9,10 +9,12 @@ import { ATTENDANCE_STATUS } from "@/lib/constants";
 import { ProfileForm, PasswordForm } from "@/components/profile-forms";
 import { getDefaultLocale } from "@/lib/i18n/config";
 import { PushSettings } from "@/components/push/push-settings";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Profil" };
 
 export default async function ProfilPage() {
+  const t = await getT();
   const { user, bandId, role, instrument } = await requireBandContext();
   const pushAvailable = isPushConfigured();
   const publicKey = vapidPublicKey();
@@ -50,8 +52,8 @@ export default async function ProfilPage() {
                 id: d.id,
                 label: d.label,
                 endpoint: d.endpoint,
-                aktiviert: formatDate(d.createdAt),
-                zugestellt: d.lastSuccessAt ? formatDateTime(d.lastSuccessAt) : null,
+                aktiviert: formatDate(d.createdAt, t.locale),
+                zugestellt: d.lastSuccessAt ? formatDateTime(d.lastSuccessAt, t.locale) : null,
               }))}
             />
           )}
@@ -78,7 +80,7 @@ export default async function ProfilPage() {
                         >
                           {c.equipmentName}
                         </Link>
-                        <span className="mono-display shrink-0">{formatFee(c.amount)}</span>
+                        <span className="mono-display shrink-0">{formatFee(c.amount, t.locale)}</span>
                       </div>
                       {c.note && <p className="text-xs text-faint">{c.note}</p>}
                     </li>
@@ -87,7 +89,7 @@ export default async function ProfilPage() {
                 <div className="mono-display mt-4 border-t border-line-soft pt-3 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-faint">SUMME</span>
-                    <span>{formatFee(contributionTotal)}</span>
+                    <span>{formatFee(contributionTotal, t.locale)}</span>
                   </div>
                 </div>
               </>
@@ -99,7 +101,7 @@ export default async function ProfilPage() {
             <div className="mono-display space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-faint">MITGLIED SEIT</span>
-                <span>{formatDate(user.createdAt)}</span>
+                <span>{formatDate(user.createdAt, t.locale)}</span>
               </div>
               {ownAttendance && (
                 <div className="flex items-center justify-between">

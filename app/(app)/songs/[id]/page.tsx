@@ -16,6 +16,7 @@ import { Metronome } from "@/components/metronome";
 import { SongStatusActions, DeleteSongButton } from "@/components/song-actions";
 import { IconEdit, IconSheet, IconMic } from "@/components/icons";
 import type { PracticeState } from "@/lib/db/schema";
+import { getT } from "@/lib/i18n/server";
 
 export default async function SongDetailPage({
   params,
@@ -24,6 +25,7 @@ export default async function SongDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ upload_error?: string }>;
 }) {
+  const t = await getT();
   const { user, bandId, role } = await requireBandContext();
   const { id } = await params;
   const { upload_error } = await searchParams;
@@ -68,7 +70,7 @@ export default async function SongDetailPage({
               <h1 className="headline text-4xl">{song.title}</h1>
               <span className={`badge ${statusMeta.badge}`}>
                 <span className={`size-1.5 rounded-full ${statusMeta.dot}`} />
-                {statusMeta.label}
+                {t(`status.song.${song.status}`)}
               </span>
             </div>
             <p className="mt-1 text-mute">
@@ -228,7 +230,7 @@ export default async function SongDetailPage({
                     <p className="text-sm font-semibold text-accent-hi">{userName}</p>
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-faint">
-                        {formatDateTime(comment.createdAt)}
+                        {formatDateTime(comment.createdAt, t.locale)}
                       </span>
                       {(comment.userId === user.id || role === "band_admin") && (
                         <DeleteCommentButton commentId={comment.id} />
@@ -269,7 +271,7 @@ export default async function SongDetailPage({
                       )}
                     </span>
                     <span className="ml-auto shrink-0 text-xs text-mute">
-                      {meta.label}
+                      {t(`status.practice.${st}.label`)}
                     </span>
                   </li>
                 );
@@ -327,11 +329,11 @@ export default async function SongDetailPage({
             <div className="mono-display flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <span>
                 <span className="text-faint">ZULETZT GEPROBT </span>
-                {formatDate(usage.lastRehearsedAt)}
+                {formatDate(usage.lastRehearsedAt, t.locale)}
               </span>
               <span>
                 <span className="text-faint">ZULETZT GESPIELT </span>
-                {formatDate(usage.lastPlayedAt)}
+                {formatDate(usage.lastPlayedAt, t.locale)}
               </span>
             </div>
 
@@ -350,7 +352,7 @@ export default async function SongDetailPage({
                     >
                       <span className="min-w-0 truncate">{sl.name}</span>
                       <span className="mono-display shrink-0 text-xs text-faint">
-                        {formatDate(sl.eventDate)}
+                        {formatDate(sl.eventDate, t.locale)}
                       </span>
                     </Link>
                   </li>
@@ -374,11 +376,11 @@ export default async function SongDetailPage({
                       <span className="min-w-0 truncate">
                         {ev.title}
                         <span className="ml-1.5 text-xs text-faint">
-                          {EVENT_KIND[ev.kind].label}
+                          {t(`status.event.${ev.kind}`)}
                         </span>
                       </span>
                       <span className="mono-display shrink-0 text-xs text-faint">
-                        {formatDate(ev.date)}
+                        {formatDate(ev.date, t.locale)}
                       </span>
                     </Link>
                   </li>

@@ -1,4 +1,5 @@
 import { formatDateTime } from "@/lib/format";
+import type { Locale } from "@/lib/i18n/config";
 import type { ReminderStatus } from "@/lib/notifications";
 import { IconCalendar } from "@/components/icons";
 
@@ -8,12 +9,12 @@ import { IconCalendar } from "@/components/icons";
  * eine Zeile, die nur bei Problemen auftaucht, würde man beim Fehlen nicht
  * vermissen. Entwurf E3.
  */
-export function ReminderStatusLine({ status }: { status: ReminderStatus }) {
+export function ReminderStatusLine({ status, locale }: { status: ReminderStatus; locale: Locale }) {
   const { lastRunAt, sentCount, errorCount, stale } = status;
 
   const text = !lastRunAt
     ? "Noch kein Erinnerungs-Lauf verzeichnet — Cron-Job eingerichtet?"
-    : `Letzter Erinnerungs-Lauf: ${formatDateTime(lastRunAt)} · ` +
+    : `Letzter Erinnerungs-Lauf: ${formatDateTime(lastRunAt, locale)} · ` +
       `${sentCount} Mail${sentCount === 1 ? "" : "s"}` +
       (errorCount > 0 ? ` · ${errorCount} Fehler` : " · keine Fehler");
 

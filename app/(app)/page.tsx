@@ -13,8 +13,10 @@ import { ReminderStatusLine } from "@/components/reminder-status";
 import { TodoBlock } from "@/components/todo-block";
 import { PushPrompt } from "@/components/push/push-prompt";
 import { vapidPublicKey } from "@/lib/push";
+import { getT } from "@/lib/i18n/server";
 
 export default async function DashboardPage() {
+  const t = await getT();
   const { user, bandId, role } = await requireBandContext();
   const isAdmin = role === "band_admin";
 
@@ -87,10 +89,10 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {reminderStatus && <ReminderStatusLine status={reminderStatus} />}
+      {reminderStatus && <ReminderStatusLine status={reminderStatus} locale={t.locale} />}
       {pushKey && <PushPrompt publicKey={pushKey} />}
       {(todo.gesamt > 0 || programs.probe || programs.gig) && (
-        <TodoBlock todo={todo} programs={programs} />
+        <TodoBlock todo={todo} programs={programs} locale={t.locale} />
       )}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -220,7 +222,7 @@ export default async function DashboardPage() {
                         {setlist.name}
                       </span>
                       <span className="mono-display block text-xs text-mute">
-                        {setlist.eventDate ? formatDate(setlist.eventDate) : "ohne Datum"}
+                        {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
                       </span>
                     </span>
                     <span className="mono-display shrink-0 text-xs text-faint">
@@ -256,14 +258,14 @@ export default async function DashboardPage() {
                   >
                     <span
                       className={`size-2 shrink-0 rounded-full ${EVENT_KIND[event.kind].bar}`}
-                      title={EVENT_KIND[event.kind].label}
+                      title={t(`status.event.${event.kind}`)}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">
                         {event.title}
                       </span>
                       <span className="mono-display block text-xs text-mute">
-                        {formatDate(event.date)}
+                        {formatDate(event.date, t.locale)}
                         {event.startTime ? ` · ${event.startTime}` : ""}
                       </span>
                     </span>
@@ -304,7 +306,7 @@ export default async function DashboardPage() {
                       <span className="font-semibold group-hover:text-accent-hi">
                         {songTitle}
                       </span>{" "}
-                      · {formatDateTime(comment.createdAt)}
+                      · {formatDateTime(comment.createdAt, t.locale)}
                     </p>
                     <p className="mt-0.5 line-clamp-2 text-ink/90">
                       {comment.body}

@@ -7,12 +7,14 @@ import { formatDate, formatBytes, formatFee } from "@/lib/format";
 import { EquipmentUploadForm, DeleteEquipmentAttachmentButton } from "@/components/equipment-attachments";
 import { DeleteEquipmentButton } from "@/components/equipment-actions";
 import { IconEdit } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 export default async function EquipmentDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const { id } = await params;
   const data = await fetchEquipmentDetail(Number(id), bandId);
@@ -36,10 +38,10 @@ export default async function EquipmentDetailPage({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="headline text-4xl">{equipment.name}</h1>
-              <span className={`badge ${categoryMeta.badge}`}>{categoryMeta.label}</span>
+              <span className={`badge ${categoryMeta.badge}`}>{t(`status.equipmentCategory.${equipment.category}`)}</span>
               <span className={`badge ${statusMeta.badge}`}>
                 <span className={`size-1.5 rounded-full ${statusMeta.dot}`} />
-                {statusMeta.label}
+                {t(`status.equipmentStatus.${equipment.status}`)}
               </span>
             </div>
             {createdByName && <p className="mt-1 text-mute">angelegt von {createdByName}</p>}
@@ -60,19 +62,19 @@ export default async function EquipmentDetailPage({
             </span>
             <span>
               <span className="text-faint">ANGESCHAFFT </span>
-              {formatDate(equipment.acquisitionDate)}
+              {formatDate(equipment.acquisitionDate, t.locale)}
             </span>
             <span>
               <span className="text-faint">KOSTEN </span>
-              {equipment.acquisitionCost != null ? formatFee(equipment.acquisitionCost) : "–"}
+              {equipment.acquisitionCost != null ? formatFee(equipment.acquisitionCost, t.locale) : "–"}
             </span>
             <span>
               <span className="text-faint">BEITRÄGE </span>
-              {formatFee(contributionTotal)}
+              {formatFee(contributionTotal, t.locale)}
             </span>
             <span>
               <span className="text-faint">BANDKASSE </span>
-              {equipment.treasuryAmount != null ? formatFee(equipment.treasuryAmount) : "–"}
+              {equipment.treasuryAmount != null ? formatFee(equipment.treasuryAmount, t.locale) : "–"}
             </span>
           </div>
         </div>
@@ -155,7 +157,7 @@ export default async function EquipmentDetailPage({
                   <li key={c.userId} className="text-sm">
                     <div className="flex items-center justify-between gap-2">
                       <span className="min-w-0 truncate font-medium">{c.userName}</span>
-                      <span className="mono-display shrink-0">{formatFee(c.amount)}</span>
+                      <span className="mono-display shrink-0">{formatFee(c.amount, t.locale)}</span>
                     </div>
                     {c.note && <p className="text-xs text-faint">{c.note}</p>}
                   </li>
@@ -165,18 +167,18 @@ export default async function EquipmentDetailPage({
             <div className="mono-display mt-4 border-t border-line-soft pt-3 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-faint">SUMME</span>
-                <span>{formatFee(contributionTotal)}</span>
+                <span>{formatFee(contributionTotal, t.locale)}</span>
               </div>
               {equipment.treasuryAmount != null && equipment.treasuryAmount > 0 && (
                 <div className="mt-1 flex items-center justify-between">
                   <span className="text-faint">BANDKASSE</span>
-                  <span>{formatFee(equipment.treasuryAmount)}</span>
+                  <span>{formatFee(equipment.treasuryAmount, t.locale)}</span>
                 </div>
               )}
               {equipment.acquisitionCost != null && Math.abs(diff) > 0.001 && (
                 <div className="mt-1 flex items-center justify-between text-amber-300">
                   <span className="text-faint">{diff > 0 ? "OFFEN" : "MEHR ALS KOSTEN"}</span>
-                  <span>{formatFee(Math.abs(diff))}</span>
+                  <span>{formatFee(Math.abs(diff), t.locale)}</span>
                 </div>
               )}
             </div>

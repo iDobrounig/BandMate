@@ -5,10 +5,12 @@ import { TRASH_RETENTION_DAYS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
 import { RestoreButton, PurgeButton } from "@/components/trash";
 import { IconTrash } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Papierkorb" };
 
 export default async function PapierkorbPage() {
+  const t = await getT();
   const { bandId, role } = await requireBandContext();
 
   // Opportunistisch aufräumen: so bleibt der Papierkorb auch dann korrekt,
@@ -53,7 +55,7 @@ export default async function PapierkorbPage() {
                     ausgerechnet das „von wem" hinten weg. */}
                 <p className="mt-1 text-sm text-mute">
                   {eintrag.sublabel ? `${eintrag.sublabel} · ` : ""}
-                  gelöscht {formatDateTime(eintrag.deletedAt)}
+                  gelöscht {formatDateTime(eintrag.deletedAt, t.locale)}
                   {eintrag.deletedByName ? ` von ${eintrag.deletedByName}` : ""}
                 </p>
               </div>

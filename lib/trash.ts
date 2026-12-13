@@ -2,7 +2,8 @@ import { and, desc, eq, isNotNull, lt } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { songs, setlists, events, attachments, users, equipment, equipmentAttachments } from "@/lib/db/schema";
 import { deleteStoredFile, deleteStoredEquipmentFile } from "@/lib/files";
-import { TRASH_RETENTION_DAYS, EQUIPMENT_CATEGORY } from "@/lib/constants";
+import { TRASH_RETENTION_DAYS } from "@/lib/constants";
+import { createT } from "@/lib/i18n/dictionaries";
 
 /**
  * Papierkorb — Abfragen und endgültiges Aufräumen.
@@ -202,7 +203,7 @@ export async function fetchTrash(bandId: number): Promise<TrashEntry[]> {
   }
 
   for (const r of equipmentRows) {
-    const kategorie = EQUIPMENT_CATEGORY[r.category].label;
+    const kategorie = createT("de")(`status.equipmentCategory.${r.category}`);
     eintraege.push({
       kind: "equipment", id: r.id, label: r.name,
       sublabel: r.location ? `${kategorie} · ${r.location}` : kategorie,

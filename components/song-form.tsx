@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import Link from "next/link";
 import { createSong, updateSong, checkDuplicateTitle, type DuplicateMatch } from "@/lib/actions/songs";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
 import { IconClose } from "@/components/icons";
-import { INSTRUMENT_SUGGESTIONS, SONG_STATUS } from "@/lib/constants";
+import { INSTRUMENT_IDS } from "@/lib/constants";
 import { formatDuration } from "@/lib/format";
 import type { Song, SongLink } from "@/lib/db/schema";
 
@@ -21,6 +22,7 @@ export function SongForm({
   song?: Song;
   links?: SongLink[];
 }) {
+  const t = useT();
   const isEdit = Boolean(song);
   const [state, action] = useActionState(isEdit ? updateSong : createSong, initial);
   const [linkRows, setLinkRows] = useState<LinkRow[]>(() =>
@@ -85,7 +87,7 @@ export function SongForm({
                       {d.title}
                       {d.artist ? ` – ${d.artist}` : ""}
                     </Link>{" "}
-                    <span className="text-xs">({SONG_STATUS[d.status].label})</span>
+                    <span className="text-xs">({t(`status.song.${d.status}`)})</span>
                   </li>
                 ))}
               </ul>
@@ -228,8 +230,8 @@ export function SongForm({
               aria-label="Für welches Instrument?"
             />
             <datalist id="instruments-song">
-              {INSTRUMENT_SUGGESTIONS.map((i) => (
-                <option key={i} value={i} />
+              {INSTRUMENT_IDS.map((id) => (
+                <option key={id} value={t(`status.instrument.${id}`)} />
               ))}
             </datalist>
           </div>

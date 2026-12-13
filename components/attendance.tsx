@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { setAttendance } from "@/lib/actions/events";
 import { ATTENDANCE_STATUS } from "@/lib/constants";
 import { useSavedHint, SavedHint } from "@/components/form";
+import { useT } from "@/lib/i18n/client";
 import type { AttendanceStatus } from "@/lib/db/schema";
 
 const ORDER: AttendanceStatus[] = ["yes", "maybe", "no"];
@@ -19,6 +20,7 @@ export function AttendanceButtons({
   myComment?: string | null;
   withComment?: boolean;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [comment, setComment] = useState(myComment ?? "");
   const [saved, showSaved] = useSavedHint();
@@ -38,7 +40,7 @@ export function AttendanceButtons({
               }
               className={`btn btn-sm ${mine === status ? meta.btnActive : ""}`}
             >
-              {meta.symbol} {meta.label}
+              {meta.symbol} {t(`status.attendance.${status}`)}
             </button>
           );
         })}

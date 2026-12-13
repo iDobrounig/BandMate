@@ -20,7 +20,7 @@ import { formatDate } from "@/lib/format";
 import { countDevices } from "@/lib/push-subscriptions";
 import { isPushConfigured, sendToUser, PUSH_TTL } from "@/lib/push";
 import { planChannels, mailFallbackNeeded, toPushPayload } from "@/lib/notify-channels";
-import { EVENT_KIND } from "@/lib/constants";
+import { createT } from "@/lib/i18n/dictionaries";
 
 /**
  * Termin-Erinnerungen.
@@ -120,7 +120,7 @@ export async function planReminders(
       .from(eventAttendance)
       .where(eq(eventAttendance.eventId, event.id));
     const hatGeantwortet = new Set(geantwortet.map((a) => a.userId));
-    const kindLabel = EVENT_KIND[event.kind].label;
+    const kindLabel = createT("de")(`status.event.${event.kind}`);
     const bandName = await bandNameFuer(event.bandId);
 
     for (const person of empfaenger) {
@@ -161,7 +161,7 @@ export async function planReminders(
           inArray(eventAttendance.status, ["yes", "maybe"])
         )
       );
-    const kindLabel = EVENT_KIND[event.kind].label;
+    const kindLabel = createT("de")(`status.event.${event.kind}`);
     const agenda = await agendaZeilen(event.id);
     const bandName = await bandNameFuer(event.bandId);
 

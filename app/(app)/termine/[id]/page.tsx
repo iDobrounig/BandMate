@@ -18,12 +18,14 @@ import { DeleteEventButtons } from "@/components/event-forms";
 import { AttendanceButtons } from "@/components/attendance";
 import { EventAgenda } from "@/components/event-agenda";
 import { IconEdit, IconRepeat } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 export default async function TerminDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const { id } = await params;
   const eventId = Number(id);
@@ -95,7 +97,7 @@ export default async function TerminDetailPage({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="headline text-4xl">{event.title}</h1>
-              <span className={`badge ${kindMeta.badge}`}>{kindMeta.label}</span>
+              <span className={`badge ${kindMeta.badge}`}>{t(`status.event.${event.kind}`)}</span>
               {event.seriesId && (
                 <span className="badge border-line text-faint">
                   <IconRepeat className="size-3" /> Teil einer Serie
@@ -103,7 +105,7 @@ export default async function TerminDetailPage({
               )}
             </div>
             <p className="mono-display mt-2 text-mute">
-              {formatDate(event.date)}
+              {formatDate(event.date, t.locale)}
               {event.startTime
                 ? event.kind === "gig"
                   ? ` · Load-in ${event.startTime}`
@@ -179,7 +181,7 @@ export default async function TerminDetailPage({
               <div className="flex gap-3">
                 <dt className="w-28 shrink-0 text-mute">Gage</dt>
                 <dd>
-                  {[formatFee(event.fee), event.feeExtras].filter(Boolean).join(" · ")}
+                  {[formatFee(event.fee, t.locale), event.feeExtras].filter(Boolean).join(" · ")}
                 </dd>
               </div>
             )}

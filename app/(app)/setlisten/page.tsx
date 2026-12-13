@@ -3,6 +3,7 @@ import { requireBandContext } from "@/lib/auth";
 import { fetchSetlists } from "@/lib/queries";
 import { formatDate, formatDuration } from "@/lib/format";
 import { UndoBanner } from "@/components/undo-banner";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Setlisten" };
 
@@ -20,6 +21,7 @@ export default async function SetlistenPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
 
   const [lists, params] = await Promise.all([fetchSetlists(bandId), searchParams]);
@@ -77,7 +79,7 @@ export default async function SetlistenPage({
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{setlist.name}</p>
         <p className="text-sm text-mute">
-          {setlist.eventDate ? formatDate(setlist.eventDate) : "ohne Datum"}
+          {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
         </p>
       </div>
       <div className="mono-display shrink-0 text-right text-sm text-mute">

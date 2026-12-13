@@ -11,7 +11,8 @@ import {
 } from "@/lib/actions/users";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
-import { INSTRUMENT_SUGGESTIONS } from "@/lib/constants";
+import { INSTRUMENT_IDS } from "@/lib/constants";
+import { useT } from "@/lib/i18n/client";
 import { NotifyMatrix } from "@/components/notify-matrix";
 import type { SettingsMap } from "@/lib/notifications";
 import type { BandMemberAdminRow } from "@/lib/queries";
@@ -19,6 +20,7 @@ import type { BandMemberAdminRow } from "@/lib/queries";
 const initial: FormState = {};
 
 export function NewMemberForm() {
+  const t = useT();
   const [state, action] = useActionState(createUser, initial);
   return (
     <form action={action} className="space-y-4">
@@ -53,8 +55,8 @@ export function NewMemberForm() {
             placeholder="z.B. Bass"
           />
           <datalist id="instruments-admin">
-            {INSTRUMENT_SUGGESTIONS.map((i) => (
-              <option key={i} value={i} />
+            {INSTRUMENT_IDS.map((id) => (
+              <option key={id} value={t(`status.instrument.${id}`)} />
             ))}
           </datalist>
         </div>
@@ -80,6 +82,7 @@ function MemberDataForm({
   /** Push am Server konfiguriert → Kanalwahl anzeigen. */
   pushAvailable: boolean;
 }) {
+  const t = useT();
   const [state, action] = useActionState(updateUser, initial);
   return (
     <form action={action} className="space-y-4">
@@ -111,8 +114,8 @@ function MemberDataForm({
             placeholder="z.B. Bass"
           />
           <datalist id="instruments-edit">
-            {INSTRUMENT_SUGGESTIONS.map((i) => (
-              <option key={i} value={i} />
+            {INSTRUMENT_IDS.map((id) => (
+              <option key={id} value={t(`status.instrument.${id}`)} />
             ))}
           </datalist>
         </div>

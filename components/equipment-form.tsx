@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import { createEquipment, updateEquipment } from "@/lib/actions/equipment";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
@@ -8,9 +9,7 @@ import { IconClose } from "@/components/icons";
 import { formatFee } from "@/lib/format";
 import {
   EQUIPMENT_CATEGORY_ORDER,
-  EQUIPMENT_CATEGORY,
   EQUIPMENT_STATUS_ORDER,
-  EQUIPMENT_STATUS,
 } from "@/lib/constants";
 import type { Equipment } from "@/lib/db/schema";
 
@@ -27,6 +26,7 @@ export function EquipmentForm({
   contributions?: { userId: number; amount: number; note: string | null }[];
   members: { id: number; name: string }[];
 }) {
+  const t = useT();
   const isEdit = Boolean(equipment);
   const [state, action] = useActionState(isEdit ? updateEquipment : createEquipment, initial);
   const [rows, setRows] = useState<ContributionRow[]>(() =>
@@ -76,7 +76,7 @@ export function EquipmentForm({
           <label className="label" htmlFor="ef-category">Kategorie</label>
           <select id="ef-category" className="input" name="category" defaultValue={equipment?.category ?? "other"}>
             {EQUIPMENT_CATEGORY_ORDER.map((c) => (
-              <option key={c} value={c}>{EQUIPMENT_CATEGORY[c].label}</option>
+              <option key={c} value={c}>{t(`status.equipmentCategory.${c}`)}</option>
             ))}
           </select>
         </div>
@@ -84,7 +84,7 @@ export function EquipmentForm({
           <label className="label" htmlFor="ef-status">Zustand</label>
           <select id="ef-status" className="input" name="status" defaultValue={equipment?.status ?? "in_use"}>
             {EQUIPMENT_STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>{EQUIPMENT_STATUS[s].label}</option>
+              <option key={s} value={s}>{t(`status.equipmentStatus.${s}`)}</option>
             ))}
           </select>
         </div>
@@ -196,14 +196,14 @@ export function EquipmentForm({
           + weitere Beteiligung
         </button>
         <p className="mono-display mt-2 text-sm text-mute">
-          Summe der Beteiligungen: {formatFee(sum)}
-          {treasuryNum > 0 && ` + ${formatFee(treasuryNum)} Bandkasse`}
+          Summe der Beteiligungen: {formatFee(sum, t.locale)}
+          {treasuryNum > 0 && ` + ${formatFee(treasuryNum, t.locale)} Bandkasse`}
         </p>
         {cost.trim() !== "" && Math.abs(diff) > 0.001 && (
           <p className="mt-1 text-xs text-amber-300">
             {diff > 0
-              ? `${formatFee(diff)} der Anschaffungskosten sind weder einem Mitglied noch der Bandkasse zugeordnet.`
-              : `${formatFee(Math.abs(diff))} mehr eingetragen als die Anschaffungskosten.`}
+              ? `${formatFee(diff, t.locale)} der Anschaffungskosten sind weder einem Mitglied noch der Bandkasse zugeordnet.`
+              : `${formatFee(Math.abs(diff), t.locale)} mehr eingetragen als die Anschaffungskosten.`}
           </p>
         )}
       </div>

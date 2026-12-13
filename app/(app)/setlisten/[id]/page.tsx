@@ -10,12 +10,14 @@ import { duplicateSetlist } from "@/lib/actions/setlists";
 import { DeleteSetlistButton } from "@/components/setlist-forms";
 import { SetlistEditor, type EditorItem } from "@/components/setlist-editor";
 import { IconEdit, IconPrint, IconCopy } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 export default async function SetlistDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   await requireUser();
   const { id } = await params;
   const setlistId = Number(id);
@@ -73,7 +75,7 @@ export default async function SetlistDetailPage({
           <div>
             <h1 className="headline text-4xl">{setlist.name}</h1>
             <p className="mt-1 text-mute">
-              {setlist.eventDate ? formatDate(setlist.eventDate) : "ohne Datum"}
+              {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
               {setlist.notes ? ` · ${setlist.notes}` : ""}
             </p>
           </div>

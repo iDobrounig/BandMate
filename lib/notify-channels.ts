@@ -1,5 +1,5 @@
 import type { NotifyChannel } from "@/lib/db/schema";
-import { NOTIFY_CHANNELS } from "@/lib/constants";
+import { NOTIFY_CHANNEL_ORDER } from "@/lib/constants";
 
 /**
  * Reine Kanal-Logik für Web Push (keine DB, kein Netz).
@@ -167,5 +167,5 @@ export function deviceLabel(userAgent: string | null): string {
 /** Liest die Kanalwahl (Feld `notifyChannel`) aus einem Formular. Ungültig → null. */
 export function readChannelForm(formData: FormData): NotifyChannel | null {
   const wert = String(formData.get("notifyChannel") ?? "");
-  return wert in NOTIFY_CHANNELS ? (wert as NotifyChannel) : null;
+  return NOTIFY_CHANNEL_ORDER.includes(wert as NotifyChannel) ? (wert as NotifyChannel) : null;
 }

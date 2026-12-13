@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { TodoData } from "@/lib/todo";
 import type { ProgramEntry } from "@/lib/queries";
 import { formatDate } from "@/lib/format";
+import type { Locale } from "@/lib/i18n/config";
 
 /** Songliste (Agenda) bzw. verknüpfte Setliste als kurzer Textzusatz. */
 function programSongsLabel(entry: ProgramEntry): string {
@@ -27,7 +28,9 @@ function programSongsLabel(entry: ProgramEntry): string {
 export function TodoBlock({
   todo,
   programs,
+  locale,
 }: {
+  locale: Locale;
   todo: TodoData;
   programs: { probe: ProgramEntry | null; gig: ProgramEntry | null };
 }) {
@@ -46,7 +49,7 @@ export function TodoBlock({
               >
                 {programs.probe.event.title}
               </Link>{" "}
-              am {formatDate(programs.probe.event.date)}
+              am {formatDate(programs.probe.event.date, locale)}
               {programs.probe.event.startTime ? `, ${programs.probe.event.startTime} Uhr` : ""}{" "}
               — {programSongsLabel(programs.probe)}
             </span>
@@ -63,7 +66,7 @@ export function TodoBlock({
               >
                 {programs.gig.event.title}
               </Link>{" "}
-              am {formatDate(programs.gig.event.date)}
+              am {formatDate(programs.gig.event.date, locale)}
               {programs.gig.event.startTime ? `, ${programs.gig.event.startTime} Uhr` : ""}{" "}
               — {programSongsLabel(programs.gig)}
             </span>
@@ -76,7 +79,7 @@ export function TodoBlock({
               <Link href={`/termine/${t.id}`} className="font-semibold hover:text-accent-hi">
                 {t.title}
               </Link>{" "}
-              am {formatDate(t.date)}
+              am {formatDate(t.date, locale)}
               {t.startTime ? `, ${t.startTime} Uhr` : ""} — noch nicht zu-/abgesagt
             </span>
           </li>
@@ -116,7 +119,7 @@ export function TodoBlock({
               <Link href={`/termine/${a.eventId}`} className="font-semibold hover:text-accent-hi">
                 {a.eventTitle}
               </Link>{" "}
-              am {formatDate(a.date)}:{" "}
+              am {formatDate(a.date, locale)}:{" "}
               {a.songs.length === 1
                 ? "1 Agenda-Song, den du noch nicht kannst"
                 : `${a.songs.length} Agenda-Songs, die du noch nicht kannst`}{" "}

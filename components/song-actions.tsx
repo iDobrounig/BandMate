@@ -2,7 +2,8 @@
 
 import { useTransition } from "react";
 import { setSongStatus, deleteSong } from "@/lib/actions/songs";
-import { SONG_STATUS, STATUS_ORDER } from "@/lib/constants";
+import { STATUS_ORDER } from "@/lib/constants";
+import { useT } from "@/lib/i18n/client";
 import type { SongStatus } from "@/lib/db/schema";
 
 /** Status-Wechsel mit hervorgehobenem "nächsten Schritt". */
@@ -13,6 +14,7 @@ export function SongStatusActions({
   songId: number;
   status: SongStatus;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
 
   const nextStep: Partial<Record<SongStatus, { to: SongStatus; label: string }>> = {
@@ -43,7 +45,7 @@ export function SongStatusActions({
           className="btn btn-sm"
           onClick={() => startTransition(() => setSongStatus(songId, s))}
         >
-          {SONG_STATUS[s].label}
+          {t(`status.song.${s}`)}
         </button>
       ))}
     </div>

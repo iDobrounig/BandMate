@@ -12,25 +12,21 @@ import type {
 
 export const SONG_STATUS: Record<
   SongStatus,
-  { label: string; badge: string; dot: string }
+  { badge: string; dot: string }
 > = {
   suggestion: {
-    label: "Vorschlag",
     badge: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     dot: "bg-sky-400",
   },
   rehearsing: {
-    label: "In Probe",
     badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     dot: "bg-amber-400",
   },
   repertoire: {
-    label: "Repertoire",
     badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     dot: "bg-emerald-400",
   },
   archived: {
-    label: "Archiv",
     badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
     dot: "bg-zinc-500",
   },
@@ -45,28 +41,24 @@ export const STATUS_ORDER: SongStatus[] = [
 
 export const PRACTICE_STATUS: Record<
   PracticeState,
-  { label: string; short: string; color: string }
+  { color: string }
 > = {
   not_started: {
-    label: "Noch nicht angeschaut",
-    short: "offen",
     color: "bg-zinc-500",
   },
-  practicing: { label: "Übe noch", short: "übt", color: "bg-amber-400" },
-  ready: { label: "Kann ich", short: "sitzt", color: "bg-emerald-400" },
+  practicing: { color: "bg-amber-400" },
+  ready: { color: "bg-emerald-400" },
 };
 
 export const EVENT_KIND: Record<
   EventKind,
-  { label: string; badge: string; bar: string }
+  { badge: string; bar: string }
 > = {
   rehearsal: {
-    label: "Probe",
     badge: "bg-sky-500/15 text-sky-300 border-sky-500/30",
     bar: "bg-sky-400",
   },
   gig: {
-    label: "Gig",
     badge: "bg-accent/15 text-accent-hi border-accent/40",
     bar: "bg-accent",
   },
@@ -74,22 +66,19 @@ export const EVENT_KIND: Record<
 
 export const ATTENDANCE_STATUS: Record<
   AttendanceStatus,
-  { label: string; symbol: string; color: string; btnActive: string }
+  { symbol: string; color: string; btnActive: string }
 > = {
   yes: {
-    label: "Zusagen",
     symbol: "✓",
     color: "text-emerald-400",
     btnActive: "border-emerald-500/60 bg-emerald-500/15 text-emerald-300",
   },
   maybe: {
-    label: "Vielleicht",
     symbol: "?",
     color: "text-amber-400",
     btnActive: "border-amber-500/60 bg-amber-500/15 text-amber-300",
   },
   no: {
-    label: "Absagen",
     symbol: "✗",
     color: "text-red-400",
     btnActive: "border-red-500/60 bg-red-500/15 text-red-300",
@@ -98,14 +87,14 @@ export const ATTENDANCE_STATUS: Record<
 
 export const EQUIPMENT_CATEGORY: Record<
   EquipmentCategory,
-  { label: string; badge: string }
+  { badge: string }
 > = {
-  amp: { label: "Verstärker", badge: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
-  mic: { label: "Mikrofon", badge: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
-  pa_speaker: { label: "Lautsprecher/PA", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
-  light: { label: "Licht", badge: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30" },
-  cable_accessory: { label: "Kabel/Zubehör", badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30" },
-  other: { label: "Sonstiges", badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30" },
+  amp: { badge: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  mic: { badge: "bg-violet-500/15 text-violet-300 border-violet-500/30" },
+  pa_speaker: { badge: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  light: { badge: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30" },
+  cable_accessory: { badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30" },
+  other: { badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30" },
 };
 
 export const EQUIPMENT_CATEGORY_ORDER: EquipmentCategory[] = [
@@ -119,25 +108,21 @@ export const EQUIPMENT_CATEGORY_ORDER: EquipmentCategory[] = [
 
 export const EQUIPMENT_STATUS: Record<
   EquipmentStatus,
-  { label: string; badge: string; dot: string }
+  { badge: string; dot: string }
 > = {
   in_use: {
-    label: "In Nutzung",
     badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     dot: "bg-emerald-400",
   },
   lent_out: {
-    label: "Verliehen",
     badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     dot: "bg-amber-400",
   },
   broken: {
-    label: "Defekt",
     badge: "bg-red-500/15 text-red-300 border-red-500/30",
     dot: "bg-red-400",
   },
   retired: {
-    label: "Ausgemustert",
     badge: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
     dot: "bg-zinc-500",
   },
@@ -170,22 +155,23 @@ export const EQUIPMENT_INVOICE_MIMES = new Set([
   "image/heif",
 ]);
 
-export const INSTRUMENT_SUGGESTIONS = [
-  "Gesang",
-  "Gitarre",
-  "E-Gitarre",
-  "Akustikgitarre",
-  "Bass",
-  "Schlagzeug",
-  "Keys",
-  "Klavier",
-  "Saxophon",
-  "Trompete",
-  "Posaune",
-  "Percussion",
-  "Geige",
-  "Alle",
-];
+/** Schlüssel für `status.instrument.<id>`; angezeigt/gespeichert wird der übersetzte Text. */
+export const INSTRUMENT_IDS = [
+  "vocals",
+  "guitar",
+  "electric_guitar",
+  "acoustic_guitar",
+  "bass",
+  "drums",
+  "keys",
+  "piano",
+  "saxophone",
+  "trumpet",
+  "trombone",
+  "percussion",
+  "violin",
+  "all",
+] as const;
 
 /**
  * Benachrichtigungen: welche Ereignisse gibt es, und was ist der Standard?
@@ -197,36 +183,26 @@ export const INSTRUMENT_SUGGESTIONS = [
  */
 export const NOTIFY_KINDS: Record<
   NotificationKind,
-  { label: string; hint: string; default: NotificationMode; modes: NotificationMode[] }
+  { default: NotificationMode; modes: NotificationMode[] }
 > = {
   suggestion: {
-    label: "Neue Songvorschläge",
-    hint: "Wenn jemand einen Song zur Abstimmung stellt",
     default: "sofort",
     modes: ["sofort", "gesammelt", "nie"],
   },
   comment: {
-    label: "Kommentare im Bandchat",
-    hint: "Wenn jemand etwas zu einem Song schreibt",
     default: "sofort",
     modes: ["sofort", "gesammelt", "nie"],
   },
   event_new: {
-    label: "Neue Termine",
-    hint: "Wenn eine Probe oder ein Gig angelegt wird",
     default: "sofort",
     modes: ["sofort", "gesammelt", "nie"],
   },
   event_changed: {
-    label: "Geänderte Termine",
-    hint: "Wenn sich Datum, Uhrzeit oder Ort ändern",
     default: "sofort",
     modes: ["sofort", "gesammelt", "nie"],
   },
   reminder: {
-    label: "Termin-Erinnerungen",
     // Eine Erinnerung im Wochen-Digest wäre sinnlos — deshalb kein "gesammelt".
-    hint: "Zwei Tage vorher, wenn du noch nicht zugesagt hast, und am Vortag",
     default: "sofort",
     modes: ["sofort", "nie"],
   },
@@ -240,21 +216,11 @@ export const NOTIFY_KIND_ORDER: NotificationKind[] = [
   "comment",
 ];
 
-export const NOTIFY_MODES: Record<NotificationMode, { label: string; hint: string }> = {
-  sofort: { label: "Sofort", hint: "einzeln, sobald es passiert" },
-  gesammelt: { label: "Gesammelt", hint: "nur im Wochen-Digest am Sonntag" },
-  nie: { label: "Nie", hint: "gar keine Benachrichtigung" },
-};
-
 /**
  * Über welchen Kanal „Sofort"-Nachrichten und Erinnerungen kommen
  * (users.notifyChannel). Ohne aktives Push-Gerät kommt immer Mail.
  */
-export const NOTIFY_CHANNELS: Record<NotifyChannel, { label: string; hint: string }> = {
-  beides: { label: "Beides", hint: "Push aufs Gerät und zusätzlich Mail" },
-  push: { label: "Push", hint: "nur Push; ohne aktives Gerät weiter per Mail" },
-  mail: { label: "Mail", hint: "nur Mail, kein Push" },
-};
+export const NOTIFY_CHANNEL_ORDER: NotifyChannel[] = ["beides", "push", "mail"];
 
 /**
  * Aufbewahrung im Papierkorb. Muss KÜRZER bleiben als `RETENTION_DAYS` in

@@ -1,3 +1,6 @@
+import type { Locale } from "@/lib/i18n/config";
+import { DATE_LOCALE, NUMBER_LOCALE } from "@/lib/i18n/format";
+
 /** Sekunden → "3:45" */
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds || seconds <= 0) return "–";
@@ -16,19 +19,22 @@ export function parseDuration(input: string): number | null {
   return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 }
 
-export function formatDate(date: Date | string | null | undefined): string {
+export function formatDate(
+  date: Date | string | null | undefined,
+  locale: Locale = "de",
+): string {
   if (!date) return "–";
   const d = typeof date === "string" ? new Date(`${date}T00:00:00`) : date;
-  return d.toLocaleDateString("de-AT", {
+  return d.toLocaleDateString(DATE_LOCALE[locale], {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   });
 }
 
-export function formatDateTime(date: Date | null | undefined): string {
+export function formatDateTime(date: Date | null | undefined, locale: Locale = "de"): string {
   if (!date) return "–";
-  return date.toLocaleString("de-AT", {
+  return date.toLocaleString(DATE_LOCALE[locale], {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -56,7 +62,15 @@ export function formatBytes(bytes: number): string {
  * Bewusst "de-DE" (Punkt als Tausendertrenner) statt "de-AT" — ICU rendert
  * de-AT mit schmalem Leerzeichen ("1 250"), was bei Beträgen ungewohnt wirkt.
  */
-export function formatFee(value: number | null | undefined): string {
+export function formatFee(value: number | null | undefined, locale: Locale = "de"): string {
   if (value == null || !Number.isFinite(value)) return "";
-  return `${value.toLocaleString("de-DE", { maximumFractionDigits: 2 })} €`;
+  if (locale === "en") {
+    return value.toLocaleString(NUMBER_LOCALE.en, {
+      style: "currency",
+      currency: "EUR",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+  }
+  return `${value.toLocaleString(NUMBER_LOCALE[locale], { maximumFractionDigits: 2 })} €`;
 }

@@ -14,6 +14,7 @@ import {
   IconSheet,
   IconComment,
 } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 const STATUS_ICON: Record<SongStatus, (p: { className?: string }) => React.ReactNode> = {
   suggestion: IconLightbulb,
@@ -32,6 +33,7 @@ export default async function SongsPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const t = await getT();
   const { user, bandId } = await requireBandContext();
   const params = await searchParams;
   const activeTab: Tab =
@@ -116,7 +118,7 @@ export default async function SongsPage({
                 : "border-transparent text-mute hover:text-ink"
             }`}
           >
-            {tab === "all" ? "Alle" : SONG_STATUS[tab].label}
+            {tab === "all" ? "Alle" : t(`status.song.${tab}`)}
             <span className="mono-display ml-1.5 text-xs text-faint">
               {counts[tab]}
             </span>
@@ -154,7 +156,7 @@ export default async function SongsPage({
                 ? "Noch keine Songs angelegt."
                 : activeTab === "suggestion"
                   ? "Noch keine Vorschläge — mach den ersten!"
-                  : `Noch keine Songs im Status „${SONG_STATUS[activeTab].label}".`}
+                  : `Noch keine Songs im Status „${t(`status.song.${activeTab}`)}".`}
           </div>
         )}
         {list.map((song) => {
@@ -172,14 +174,14 @@ export default async function SongsPage({
                   return (
                     <span
                       className={`badge shrink-0 ${meta.badge}`}
-                      title={meta.label}
-                      aria-label={meta.label}
+                      title={t(`status.song.${song.status}`)}
+                      aria-label={t(`status.song.${song.status}`)}
                     >
                       <StatusIcon className="size-4 sm:hidden" />
                       <span
                         className={`hidden size-1.5 rounded-full sm:block ${meta.dot}`}
                       />
-                      <span className="hidden sm:inline">{meta.label}</span>
+                      <span className="hidden sm:inline">{t(`status.song.${song.status}`)}</span>
                     </span>
                   );
                 })()

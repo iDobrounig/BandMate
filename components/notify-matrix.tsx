@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import {
-  NOTIFY_CHANNELS,
+  NOTIFY_CHANNEL_ORDER,
   NOTIFY_KINDS,
   NOTIFY_KIND_ORDER,
-  NOTIFY_MODES,
 } from "@/lib/constants";
 import type { SettingsMap } from "@/lib/notifications";
 import type { NotifyChannel } from "@/lib/db/schema";
-
-const CHANNEL_ORDER: NotifyChannel[] = ["beides", "push", "mail"];
 
 /**
  * Benachrichtigungs-Einstellungen je Ereignistyp.
@@ -34,6 +32,7 @@ export function NotifyMatrix({
   /** Aktive Push-Geräte der Person — nur auf der eigenen Profilseite bekannt. */
   deviceCount?: number;
 }) {
+  const t = useT();
   const zeigeDigestHinweis = NOTIFY_KIND_ORDER.some(
     (kind) => settings[kind] === "gesammelt"
   );
@@ -44,8 +43,8 @@ export function NotifyMatrix({
         const meta = NOTIFY_KINDS[kind];
         return (
           <div key={kind}>
-            <p className="text-sm font-semibold">{meta.label}</p>
-            <p className="mb-2 text-xs text-faint">{meta.hint}</p>
+            <p className="text-sm font-semibold">{t(`status.notifyKind.${kind}.label`)}</p>
+            <p className="mb-2 text-xs text-faint">{t(`status.notifyKind.${kind}.hint`)}</p>
             <div className="flex flex-wrap gap-2">
               {meta.modes.map((mode) => {
                 const id = `${idPrefix}notify-${kind}-${mode}`;
@@ -54,7 +53,7 @@ export function NotifyMatrix({
                     key={mode}
                     htmlFor={id}
                     className="btn btn-sm cursor-pointer has-checked:border-accent has-checked:bg-accent/15 has-checked:text-accent-hi"
-                    title={NOTIFY_MODES[mode].hint}
+                    title={t(`status.notifyMode.${mode}.hint`)}
                   >
                     <input
                       type="radio"
@@ -64,7 +63,7 @@ export function NotifyMatrix({
                       defaultChecked={settings[kind] === mode}
                       className="sr-only"
                     />
-                    {NOTIFY_MODES[mode].label}
+                    {t(`status.notifyMode.${mode}.label`)}
                   </label>
                 );
               })}
@@ -117,6 +116,7 @@ function ChannelChoice({
   deviceCount?: number;
   idPrefix: string;
 }) {
+  const t = useT();
   const [gewaehlt, setGewaehlt] = useState(channel);
   return (
     <div className="border-t border-line-soft pt-4">
@@ -126,14 +126,14 @@ function ChannelChoice({
         immer per Mail.
       </p>
       <div className="flex flex-wrap gap-2">
-        {CHANNEL_ORDER.map((c) => {
+        {NOTIFY_CHANNEL_ORDER.map((c) => {
           const id = `${idPrefix}notify-channel-${c}`;
           return (
             <label
               key={c}
               htmlFor={id}
               className="btn btn-sm cursor-pointer has-checked:border-accent has-checked:bg-accent/15 has-checked:text-accent-hi"
-              title={NOTIFY_CHANNELS[c].hint}
+              title={t(`status.notifyChannel.${c}.hint`)}
             >
               <input
                 type="radio"
@@ -144,12 +144,12 @@ function ChannelChoice({
                 onChange={() => setGewaehlt(c)}
                 className="sr-only"
               />
-              {NOTIFY_CHANNELS[c].label}
+              {t(`status.notifyChannel.${c}.label`)}
             </label>
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-faint">{NOTIFY_CHANNELS[gewaehlt].hint}</p>
+      <p className="mt-2 text-xs text-faint">{t(`status.notifyChannel.${gewaehlt}.hint`)}</p>
       {gewaehlt === "push" && deviceCount === 0 && (
         <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
           Auf keinem Gerät ist Push aktiv — du bekommst bis dahin weiter Mails.

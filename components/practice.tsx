@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { setPracticeState } from "@/lib/actions/interactions";
 import { PRACTICE_STATUS } from "@/lib/constants";
+import { useT } from "@/lib/i18n/client";
 import type { PracticeState } from "@/lib/db/schema";
 
 const ORDER: PracticeState[] = ["not_started", "practicing", "ready"];
@@ -14,6 +15,7 @@ export function PracticePicker({
   songId: number;
   mine: PracticeState;
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -32,7 +34,7 @@ export function PracticePicker({
             }`}
           >
             <span className={`size-2 rounded-full ${meta.color}`} />
-            {meta.label}
+            {t(`status.practice.${status}.label`)}
           </button>
         );
       })}

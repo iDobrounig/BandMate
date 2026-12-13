@@ -4,6 +4,7 @@ import { requireBandContext } from "@/lib/auth";
 import { getSetlistPrintData } from "@/lib/queries";
 import { formatDate, formatDuration } from "@/lib/format";
 import { PrintButton, PrintViewSwitcher } from "@/components/setlist-forms";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Druckansicht (kompakt)" };
 
@@ -12,6 +13,7 @@ export default async function SetlistDruckKompaktPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const { id } = await params;
   const setlistId = Number(id);
@@ -36,7 +38,7 @@ export default async function SetlistDruckKompaktPage({
         <header className="border-b-2 border-neutral-900 pb-3">
           <h1 className="text-2xl font-bold tracking-tight">{setlist.name}</h1>
           <p className="mt-1 text-xs text-neutral-500">
-            {setlist.eventDate ? formatDate(setlist.eventDate) : ""}
+            {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : ""}
             {setlist.notes ? ` · ${setlist.notes}` : ""}
           </p>
         </header>

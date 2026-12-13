@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFee, formatIsoDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatFee, formatIsoDateTime } from "@/lib/format";
 
 describe("formatFee", () => {
   it("formatiert ganze Beträge mit Euro-Zeichen", () => {
@@ -26,5 +26,20 @@ describe("formatIsoDateTime", () => {
   });
   it("bleibt im 24h-Format auch nachmittags/abends", () => {
     expect(formatIsoDateTime(new Date(2026, 5, 1, 13, 30))).toBe("2026-06-01 13:30");
+  });
+});
+
+describe("Formatierung je Sprache", () => {
+  it("formatDate: de bleibt, en nutzt en-GB", () => {
+    expect(formatDate(new Date(2026, 11, 13))).toBe("13.12.2026");
+    expect(formatDate(new Date(2026, 11, 13), "en")).toBe("13/12/2026");
+  });
+  it("formatDateTime: en nutzt en-GB mit 24h", () => {
+    expect(formatDateTime(new Date(2026, 11, 13, 20, 15), "en")).toBe("13/12/2026, 20:15");
+  });
+  it("formatFee: en mit Euro-Zeichen vorn", () => {
+    expect(formatFee(1250, "en")).toBe("€1,250");
+    expect(formatFee(1250, "de")).toBe("1.250 €");
+    expect(formatFee(null, "en")).toBe("");
   });
 });

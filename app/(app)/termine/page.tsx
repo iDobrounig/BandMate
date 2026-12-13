@@ -7,6 +7,7 @@ import { CalendarSubscribe } from "@/components/calendar-subscribe";
 import { calendarFeedPath } from "@/lib/calendar";
 import { UndoBanner } from "@/components/undo-banner";
 import { IconRepeat } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 export const metadata = { title: "Termine" };
 
@@ -17,6 +18,7 @@ export default async function TerminePage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const t = await getT();
   const { user, bandId, calendarToken } = await requireBandContext();
   const params = await searchParams;
   const showPast = params.vergangene === "1";
@@ -100,7 +102,7 @@ export default async function TerminePage({
                 className={`absolute inset-y-0 left-0 w-1.5 ${kindMeta.bar}`}
               />
               <div className="mono-display w-20 shrink-0 text-sm sm:w-24">
-                <p className="font-bold">{formatDate(event.date)}</p>
+                <p className="font-bold">{formatDate(event.date, t.locale)}</p>
                 <p className="text-xs text-mute">
                   {event.startTime ? `${event.startTime} Uhr` : ""}
                 </p>
@@ -109,7 +111,7 @@ export default async function TerminePage({
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     <span className="truncate">{event.title}</span>
-                    <span className={`badge ${kindMeta.badge}`}>{kindMeta.label}</span>
+                    <span className={`badge ${kindMeta.badge}`}>{t(`status.event.${event.kind}`)}</span>
                     {event.seriesId && (
                       <span className="badge border-line text-faint" title="Teil einer Serie">
                         <IconRepeat className="size-3" /> Serie
@@ -157,11 +159,11 @@ export default async function TerminePage({
                     className="card flex items-center gap-4 p-3 text-sm transition hover:border-accent/40"
                   >
                     <span className="mono-display w-24 shrink-0">
-                      {formatDate(event.date)}
+                      {formatDate(event.date, t.locale)}
                     </span>
                     <span className="min-w-0 flex-1 truncate">{event.title}</span>
                     <span className={`badge ${EVENT_KIND[event.kind].badge}`}>
-                      {EVENT_KIND[event.kind].label}
+                      {t(`status.event.${event.kind}`)}
                     </span>
                   </Link>
                 ))}

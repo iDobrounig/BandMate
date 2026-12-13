@@ -20,6 +20,7 @@ import {
   IconCamera,
   IconSheet,
 } from "@/components/icons";
+import { getT } from "@/lib/i18n/server";
 
 const CATEGORY_ICON: Record<EquipmentCategory, (p: { className?: string }) => React.ReactNode> = {
   amp: IconEquipment,
@@ -39,6 +40,7 @@ export default async function EquipmentPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const t = await getT();
   const { bandId } = await requireBandContext();
   const params = await searchParams;
   const category =
@@ -87,13 +89,13 @@ export default async function EquipmentPage({
         <select className="input w-full sm:max-w-48" name="category" defaultValue={category ?? ""}>
           <option value="">Alle Kategorien</option>
           {EQUIPMENT_CATEGORY_ORDER.map((c) => (
-            <option key={c} value={c}>{EQUIPMENT_CATEGORY[c].label}</option>
+            <option key={c} value={c}>{t(`status.equipmentCategory.${c}`)}</option>
           ))}
         </select>
         <select className="input w-full sm:max-w-48" name="status" defaultValue={status ?? ""}>
           <option value="">Alle Zustände</option>
           {EQUIPMENT_STATUS_ORDER.map((s) => (
-            <option key={s} value={s}>{EQUIPMENT_STATUS[s].label}</option>
+            <option key={s} value={s}>{t(`status.equipmentStatus.${s}`)}</option>
           ))}
         </select>
         <button className="btn w-full sm:w-auto" type="submit">Filtern</button>
@@ -121,8 +123,8 @@ export default async function EquipmentPage({
             >
               <span
                 className={`badge shrink-0 ${categoryMeta.badge}`}
-                title={categoryMeta.label}
-                aria-label={categoryMeta.label}
+                title={t(`status.equipmentCategory.${item.category}`)}
+                aria-label={t(`status.equipmentCategory.${item.category}`)}
               >
                 <CategoryIcon className="size-4" />
               </span>
@@ -130,7 +132,7 @@ export default async function EquipmentPage({
                 <p className="truncate font-semibold">{item.name}</p>
                 <p className="truncate text-sm text-mute">
                   {item.location ?? "—"}
-                  {item.acquisitionDate ? ` · angeschafft ${formatDate(item.acquisitionDate)}` : ""}
+                  {item.acquisitionDate ? ` · angeschafft ${formatDate(item.acquisitionDate, t.locale)}` : ""}
                 </p>
               </div>
               <div className="flex shrink-0 gap-3 text-xs text-faint">
@@ -147,16 +149,16 @@ export default async function EquipmentPage({
               </div>
               <span className={`badge hidden shrink-0 sm:inline-flex ${statusMeta.badge}`}>
                 <span className={`size-1.5 rounded-full ${statusMeta.dot}`} />
-                {statusMeta.label}
+                {t(`status.equipmentStatus.${item.status}`)}
               </span>
               <div className="mono-display hidden shrink-0 text-right text-xs text-mute sm:block">
-                {item.acquisitionCost != null && <p>{formatFee(item.acquisitionCost)}</p>}
+                {item.acquisitionCost != null && <p>{formatFee(item.acquisitionCost, t.locale)}</p>}
                 {item.contributionTotal > 0 && (
-                  <p className="text-faint">{formatFee(item.contributionTotal)} beigetragen</p>
+                  <p className="text-faint">{formatFee(item.contributionTotal, t.locale)} beigetragen</p>
                 )}
                 {item.acquisitionCost != null && Math.abs(diff) > 0.001 && (
                   <p className="text-amber-300">
-                    {diff > 0 ? "offen" : "mehr als Kosten"}: {formatFee(Math.abs(diff))}
+                    {diff > 0 ? "offen" : "mehr als Kosten"}: {formatFee(Math.abs(diff), t.locale)}
                   </p>
                 )}
               </div>
