@@ -6,6 +6,8 @@ Versionierung nach [SemVer](https://semver.org/lang/de/) — siehe [RELEASING.md
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-13
+
 ### Neu
 - **Englische Oberfläche und Sprachwahl pro Person** (Profil bzw. Super-Admin-Konto). Instanz-Standard
   über `DEFAULT_LOCALE=de|en`; Login- und Einladungsseite folgen der Browsersprache.
