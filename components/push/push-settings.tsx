@@ -17,18 +17,9 @@ import {
   sendTestPush,
 } from "@/lib/actions/push";
 import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
-/** Setzt `node` (fett) an die Stelle des Platzhalters `token` im übersetzten Satz. */
-function withBold(text: string, token: string, label: string) {
-  const [before, after] = text.split(token);
-  return (
-    <>
-      {before}
-      <span className="font-semibold text-ink">{label}</span>
-      {after}
-    </>
-  );
-}
+const bold = { b: (s: string) => <span className="font-semibold text-ink">{s}</span> };
 
 export type PushDevice = {
   id: number;
@@ -198,9 +189,9 @@ export function PushSettings({
         <div className="space-y-2 text-sm text-mute">
           <p>{t("profile.push.iosIntro")}</p>
           <ol className="list-decimal space-y-1 pl-5">
-            <li>{withBold(t("profile.push.iosStep1"), "{share}", t("profile.push.iosShare"))}</li>
+            <li>{rich(t("profile.push.iosStep1"), bold)}</li>
             <li>
-              {withBold(t("profile.push.iosStep2"), "{homescreen}", t("profile.push.iosHomescreen"))}
+              {rich(t("profile.push.iosStep2"), bold)}
             </li>
             <li>{t("profile.push.iosStep3")}</li>
           </ol>

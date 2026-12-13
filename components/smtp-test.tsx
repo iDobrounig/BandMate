@@ -5,21 +5,18 @@ import { sendTestEmail } from "@/lib/actions/users";
 import type { FormState } from "@/lib/actions/auth";
 import { SubmitButton, FormMsg } from "@/components/form";
 import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 const initial: FormState = {};
 
 export function SmtpTestForm({ adminEmail }: { adminEmail: string }) {
   const t = useT();
   const [state, action] = useActionState(sendTestEmail, initial);
-  // {env} steht im Text für die <code>-Auszeichnung.
-  const [textBefore, textAfter] = t("settings.smtp.text").split("{env}");
 
   return (
     <form action={action} className="space-y-3">
       <p className="text-sm text-mute">
-        {textBefore}
-        <code>.env</code>
-        {textAfter}
+        {rich(t("settings.smtp.text"), { code: (s) => <code>{s}</code> })}
       </p>
       <div className="flex flex-wrap gap-2">
         <input

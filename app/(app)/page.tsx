@@ -78,21 +78,22 @@ export default async function DashboardPage() {
               BandMate
             </span>
           </div>
-          <h1 className="headline mt-1 text-4xl">Servus, {firstName}!</h1>
+          <h1 className="headline mt-1 text-4xl">{t("home.greeting", { name: firstName })}</h1>
           <p className="mt-2 text-sm text-mute">
-            {suggestions.length} offene Vorschläge · {rehearsing.length} in Probe ·{" "}
-            {repertoireCount} im Repertoire
+            {t("home.summaryOpen", { count: suggestions.length })} ·{" "}
+            {t("home.summaryRehearsing", { count: rehearsing.length })} ·{" "}
+            {t("home.summaryRepertoire", { count: repertoireCount })}
           </p>
         </div>
         <Link href="/songs/neu" className="btn btn-primary">
-          + Song vorschlagen
+          {t("home.suggestSong")}
         </Link>
       </div>
 
       {reminderStatus && <ReminderStatusLine status={reminderStatus} locale={t.locale} />}
       {pushKey && <PushPrompt publicKey={pushKey} />}
       {(todo.gesamt > 0 || programs.probe || programs.gig) && (
-        <TodoBlock todo={todo} programs={programs} locale={t.locale} />
+        <TodoBlock todo={todo} programs={programs} />
       )}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -100,17 +101,17 @@ export default async function DashboardPage() {
           {/* Top-Vorschläge */}
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="headline text-xl">Heiße Vorschläge</h2>
+              <h2 className="headline text-xl">{t("home.hot.title")}</h2>
               <Link
                 href="/songs?status=suggestion"
                 className="text-sm text-mute hover:text-accent-hi"
               >
-                alle →
+                {t("home.all")}
               </Link>
             </div>
             {topSuggestions.length === 0 ? (
               <div className="card p-8 text-center text-mute">
-                Keine offenen Vorschläge — Zeit für neue Ideen!
+                {t("home.hot.empty")}
               </div>
             ) : (
               <div className="space-y-2">
@@ -138,15 +139,15 @@ export default async function DashboardPage() {
                         <p className="truncate text-sm text-mute">
                           {song.artist ?? "—"}
                           {song.suggestedByName
-                            ? ` · von ${song.suggestedByName}`
+                            ? ` · ${t("home.hot.by", { name: song.suggestedByName })}`
                             : ""}
                         </p>
                       </div>
                       {song.myVote === 0 && (
                         <span className="badge shrink-0 border-accent/40 bg-accent/10 text-accent-hi">
-                          <span className="sm:hidden">offen</span>
+                          <span className="sm:hidden">{t("home.hot.openShort")}</span>
                           <span className="hidden sm:inline">
-                            noch nicht abgestimmt
+                            {t("home.hot.openLong")}
                           </span>
                         </span>
                       )}
@@ -161,12 +162,12 @@ export default async function DashboardPage() {
           {rehearsing.length > 0 && (
             <section>
               <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="headline text-xl">Gerade in Probe</h2>
+                <h2 className="headline text-xl">{t("home.rehearsing.title")}</h2>
                 <Link
                   href="/songs?status=rehearsing"
                   className="text-sm text-mute hover:text-accent-hi"
                 >
-                  alle →
+                  {t("home.all")}
                 </Link>
               </div>
               <div className="space-y-2">
@@ -184,7 +185,7 @@ export default async function DashboardPage() {
                       <p className="truncate text-sm text-mute">{song.artist ?? "—"}</p>
                     </div>
                     <span className="mono-display shrink-0 text-xs text-mute">
-                      {`✓ ${song.readyCount} können's`}
+                      {t("home.rehearsing.ready", { count: song.readyCount })}
                     </span>
                   </Link>
                 ))}
@@ -197,16 +198,16 @@ export default async function DashboardPage() {
         <div className="space-y-8 min-w-0">
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="headline text-lg">Setlisten</h2>
+              <h2 className="headline text-lg">{t("home.setlists.title")}</h2>
               <Link href="/setlisten" className="text-sm text-mute hover:text-accent-hi">
-                alle →
+                {t("home.all")}
               </Link>
             </div>
             {upcomingSetlists.length === 0 ? (
               <div className="card p-8 text-center text-mute">
-                Keine anstehenden Setlisten.{" "}
+                {t("home.setlists.empty")}{" "}
                 <Link href="/setlisten/neu" className="text-accent-hi hover:underline">
-                  Anlegen →
+                  {t("home.setlists.create")}
                 </Link>
               </div>
             ) : (
@@ -222,11 +223,11 @@ export default async function DashboardPage() {
                         {setlist.name}
                       </span>
                       <span className="mono-display block text-xs text-mute">
-                        {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : "ohne Datum"}
+                        {setlist.eventDate ? formatDate(setlist.eventDate, t.locale) : t("home.setlists.noDate")}
                       </span>
                     </span>
                     <span className="mono-display shrink-0 text-xs text-faint">
-                      {setlist.songCount} {setlist.songCount === 1 ? "Song" : "Songs"}
+                      {t("home.songCount", { count: setlist.songCount })}
                     </span>
                   </Link>
                 ))}
@@ -236,16 +237,16 @@ export default async function DashboardPage() {
 
           <section>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="headline text-lg">Nächste Termine</h2>
+              <h2 className="headline text-lg">{t("home.events.title")}</h2>
               <Link href="/termine" className="text-sm text-mute hover:text-accent-hi">
-                alle →
+                {t("home.all")}
               </Link>
             </div>
             {upcomingEvents.length === 0 ? (
               <div className="card p-8 text-center text-mute">
-                Keine anstehenden Termine.{" "}
+                {t("home.events.empty")}{" "}
                 <Link href="/termine" className="text-accent-hi hover:underline">
-                  Anlegen →
+                  {t("home.events.create")}
                 </Link>
               </div>
             ) : (
@@ -278,7 +279,7 @@ export default async function DashboardPage() {
                     >
                       {event.myStatus
                         ? ATTENDANCE_STATUS[event.myStatus].symbol
-                        : "offen"}
+                        : t("home.events.open")}
                     </span>
                   </Link>
                 ))}
@@ -287,9 +288,9 @@ export default async function DashboardPage() {
           </section>
 
           <section>
-            <h2 className="headline mb-3 text-lg">Zuletzt im Bandchat</h2>
+            <h2 className="headline mb-3 text-lg">{t("home.chat.title")}</h2>
             {recentComments.length === 0 ? (
-              <div className="card p-8 text-center text-mute">Noch keine Kommentare.</div>
+              <div className="card p-8 text-center text-mute">{t("home.chat.empty")}</div>
             ) : (
               <div className="space-y-2">
                 {recentComments.map(({ comment, userName, songTitle }) => (
@@ -302,7 +303,7 @@ export default async function DashboardPage() {
                       <span className="font-semibold text-accent-hi">
                         {userName}
                       </span>{" "}
-                      zu{" "}
+                      {t("home.chat.on")}{" "}
                       <span className="font-semibold group-hover:text-accent-hi">
                         {songTitle}
                       </span>{" "}

@@ -17,13 +17,12 @@ export const nav: Dictionary["nav"] = {
     logoutConfirm: "Really log out?",
   },
   undo: {
-    quoted: "“{label}”",
-    inTrash: "is now in the trash.",
+    message: "<b>“{label}”</b> is now in the trash.",
     restore: "Undo",
   },
   version: {
-    available: "New version available",
-    hint: "Reload to use it.",
+    available: "<b>New version available</b>. Reload to use it.",
+    availableVersion: "<b>New version available</b> (→ {version}). Reload to use it.",
     reload: "Reload",
     later: "Later",
   },

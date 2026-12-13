@@ -15,13 +15,12 @@ export const nav = {
     logoutConfirm: "Wirklich abmelden?",
   },
   undo: {
-    quoted: "„{label}\"",
-    inTrash: "liegt jetzt im Papierkorb.",
+    message: "<b>„{label}\"</b> liegt jetzt im Papierkorb.",
     restore: "Rückgängig",
   },
   version: {
-    available: "Neue Version verfügbar",
-    hint: "Lade neu, um sie zu nutzen.",
+    available: "<b>Neue Version verfügbar</b>. Lade neu, um sie zu nutzen.",
+    availableVersion: "<b>Neue Version verfügbar</b> (→ {version}). Lade neu, um sie zu nutzen.",
     reload: "Neu laden",
     later: "Später",
   },

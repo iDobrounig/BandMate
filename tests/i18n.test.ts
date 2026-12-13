@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDefaultLocale, pickLocale, resolveLocale } from "@/lib/i18n/config";
 import { createT, getDictionary } from "@/lib/i18n/dictionaries";
 import { translate, type Dictionary } from "@/lib/i18n/translate";
+import { createElement } from "react";
+import { rich } from "@/lib/i18n/rich";
 
 // Fixture für Platzhalter-/Plural-Mechanik (nicht Teil des echten Wörterbuchs).
 const fixture = {
@@ -113,6 +115,33 @@ describe("Wörterbücher", () => {
       expect(de[i][1].trim(), de[i][0]).not.toBe("");
       expect(en[i][1].trim(), en[i][0]).not.toBe("");
       expect(names(en[i][1]), de[i][0]).toEqual(names(de[i][1]));
+      expect(tagNames(en[i][1]), de[i][0]).toEqual(tagNames(de[i][1]));
     }
+  });
+});
+
+const tagNames = (s: string) => [...s.matchAll(/<(\w+)>/g)].map((m) => m[1]).sort();
+
+describe("rich", () => {
+  const up = { b: (s: string) => s.toUpperCase() };
+  it("ruft den Callback je Tag auf", () => {
+    expect(rich("a <b>x</b> c", up)).toEqual(["a ", "X", " c"]);
+  });
+  it("lässt unbekannte Tags als Text stehen", () => {
+    expect(rich("a <i>x</i> c", up)).toEqual(["a <i>x</i> c"]);
+    expect(rich("a <i>x</i> <b>y</b>", up)).toEqual(["a <i>x</i> ", "Y"]);
+  });
+  it("ersetzt Platzhalter, deutet aber Tags in Werten nicht", () => {
+    expect(rich("Hi <b>{band}</b>!", up, { band: "Foo" })).toEqual(["Hi ", "FOO", "!"]);
+    expect(rich("Hi {band}!", up, { band: "<b>x</b>" })).toEqual(["Hi <b>x</b>!"]);
+    expect(rich("Hi <b>{band}</b>!", { b: (s) => `[${s}]` }, { band: "<b>x</b>" })).toEqual([
+      "Hi ",
+      "[<b>x</b>]",
+      "!",
+    ]);
+  });
+  it("gibt React-Elemente mit Schlüssel zurück", () => {
+    const nodes = rich("<b>a</b> und <b>b</b>", { b: (s) => createElement("strong", null, s) });
+    expect(nodes.map((n) => (n as { key: string }).key ?? null)).toEqual(["0", null, "2"]);
   });
 });

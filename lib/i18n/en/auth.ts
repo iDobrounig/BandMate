@@ -27,7 +27,7 @@ export const auth: Dictionary["auth"] = {
   invite: {
     title: "Invitation",
     invalid: "This invitation link is invalid or has expired.",
-    invitedTo: "You've been invited to {band}.",
+    invitedTo: "You've been invited to <b>{band}</b>.",
     superAdmin: "Super admin accounts can't join a band.",
     wrongAccount:
       "This invitation is for {invited}, but you're logged in as {email}. Log out and open the link again.",

@@ -3,6 +3,7 @@ import { fetchTrashLabel, parseUndo } from "@/lib/trash";
 import { RestoreButton } from "@/components/trash";
 import { IconTrash } from "@/components/icons";
 import { getT } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/rich";
 
 /**
  * „Rückgängig" direkt nach dem Löschen (Entwurf E4). Der häufigste Fehlerfall
@@ -26,8 +27,7 @@ export async function UndoBanner({ undo }: { undo: string | undefined }) {
       {/* basis-full: am Handy gehören die Buttons unter den Text. Ohne das
           schrumpft der Titel auf eine Spalte von zwei Wörtern Breite. */}
       <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm sm:basis-auto">
-        <span className="font-semibold">{t("nav.undo.quoted", { label })}</span>{" "}
-        {t("nav.undo.inTrash")}
+        {rich(t("nav.undo.message"), { b: (s) => <span className="font-semibold">{s}</span> }, { label })}
       </p>
       <div className="flex shrink-0 gap-2">
         <RestoreButton

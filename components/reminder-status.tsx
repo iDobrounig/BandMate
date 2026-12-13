@@ -19,7 +19,7 @@ export function ReminderStatusLine({ status, locale }: { status: ReminderStatus;
     : t(errorCount > 0 ? "events.reminder.lastRunErrors" : "events.reminder.lastRun", {
         when: formatDateTime(lastRunAt, locale),
         sent: t("events.reminder.mails", { count: sentCount }),
-        errors: errorCount,
+        count: errorCount,
       });
 
   return (

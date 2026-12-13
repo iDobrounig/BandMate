@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { IconRepeat } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
+
+const bold = { b: (s: string) => <span className="font-semibold">{s}</span> };
 
 const MY_BUILD = process.env.NEXT_PUBLIC_APP_BUILD ?? "";
 
@@ -65,8 +68,9 @@ export function VersionWatcher() {
     <div className="card mb-6 flex flex-wrap items-center gap-x-3 gap-y-3 border-accent/40 bg-accent/5 p-4">
       <IconRepeat className="size-5 shrink-0 text-accent" />
       <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] text-sm sm:basis-auto">
-        <span className="font-semibold">{t("nav.version.available")}</span>
-        {server!.version ? ` (→ ${server!.version})` : ""}. {t("nav.version.hint")}
+        {server!.version
+          ? rich(t("nav.version.availableVersion"), bold, { version: server!.version })
+          : rich(t("nav.version.available"), bold)}
       </p>
       <div className="flex shrink-0 gap-2">
         <button

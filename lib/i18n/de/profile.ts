@@ -56,10 +56,8 @@ export const profile = {
     checking: "Prüfe dieses Gerät …",
     unsupported: "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
     iosIntro: "Auf iPhone und iPad geht Push nur in der installierten App:",
-    iosStep1: "In Safari auf {share} tippen",
-    iosShare: "Teilen",
-    iosStep2: "{homescreen} wählen",
-    iosHomescreen: "Zum Home-Bildschirm",
+    iosStep1: "In Safari auf <b>Teilen</b> tippen",
+    iosStep2: "<b>Zum Home-Bildschirm</b> wählen",
     iosStep3: "BandMate vom Home-Bildschirm öffnen und hier aktivieren",
     blocked:
       "Benachrichtigungen sind für BandMate blockiert. Erlaube sie in den Einstellungen deines Geräts bzw. Browsers (Website-Einstellungen → Benachrichtigungen) und lade die Seite danach neu.",

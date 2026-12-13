@@ -1,22 +1,35 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { TodoData } from "@/lib/todo";
 import type { ProgramEntry } from "@/lib/queries";
 import { formatDate } from "@/lib/format";
-import type { Locale } from "@/lib/i18n/config";
+import { getT } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/rich";
+import type { T } from "@/lib/i18n/translate";
 
 /** Songliste (Agenda) bzw. verknüpfte Setliste als kurzer Textzusatz. */
-function programSongsLabel(entry: ProgramEntry): string {
+function programSongsLabel(entry: ProgramEntry, t: T): string {
   if (entry.agendaSongs.length > 0) {
     const shown = entry.agendaSongs.slice(0, 4).map((s) => s.title);
     return shown.join(", ") + (entry.agendaSongs.length > 4 ? ` +${entry.agendaSongs.length - 4}` : "");
   }
   if (entry.setlist) {
-    return `Setliste: ${entry.setlist.name} (${entry.setlist.songCount} ${
-      entry.setlist.songCount === 1 ? "Song" : "Songs"
-    })`;
+    return t("home.todo.setlistLabel", {
+      name: entry.setlist.name,
+      songs: t("home.songCount", { count: entry.setlist.songCount }),
+    });
   }
-  return "noch nichts geplant";
+  return t("home.todo.nothingPlanned");
 }
+
+/** Fetter Link auf `href` für das Tag `<l>`. */
+const link = (href: string) => ({
+  l: (s: string) => (
+    <Link href={href} className="font-semibold hover:text-accent-hi">
+      {s}
+    </Link>
+  ),
+});
 
 /**
  * „Was muss ich tun?" — persönliche Aufgabenliste ganz oben auf dem Dashboard.
@@ -25,130 +38,103 @@ function programSongsLabel(entry: ProgramEntry): string {
  * prüft trotzdem, ob überhaupt Probe/Gig/Todo vorhanden ist, damit er bei
  * einer wirklich leeren Band (keine Termine, keine Vorschläge) ganz wegbleibt.
  */
-export function TodoBlock({
+export async function TodoBlock({
   todo,
   programs,
-  locale,
 }: {
-  locale: Locale;
   todo: TodoData;
   programs: { probe: ProgramEntry | null; gig: ProgramEntry | null };
 }) {
+  const t = await getT();
+  const when = (date: string, startTime: string | null) =>
+    startTime
+      ? t("home.todo.onAt", { date: formatDate(date, t.locale), time: startTime })
+      : t("home.todo.on", { date: formatDate(date, t.locale) });
+
   return (
     <section className="card border-accent/30 bg-accent/5 p-5">
-      <h2 className="headline mb-3 text-lg text-accent-hi">Was für dich ansteht</h2>
+      <h2 className="headline mb-3 text-lg text-accent-hi">{t("home.todo.title")}</h2>
       <ul className="space-y-2.5 text-sm">
         {programs.probe && (
-          <li className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              Nächste Probe:{" "}
-              <Link
-                href={`/termine/${programs.probe.event.id}`}
-                className="font-semibold hover:text-accent-hi"
-              >
-                {programs.probe.event.title}
-              </Link>{" "}
-              am {formatDate(programs.probe.event.date, locale)}
-              {programs.probe.event.startTime ? `, ${programs.probe.event.startTime} Uhr` : ""}{" "}
-              — {programSongsLabel(programs.probe)}
-            </span>
-          </li>
+          <Item>
+            {rich(t("home.todo.nextRehearsal"), link(`/termine/${programs.probe.event.id}`), {
+              title: programs.probe.event.title,
+              when: when(programs.probe.event.date, programs.probe.event.startTime),
+              songs: programSongsLabel(programs.probe, t),
+            })}
+          </Item>
         )}
         {programs.gig && (
-          <li className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              Nächster Gig:{" "}
-              <Link
-                href={`/termine/${programs.gig.event.id}`}
-                className="font-semibold hover:text-accent-hi"
-              >
-                {programs.gig.event.title}
-              </Link>{" "}
-              am {formatDate(programs.gig.event.date, locale)}
-              {programs.gig.event.startTime ? `, ${programs.gig.event.startTime} Uhr` : ""}{" "}
-              — {programSongsLabel(programs.gig)}
-            </span>
-          </li>
+          <Item>
+            {rich(t("home.todo.nextGig"), link(`/termine/${programs.gig.event.id}`), {
+              title: programs.gig.event.title,
+              when: when(programs.gig.event.date, programs.gig.event.startTime),
+              songs: programSongsLabel(programs.gig, t),
+            })}
+          </Item>
         )}
         {todo.offeneTermine.map((termin) => (
-          <li key={`e${termin.id}`} className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              <Link href={`/termine/${termin.id}`} className="font-semibold hover:text-accent-hi">
-                {termin.title}
-              </Link>{" "}
-              am {formatDate(termin.date, locale)}
-              {termin.startTime ? `, ${termin.startTime} Uhr` : ""} — noch nicht zu-/abgesagt
-            </span>
-          </li>
+          <Item key={`e${termin.id}`}>
+            {rich(t("home.todo.openEvent"), link(`/termine/${termin.id}`), {
+              title: termin.title,
+              when: when(termin.date, termin.startTime),
+            })}
+          </Item>
         ))}
 
         {todo.offeneVorschlaege.length > 0 && (
-          <li className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              {todo.offeneVorschlaege.length === 1 ? (
-                <>
-                  Noch nicht abgestimmt:{" "}
-                  <Link
-                    href={`/songs/${todo.offeneVorschlaege[0].id}`}
-                    className="font-semibold hover:text-accent-hi"
-                  >
-                    {todo.offeneVorschlaege[0].title}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href="/songs?status=suggestion" className="font-semibold hover:text-accent-hi">
-                    {todo.offeneVorschlaege.length} Vorschläge
-                  </Link>{" "}
-                  warten auf deine Stimme
-                </>
-              )}
-            </span>
-          </li>
+          <Item>
+            {todo.offeneVorschlaege.length === 1
+              ? rich(
+                  t("home.todo.voteOne"),
+                  link(`/songs/${todo.offeneVorschlaege[0].id}`),
+                  { title: todo.offeneVorschlaege[0].title },
+                )
+              : rich(
+                  t("home.todo.voteMany", { count: todo.offeneVorschlaege.length }),
+                  link("/songs?status=suggestion"),
+                )}
+          </Item>
         )}
 
         {todo.ungeuebteAgenda.map((a) => (
-          <li key={`a${a.eventId}`} className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              Für{" "}
-              <Link href={`/termine/${a.eventId}`} className="font-semibold hover:text-accent-hi">
-                {a.eventTitle}
-              </Link>{" "}
-              am {formatDate(a.date, locale)}:{" "}
-              {a.songs.length === 1
-                ? "1 Agenda-Song, den du noch nicht kannst"
-                : `${a.songs.length} Agenda-Songs, die du noch nicht kannst`}{" "}
-              (
-              {a.songs.slice(0, 3).map((s, i) => (
-                <span key={s.id}>
-                  {i > 0 ? ", " : ""}
-                  <Link href={`/songs/${s.id}`} className="hover:text-accent-hi">
-                    {s.title}
-                  </Link>
-                </span>
-              ))}
-              {a.songs.length > 3 ? " …" : ""})
-            </span>
-          </li>
+          <Item key={`a${a.eventId}`}>
+            {rich(
+              t("home.todo.agenda", { count: a.songs.length }),
+              {
+                ...link(`/termine/${a.eventId}`),
+                songs: () => (
+                  <>
+                    {a.songs.slice(0, 3).map((s, i) => (
+                      <span key={s.id}>
+                        {i > 0 ? ", " : ""}
+                        <Link href={`/songs/${s.id}`} className="hover:text-accent-hi">
+                          {s.title}
+                        </Link>
+                      </span>
+                    ))}
+                    {a.songs.length > 3 ? " …" : ""}
+                  </>
+                ),
+              },
+              { title: a.eventTitle, when: when(a.date, null) },
+            )}
+          </Item>
         ))}
 
         {todo.neueKommentare > 0 && (
-          <li className="flex items-start gap-2">
-            <span className="mt-0.5 text-accent">▸</span>
-            <span>
-              {todo.neueKommentare === 1
-                ? "1 neuer Kommentar"
-                : `${todo.neueKommentare} neue Kommentare`}{" "}
-              seit deinem letzten Besuch
-            </span>
-          </li>
+          <Item>{t("home.todo.newComments", { count: todo.neueKommentare })}</Item>
         )}
       </ul>
     </section>
+  );
+}
+
+function Item({ children }: { children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span className="mt-0.5 text-accent">▸</span>
+      <span>{children}</span>
+    </li>
   );
 }

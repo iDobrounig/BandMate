@@ -33,9 +33,8 @@ export const events: Dictionary["events"] = {
   },
   calendar: {
     subscribe: "Subscribe to calendar",
-    introKeyword: "calendar subscription",
     intro:
-      'Add this URL in your calendar app as a {subscription} (iPhone: Settings → Calendar → Accounts → Subscribed Calendars; Google Calendar: "From URL"). New events then show up automatically.',
+      'Add this URL in your calendar app as a <b>calendar subscription</b> (iPhone: Settings → Calendar → Accounts → Subscribed Calendars; Google Calendar: "From URL"). New events then show up automatically.',
     copy: "Copy",
     copied: "✓ Copied",
     secretWarning: "The URL contains a secret key — only share it with band members.",
@@ -127,7 +126,10 @@ export const events: Dictionary["events"] = {
   reminder: {
     never: "No reminder run recorded yet — is the cron job set up?",
     lastRun: "Last reminder run: {when} · {sent} · no errors",
-    lastRunErrors: "Last reminder run: {when} · {sent} · {errors} errors",
+    lastRunErrors: {
+      one: "Last reminder run: {when} · {sent} · {count} error",
+      other: "Last reminder run: {when} · {sent} · {count} errors",
+    },
     mails: { one: "{count} email", other: "{count} emails" },
     check: "check",
   },

@@ -25,7 +25,7 @@ export const auth = {
   invite: {
     title: "Einladung",
     invalid: "Dieser Einladungslink ist ungültig oder abgelaufen.",
-    invitedTo: "Du wurdest zu {band} eingeladen.",
+    invitedTo: "Du wurdest zu <b>{band}</b> eingeladen.",
     superAdmin: "Super-Admin-Konten können keiner Band beitreten.",
     wrongAccount:
       "Diese Einladung gilt für {invited}, du bist aber als {email} angemeldet. Melde dich ab und öffne den Link erneut.",

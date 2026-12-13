@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { IconCalendar } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
-
-// Platzhalter-Marker, an dem der Einleitungssatz für das <strong> geteilt wird.
-const MARK = "\u0001";
+import { rich } from "@/lib/i18n/rich";
 
 /**
  * Zeigt die Abo-URL des ICS-Feeds mit Kopier-Button. Die absolute URL wird
@@ -37,12 +35,7 @@ export function CalendarSubscribe({
       {open && (
         <div className="card absolute right-0 z-30 mt-2 w-80 space-y-2 p-4 text-left text-sm sm:w-96">
           <p className="text-mute">
-            {t("events.calendar.intro", { subscription: MARK })
-              .split(MARK)
-              .flatMap((part, i) => [
-                i > 0 ? <strong key="kw">{t("events.calendar.introKeyword")}</strong> : null,
-                part,
-              ])}
+            {rich(t("events.calendar.intro"), { b: (s) => <strong>{s}</strong> })}
           </p>
           <div className="flex gap-2">
             <input

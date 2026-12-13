@@ -1,0 +1,60 @@
+export const home = {
+  greeting: "Servus, {name}!",
+  summaryOpen: { one: "{count} offener Vorschlag", other: "{count} offene Vorschläge" },
+  summaryRehearsing: "{count} in Probe",
+  summaryRepertoire: "{count} im Repertoire",
+  suggestSong: "+ Song vorschlagen",
+  all: "alle →",
+  songCount: { one: "{count} Song", other: "{count} Songs" },
+  hot: {
+    title: "Heiße Vorschläge",
+    empty: "Keine offenen Vorschläge — Zeit für neue Ideen!",
+    by: "von {name}",
+    openShort: "offen",
+    openLong: "noch nicht abgestimmt",
+  },
+  rehearsing: {
+    title: "Gerade in Probe",
+    ready: { one: "✓ {count} kann's", other: "✓ {count} können's" },
+  },
+  setlists: {
+    title: "Setlisten",
+    empty: "Keine anstehenden Setlisten.",
+    create: "Anlegen →",
+    noDate: "ohne Datum",
+  },
+  events: {
+    title: "Nächste Termine",
+    empty: "Keine anstehenden Termine.",
+    create: "Anlegen →",
+    open: "offen",
+  },
+  chat: {
+    title: "Zuletzt im Bandchat",
+    empty: "Noch keine Kommentare.",
+    on: "zu",
+  },
+  todo: {
+    title: "Was für dich ansteht",
+    on: "am {date}",
+    onAt: "am {date}, {time} Uhr",
+    nextRehearsal: "Nächste Probe: <l>{title}</l> {when} — {songs}",
+    nextGig: "Nächster Gig: <l>{title}</l> {when} — {songs}",
+    openEvent: "<l>{title}</l> {when} — noch nicht zu-/abgesagt",
+    voteOne: "Noch nicht abgestimmt: <l>{title}</l>",
+    voteMany: {
+      one: "<l>{count} Vorschlag</l> wartet auf deine Stimme",
+      other: "<l>{count} Vorschläge</l> warten auf deine Stimme",
+    },
+    agenda: {
+      one: "Für <l>{title}</l> {when}: 1 Agenda-Song, den du noch nicht kannst (<songs></songs>)",
+      other: "Für <l>{title}</l> {when}: {count} Agenda-Songs, die du noch nicht kannst (<songs></songs>)",
+    },
+    newComments: {
+      one: "1 neuer Kommentar seit deinem letzten Besuch",
+      other: "{count} neue Kommentare seit deinem letzten Besuch",
+    },
+    setlistLabel: "Setliste: {name} ({songs})",
+    nothingPlanned: "noch nichts geplant",
+  },
+} as const;

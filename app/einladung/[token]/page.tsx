@@ -4,6 +4,7 @@ import { fetchValidInvite } from "@/lib/invites";
 import { JoinBandButton, NewAccountForm } from "@/components/invite-forms";
 import { LogoutForm } from "@/components/logout-form";
 import { getT } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/rich";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -19,9 +20,6 @@ export default async function EinladungPage({
   const { token } = await params;
   const valid = await fetchValidInvite(token);
   const user = await currentUser();
-
-  // Bandname fett: Satz am Platzhalter teilen.
-  const invitedTo = t("auth.invite.invitedTo", { band: "\u0000" }).split("\u0000");
 
   return (
     <main className="flex flex-1 items-center justify-center p-6">
@@ -43,9 +41,11 @@ export default async function EinladungPage({
         ) : (
           <div className="card p-6">
             <p className="mb-5 text-center text-sm text-mute">
-              {invitedTo[0]}
-              <span className="font-semibold text-ink">{valid.bandName}</span>
-              {invitedTo[1]}
+              {rich(
+                t("auth.invite.invitedTo"),
+                { b: (s) => <span className="font-semibold text-ink">{s}</span> },
+                { band: valid.bandName },
+              )}
             </p>
 
             {user && user.isSuperAdmin ? (

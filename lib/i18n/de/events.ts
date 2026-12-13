@@ -31,9 +31,8 @@ export const events = {
   },
   calendar: {
     subscribe: "Kalender abonnieren",
-    introKeyword: "Kalender-Abo",
     intro:
-      'Diese URL in deiner Kalender-App als {subscription} hinzufügen (iPhone: Einstellungen → Kalender → Accounts → Kalenderabo; Google Kalender: „Per URL hinzufügen"). Neue Termine erscheinen dann automatisch.',
+      'Diese URL in deiner Kalender-App als <b>Kalender-Abo</b> hinzufügen (iPhone: Einstellungen → Kalender → Accounts → Kalenderabo; Google Kalender: „Per URL hinzufügen"). Neue Termine erscheinen dann automatisch.',
     copy: "Kopieren",
     copied: "✓ Kopiert",
     secretWarning: "Die URL enthält einen geheimen Schlüssel — nur mit Bandmitgliedern teilen.",
@@ -125,7 +124,10 @@ export const events = {
   reminder: {
     never: "Noch kein Erinnerungs-Lauf verzeichnet — Cron-Job eingerichtet?",
     lastRun: "Letzter Erinnerungs-Lauf: {when} · {sent} · keine Fehler",
-    lastRunErrors: "Letzter Erinnerungs-Lauf: {when} · {sent} · {errors} Fehler",
+    lastRunErrors: {
+      one: "Letzter Erinnerungs-Lauf: {when} · {sent} · {count} Fehler",
+      other: "Letzter Erinnerungs-Lauf: {when} · {sent} · {count} Fehler",
+    },
     mails: { one: "{count} Mail", other: "{count} Mails" },
     check: "prüfen",
   },

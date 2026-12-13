@@ -58,10 +58,8 @@ export const profile: Dictionary["profile"] = {
     checking: "Checking this device …",
     unsupported: "This browser doesn't support push notifications.",
     iosIntro: "On iPhone and iPad, push only works in the installed app:",
-    iosStep1: "In Safari, tap {share}",
-    iosShare: "Share",
-    iosStep2: "Choose {homescreen}",
-    iosHomescreen: "Add to Home Screen",
+    iosStep1: "In Safari, tap <b>Share</b>",
+    iosStep2: "Choose <b>Add to Home Screen</b>",
     iosStep3: "Open BandMate from your home screen and enable it here",
     blocked:
       "Notifications are blocked for BandMate. Allow them in your device or browser settings (site settings → notifications) and reload the page.",
