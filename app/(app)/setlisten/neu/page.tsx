@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireBandContext } from "@/lib/auth";
 import { SetlistForm } from "@/components/setlist-forms";
 import { getT } from "@/lib/i18n/server";
 
@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
 export default async function NeueSetlistePage() {
   const t = await getT();
-  await requireUser();
+  await requireBandContext();
 
   return (
     <div className="max-w-2xl">

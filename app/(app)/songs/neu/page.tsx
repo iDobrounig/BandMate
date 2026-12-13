@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireBandContext } from "@/lib/auth";
 import { SongForm } from "@/components/song-form";
 import { instrumentSuggestions } from "@/lib/instruments";
 import { getT } from "@/lib/i18n/server";
@@ -9,7 +9,7 @@ export async function generateMetadata() {
 }
 
 export default async function NeuerSongPage() {
-  await requireUser();
+  await requireBandContext();
   const t = await getT();
 
   return (

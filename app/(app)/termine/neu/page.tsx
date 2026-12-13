@@ -1,5 +1,5 @@
-import { asc } from "drizzle-orm";
-import { requireUser } from "@/lib/auth";
+import { and, asc, eq } from "drizzle-orm";
+import { requireBandContext } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { setlists } from "@/lib/db/schema";
 import { setlistAktiv } from "@/lib/db/filters";
@@ -12,12 +12,12 @@ export async function generateMetadata() {
 
 export default async function NeuerTerminPage() {
   const t = await getT();
-  await requireUser();
+  const { bandId } = await requireBandContext();
 
   const setlistOptions = await db
     .select({ id: setlists.id, name: setlists.name })
     .from(setlists)
-    .where(setlistAktiv)
+    .where(and(eq(setlists.bandId, bandId), setlistAktiv))
     .orderBy(asc(setlists.name));
 
   return (

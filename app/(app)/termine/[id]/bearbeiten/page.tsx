@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
-import { requireUser } from "@/lib/auth";
+import { requireBandContext } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { events, setlists } from "@/lib/db/schema";
 import { eventAktiv, setlistAktiv } from "@/lib/db/filters";
@@ -18,18 +18,18 @@ export default async function TerminBearbeitenPage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getT();
-  await requireUser();
+  const { bandId } = await requireBandContext();
   const { id } = await params;
   const eventId = Number(id);
 
   const [event, setlistOptions] = await Promise.all([
     db.query.events.findFirst({
-      where: and(eq(events.id, eventId), eventAktiv),
+      where: and(eq(events.id, eventId), eq(events.bandId, bandId), eventAktiv),
     }),
     db
       .select({ id: setlists.id, name: setlists.name })
       .from(setlists)
-      .where(setlistAktiv)
+      .where(and(eq(setlists.bandId, bandId), setlistAktiv))
       .orderBy(asc(setlists.name)),
   ]);
   if (!event) notFound();

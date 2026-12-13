@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
-import { requireUser } from "@/lib/auth";
+import { requireBandContext } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { setlists } from "@/lib/db/schema";
 import { setlistAktiv } from "@/lib/db/filters";
@@ -19,12 +19,12 @@ export default async function SetlistBearbeitenPage({
   params: Promise<{ id: string }>;
 }) {
   const t = await getT();
-  await requireUser();
+  const { bandId } = await requireBandContext();
   const { id } = await params;
   const setlistId = Number(id);
 
   const setlist = await db.query.setlists.findFirst({
-    where: and(eq(setlists.id, setlistId), setlistAktiv),
+    where: and(eq(setlists.id, setlistId), eq(setlists.bandId, bandId), setlistAktiv),
   });
   if (!setlist) notFound();
 
