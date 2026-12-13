@@ -37,16 +37,19 @@ beforeEach(async () => {
 
 afterEach(() => {
   for (const k of Object.keys(VAPID)) delete process.env[k];
+  delete process.env.DEFAULT_LOCALE;
 });
 
 const opts = (over: Partial<NotifyOpts> = {}): NotifyOpts => ({
   kind: "suggestion",
   bandId: f.bandId,
-  subject: "Neuer Songvorschlag: Wonderwall",
-  heading: "Neuer Songvorschlag",
-  intro: "Anna hat einen neuen Song vorgeschlagen:",
-  highlight: "Wonderwall – Oasis",
-  cta: { label: "Ansehen", url: "/songs/1" },
+  content: (t) => ({
+    subject: t("notify.suggestion.subject", { title: "Wonderwall" }),
+    heading: t("notify.suggestion.heading"),
+    intro: t("notify.suggestion.intro", { name: "Anna" }),
+    highlight: "Wonderwall – Oasis",
+    cta: { label: t("notify.suggestion.cta"), url: "/songs/1" },
+  }),
   excludeUserId: f.users.anna.id,
   ...over,
 });
@@ -59,6 +62,17 @@ const geraet = (userId: number, n = userId) =>
   );
 const kanal = (userId: number, notifyChannel: "beides" | "push" | "mail") =>
   db.update(users).set({ notifyChannel }).where(eq(users.id, userId));
+const sprache = (userId: number, locale: string | null) =>
+  db.update(users).set({ locale }).where(eq(users.id, userId));
+/** Push-Payload je Person (Endpoint endet auf die User-ID, siehe `geraet`). */
+const pushAn = (userId: number) => {
+  const call = push.mock.calls.find((c) =>
+    (c[0] as { endpoint: string }).endpoint.endsWith(`/${userId}`)
+  );
+  return call ? JSON.parse(String(call[1])) : undefined;
+};
+/** Mail-Aufruf, der an diese Adresse ging. */
+const mailMit = (email: string) => mail.mock.calls.find((c) => c[0].includes(email));
 const sortiert = (ids: number[]) => [...ids].sort();
 const mailAn = () => (mail.mock.calls[0]?.[0] ?? []).slice().sort();
 /** Alle Adressen über alle Mail-Aufrufe (Rückfall-Mails kommen separat). */
@@ -176,5 +190,72 @@ describe("deliverNotification", () => {
       url: "/songs/1",
     });
     expect(push.mock.calls[0][2]).toMatchObject({ TTL: 86400, urgency: "normal" });
+  });
+});
+
+describe("deliverNotification — Sprache der Empfänger", () => {
+  it("gemischte Empfänger: je Sprachgruppe eine Mail und Push in der eigenen Sprache", async () => {
+    // bert: keine Sprache gespeichert → Instanz-Standard de; clara: en
+    await sprache(f.users.clara.id, "en");
+    await geraet(f.users.bert.id);
+    await geraet(f.users.clara.id);
+
+    const r = await deliverNotification(opts());
+
+    expect(sortiert(r.push)).toEqual(sortiert([f.users.bert.id, f.users.clara.id]));
+    expect(sortiert(r.mail)).toEqual(sortiert([f.users.bert.id, f.users.clara.id]));
+    expect(mail).toHaveBeenCalledTimes(2);
+
+    const de = mailMit("bert@test.at")!;
+    expect(de[0]).toEqual(["bert@test.at"]);
+    expect(de[1]).toMatchObject({
+      subject: "Neuer Songvorschlag: Wonderwall",
+      heading: "Neuer Songvorschlag",
+      cta: { label: "Jetzt anhören und abstimmen", url: "/songs/1" },
+    });
+    expect(de[2].locale).toBe("de");
+
+    const en = mailMit("clara@test.at")!;
+    expect(en[0]).toEqual(["clara@test.at"]);
+    expect(en[1]).toMatchObject({
+      subject: "New song suggestion: Wonderwall",
+      heading: "New song suggestion",
+      cta: { label: "Listen and vote now", url: "/songs/1" },
+    });
+    expect(en[2].locale).toBe("en");
+
+    expect(pushAn(f.users.bert.id)).toMatchObject({
+      title: "BandMate · Testband",
+      body: "Anna hat einen neuen Song vorgeschlagen: Wonderwall – Oasis",
+    });
+    expect(pushAn(f.users.clara.id)).toMatchObject({
+      title: "BandMate · Testband",
+      body: "Anna suggested a new song: Wonderwall – Oasis",
+    });
+  });
+
+  it("Mail-Rückfall geht in der Sprache der jeweiligen Person raus", async () => {
+    await sprache(f.users.clara.id, "en");
+    await geraet(f.users.clara.id);
+    await kanal(f.users.clara.id, "push");
+    push.mockRejectedValue(Object.assign(new Error("gone"), { statusCode: 410 }));
+
+    const r = await deliverNotification(opts());
+
+    expect(r.mail).toContain(f.users.clara.id);
+    const en = mailMit("clara@test.at")!;
+    expect(en[0]).toEqual(["clara@test.at"]);
+    expect(en[1].subject).toBe("New song suggestion: Wonderwall");
+  });
+
+  it("DEFAULT_LOCALE=en: Person ohne gespeicherte Sprache bekommt Englisch", async () => {
+    process.env.DEFAULT_LOCALE = "en";
+    await sprache(f.users.clara.id, "de");
+
+    await deliverNotification(opts());
+
+    expect(mail).toHaveBeenCalledTimes(2);
+    expect(mailMit("bert@test.at")![1].subject).toBe("New song suggestion: Wonderwall");
+    expect(mailMit("clara@test.at")![1].subject).toBe("Neuer Songvorschlag: Wonderwall");
   });
 });

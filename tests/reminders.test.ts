@@ -311,3 +311,26 @@ describe("runReminders mit Push", () => {
     expect(r.note).toContain("1 Push");
   });
 });
+
+describe("Sprache der Empfänger", () => {
+  it("baut Betreff und Inhalt je Person in deren Sprache", async () => {
+    await db.update(users).set({ locale: "en" }).where(eq(users.id, f.users.clara.id));
+    await terminAn(2, { title: "Sommerfest", kind: "gig" });
+    const geplant = await planReminders(URL);
+    const bert = geplant.find((p) => p.userId === f.users.bert.id)!;
+    const clara = geplant.find((p) => p.userId === f.users.clara.id)!;
+
+    expect(bert.locale).toBe("de");
+    expect(bert.subject).toBe("Sag noch zu: Sommerfest");
+    expect(bert.content.heading).toBe("Gig in 2 Tagen");
+    expect(bert.content.highlight).toMatch(/^Sommerfest — \d\d\.\d\d\.\d{4}, 19:30 Uhr$/);
+    expect(bert.content.details).toEqual(["Ort: Proberaum"]);
+
+    expect(clara.locale).toBe("en");
+    expect(clara.subject).toBe("Please RSVP: Sommerfest");
+    expect(clara.content.heading).toBe("Gig in 2 days");
+    expect(clara.content.highlight).toMatch(/^Sommerfest — \d\d\/\d\d\/\d{4}, 19:30$/);
+    expect(clara.content.details).toEqual(["Location: Proberaum"]);
+    expect(clara.content.cta?.label).toBe("RSVP");
+  });
+});

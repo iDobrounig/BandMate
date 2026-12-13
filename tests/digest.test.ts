@@ -16,6 +16,7 @@ import {
   type GatheredContent,
 } from "@/lib/digest";
 import { saveSettings } from "@/lib/notifications";
+import { createT } from "@/lib/i18n/dictionaries";
 import type { TodoData } from "@/lib/todo";
 import { anlegen } from "./helpers/fixtures";
 
@@ -77,6 +78,45 @@ describe("buildDigest", () => {
     expect(c.details!.some((d) => d.includes("auf deine Stimme"))).toBe(true);
     expect(c.details!.some((d) => d.includes("Sommerfest"))).toBe(true);
     expect(c.cta!.url).toBe("https://band.example.com/");
+  });
+});
+
+describe("buildDigest — Sprache und Mehrzahl", () => {
+  const mitKommentaren = (n: number): GatheredContent => ({ ...leerGathered, neueKommentare: n });
+
+  it("Deutsch (Standard): Betreff und echte Mehrzahl", () => {
+    const eins = buildDigest("Anna", mitKommentaren(1), leererTodo, "https://x")!;
+    expect(eins.subject).toBe("Dein Wochenrückblick");
+    expect(eins.heading).toBe("Dein BandMate-Wochenrückblick");
+    expect(eins.details).toContain("1 neuer Kommentar im Bandchat");
+    const drei = buildDigest("Anna", mitKommentaren(3), leererTodo, "https://x")!;
+    expect(drei.details).toContain("3 neue Kommentare im Bandchat");
+  });
+
+  it("Vorschläge: 1 Vorschlag wartet / 2 Vorschläge warten", () => {
+    const vorschlag = { id: 1, title: "X", artist: null };
+    const eins = buildDigest("Anna", leerGathered, { ...leererTodo, offeneVorschlaege: [vorschlag], gesamt: 1 }, "https://x")!;
+    expect(eins.details).toContain("1 Vorschlag wartet auf deine Stimme");
+    const zwei = buildDigest("Anna", leerGathered, { ...leererTodo, offeneVorschlaege: [vorschlag, { ...vorschlag, id: 2 }], gesamt: 2 }, "https://x")!;
+    expect(zwei.details).toContain("2 Vorschläge warten auf deine Stimme");
+  });
+
+  it("Englisch: Betreff, Anrede, Datum und Mehrzahl", () => {
+    const en = createT("en");
+    const g: GatheredContent = {
+      ...leerGathered,
+      neueTermine: [{ id: 9, title: "Summer fair", date: "2026-08-01" }],
+      neueKommentare: 1,
+    };
+    const c = buildDigest("Anna", g, leererTodo, "https://x", en)!;
+    expect(c.subject).toBe("Your weekly recap");
+    expect(c.heading).toBe("Your BandMate weekly recap");
+    expect(c.intro).toContain("Anna");
+    expect(c.details).toContain("1 new comment in the band chat");
+    expect(c.details).toContain("New event: Summer fair on 01/08/2026");
+    expect(c.cta!.label).toBe("Go to dashboard");
+    const drei = buildDigest("Anna", mitKommentaren(3), leererTodo, "https://x", en)!;
+    expect(drei.details).toContain("3 new comments in the band chat");
   });
 });
 

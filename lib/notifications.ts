@@ -99,6 +99,8 @@ export type Recipient = {
   email: string;
   /** WIE die Person benachrichtigt werden will (Push/Mail/beides). */
   notifyChannel: NotifyChannel;
+  /** Gespeicherte Sprache (null = Instanz-Standard) — Auflösung per resolveLocale(). */
+  locale: string | null;
 };
 
 /**
@@ -122,6 +124,7 @@ export async function fetchRecipients(
       name: users.name,
       email: users.email,
       notifyChannel: users.notifyChannel,
+      locale: users.locale,
     })
     .from(bandMembers)
     .innerJoin(users, eq(bandMembers.userId, users.id))

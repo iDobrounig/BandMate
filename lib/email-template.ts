@@ -1,3 +1,5 @@
+import type { T } from "@/lib/i18n/translate";
+
 const COLORS = {
   bg: "#f6f3ee",
   card: "#ffffff",
@@ -73,8 +75,10 @@ function buildBodyHtml(content: EmailContent): string {
   return parts.join("\n");
 }
 
+/** Fertiges Mail-HTML; feste Texte (Fußzeile …) und `lang` in der Sprache von `t`. */
 export function buildEmailHtml(
-  content: EmailContent & { preheader: string }
+  content: EmailContent & { preheader: string },
+  t: T
 ): string {
   const appUrl = process.env.APP_URL ?? "";
   const logo = appUrl
@@ -82,7 +86,7 @@ export function buildEmailHtml(
     : "";
 
   return `<!doctype html>
-<html lang="de">
+<html lang="${t.locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -114,8 +118,8 @@ ${buildBodyHtml(content)}
 </tr>
 <tr>
 <td style="padding:20px 4px 0; text-align:center; font-size:12px; color:${COLORS.mute};">
-BandMate · Internes Band-Dashboard<br>
-${appUrl ? `<a href="${appUrl}/profil" style="color:${COLORS.mute};">Benachrichtigungen verwalten</a>` : ""}
+${escapeHtml(t("mail.footer"))}<br>
+${appUrl ? `<a href="${appUrl}/profil" style="color:${COLORS.mute};">${escapeHtml(t("mail.manageNotifications"))}</a>` : ""}
 </td>
 </tr>
 </table>

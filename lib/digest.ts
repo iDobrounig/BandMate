@@ -13,6 +13,9 @@ import { fetchTodoForBands, type TodoData } from "@/lib/todo";
 import { fetchMemberships } from "@/lib/auth";
 import { createBatchMailer, isSmtpConfigured, type MailContent } from "@/lib/mail";
 import { formatDate } from "@/lib/format";
+import { createT } from "@/lib/i18n/dictionaries";
+import { resolveLocale } from "@/lib/i18n/config";
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Wochen-Digest (sonntags).
@@ -121,52 +124,65 @@ function hatInhalt(g: GatheredContent, todo: TodoData): boolean {
   );
 }
 
-/** Baut den Mailtext für einen Empfänger — oder null, wenn nichts zu berichten ist. */
+/**
+ * Baut den Mailtext für einen Empfänger — oder null, wenn nichts zu berichten
+ * ist. `t` = Sprache des Empfängers (Standard Deutsch).
+ */
 export function buildDigest(
   vorname: string,
   g: GatheredContent,
   todo: TodoData,
-  appUrl: string
-): MailContent | null {
+  appUrl: string,
+  t: T = createT("de")
+): (MailContent & { subject: string }) | null {
   if (!hatInhalt(g, todo)) return null;
 
+  const datum = (d: string) => formatDate(d, t.locale);
   const details: string[] = [];
 
   // Was du tun kannst
-  for (const t of todo.offeneTermine) {
+  for (const e of todo.offeneTermine) {
     details.push(
-      `Noch nicht zu-/abgesagt: ${t.title} am ${formatDate(t.date)}${
-        t.startTime ? `, ${t.startTime} Uhr` : ""
-      }`
+      t("digest.openRsvp", {
+        title: e.title,
+        when: e.startTime
+          ? t("notify.dateTime", { date: datum(e.date), time: e.startTime })
+          : datum(e.date),
+      })
     );
   }
   if (todo.offeneVorschlaege.length > 0) {
-    details.push(
-      `${todo.offeneVorschlaege.length} Vorschlag/Vorschläge warten auf deine Stimme`
-    );
+    details.push(t("digest.openSuggestions", { count: todo.offeneVorschlaege.length }));
   }
   for (const a of todo.ungeuebteAgenda) {
     details.push(
-      `Für ${a.eventTitle} am ${formatDate(a.date)}: ${a.songs.length} Agenda-Song(s), die du noch nicht kannst`
+      t("digest.unpracticed", {
+        title: a.eventTitle,
+        date: datum(a.date),
+        count: a.songs.length,
+      })
     );
   }
 
   // Was diese Woche passiert ist
   for (const s of g.neueVorschlaege) {
-    details.push(`Neuer Vorschlag: ${s.title}${s.artist ? ` – ${s.artist}` : ""}`);
+    details.push(
+      t("digest.newSuggestion", { song: `${s.title}${s.artist ? ` – ${s.artist}` : ""}` })
+    );
   }
   for (const e of g.neueTermine) {
-    details.push(`Neuer Termin: ${e.title} am ${formatDate(e.date)}`);
+    details.push(t("digest.newEvent", { title: e.title, date: datum(e.date) }));
   }
   if (g.neueKommentare > 0) {
-    details.push(`${g.neueKommentare} neue Kommentar(e) im Bandchat`);
+    details.push(t("digest.newComments", { count: g.neueKommentare }));
   }
 
   return {
-    heading: "Dein BandMate-Wochenrückblick",
-    intro: `Servus ${vorname}, das steht diese Woche für dich an:`,
+    subject: t("digest.subject"),
+    heading: t("digest.heading"),
+    intro: t("digest.intro", { name: vorname }),
     details,
-    cta: { label: "Zum Dashboard", url: `${appUrl}/` },
+    cta: { label: t("digest.cta"), url: `${appUrl}/` },
   };
 }
 
@@ -211,7 +227,7 @@ export async function runDigest(
   );
 
   const empfaenger = await db
-    .select({ id: users.id, name: users.name, email: users.email })
+    .select({ id: users.id, name: users.name, email: users.email, locale: users.locale })
     .from(users)
     .where(and(eq(users.active, true), eq(users.digestEnabled, true)));
 
@@ -255,7 +271,8 @@ export async function runDigest(
         fetchTodoForBands(person.id, bandIds, null), // Digest zählt keine „neuen Kommentare seit Besuch"
       ]);
 
-      const content = buildDigest(person.name.split(" ")[0], gathered, todo, appUrl);
+      const t = createT(resolveLocale(person.locale));
+      const content = buildDigest(person.name.split(" ")[0], gathered, todo, appUrl, t);
       // Nichts zu berichten: als „ok" loggen (nicht senden), damit kein zweiter
       // Lauf ihn anschreibt — aber keine leere Mail verschicken.
       if (!content) {
@@ -265,7 +282,7 @@ export async function runDigest(
 
       try {
         if (!mailer) throw new Error("SMTP nicht konfiguriert");
-        await mailer.send(person.email, "Dein Wochenrückblick", content);
+        await mailer.send(person.email, content.subject, content, t);
         await schreibeLog(person.id, "ok", null);
         sent++;
       } catch (err) {

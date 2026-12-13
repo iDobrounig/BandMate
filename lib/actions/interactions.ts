@@ -81,14 +81,16 @@ export async function addComment(
     notifyBand({
       kind: "comment",
       bandId,
-      subject: `Neuer Kommentar zu „${song.title}"`,
-      heading: "Neuer Kommentar",
-      intro: `${user.name} schreibt zu „${song.title}":`,
-      quote: body,
-      cta: {
-        label: "Antworten",
-        url: `${process.env.APP_URL ?? ""}/songs/${songId}`,
-      },
+      content: (t) => ({
+        subject: t("notify.comment.subject", { title: song.title }),
+        heading: t("notify.comment.heading"),
+        intro: t("notify.comment.intro", { name: user.name, title: song.title }),
+        quote: body,
+        cta: {
+          label: t("notify.comment.cta"),
+          url: `${process.env.APP_URL ?? ""}/songs/${songId}`,
+        },
+      }),
       excludeUserId: user.id,
     });
   }

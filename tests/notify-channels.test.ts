@@ -7,6 +7,7 @@ import {
   deviceLabel,
   readChannelForm,
 } from "@/lib/notify-channels";
+import { createT } from "@/lib/i18n/dictionaries";
 
 describe("planChannels", () => {
   it("folgt der Kanal-Tabelle aus dem Entwurf", () => {
@@ -180,6 +181,11 @@ describe("deviceLabel", () => {
       )
     ).toBe("Mac · Firefox");
     expect(deviceLabel(null)).toBe("Unbekanntes Gerät");
+    expect(deviceLabel(null, createT("de"))).toBe("Unbekanntes Gerät");
+    expect(deviceLabel(null, createT("en"))).toBe("Unknown device");
+    expect(deviceLabel("Mozilla/5.0 (X11; FreeBSD amd64) Firefox/120", createT("en"))).toBe(
+      "Device · Firefox"
+    );
   });
 });
 

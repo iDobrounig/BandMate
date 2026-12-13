@@ -21,9 +21,8 @@ import { countDevices } from "@/lib/push-subscriptions";
 import { isPushConfigured, sendToUser, PUSH_TTL } from "@/lib/push";
 import { planChannels, mailFallbackNeeded, toPushPayload } from "@/lib/notify-channels";
 import { createT } from "@/lib/i18n/dictionaries";
-
-// bis Task 10 (Empfänger-Sprache) fest Deutsch
-const tDe = createT("de");
+import { type Locale, resolveLocale } from "@/lib/i18n/config";
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Termin-Erinnerungen.
@@ -50,6 +49,8 @@ export type PlannedSend = {
   notifyChannel: NotifyChannel;
   /** für den Push-Titel */
   bandName: string;
+  /** Sprache der Person — Betreff/Inhalt sind schon darin gebaut, die Mail-Fußzeile folgt ihr. */
+  locale: Locale;
   refType: ReminderRefType;
   refId: number;
   subject: string;
@@ -65,8 +66,14 @@ export function tagePlus(tage: number, heute = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function terminZeile(datum: string, startTime: string | null): string {
-  return `${formatDate(datum)}${startTime ? `, ${startTime} Uhr` : ""}`;
+function terminZeile(t: T, datum: string, startTime: string | null): string {
+  const date = formatDate(datum, t.locale);
+  return startTime ? t("notify.dateTime", { date, time: startTime }) : date;
+}
+
+/** Übersetzer je gespeicherter Sprache einer Person (null = Instanz-Standard). */
+function uebersetzerFuer(locale: string | null): T {
+  return createT(resolveLocale(locale));
 }
 
 async function agendaZeilen(eventId: number): Promise<string[]> {
@@ -123,25 +130,32 @@ export async function planReminders(
       .from(eventAttendance)
       .where(eq(eventAttendance.eventId, event.id));
     const hatGeantwortet = new Set(geantwortet.map((a) => a.userId));
-    const kindLabel = tDe(`status.event.${event.kind}`);
     const bandName = await bandNameFuer(event.bandId);
 
     for (const person of empfaenger) {
       if (hatGeantwortet.has(person.id)) continue;
+      const t = uebersetzerFuer(person.locale);
+      const title = event.title;
       geplant.push({
         userId: person.id,
         email: person.email,
         notifyChannel: person.notifyChannel,
         bandName,
+        locale: t.locale,
         refType: "event_rsvp",
         refId: event.id,
-        subject: `Sag noch zu: ${event.title}`,
+        subject: t("reminders.rsvp.subject", { title }),
         content: {
-          heading: `${kindLabel} in 2 Tagen`,
-          intro: `Du hast für „${event.title}" noch nicht zu- oder abgesagt.`,
-          highlight: `${event.title} — ${terminZeile(event.date, event.startTime)}`,
-          details: event.location ? [`Ort: ${event.location}`] : undefined,
-          cta: { label: "Zu-/Absagen", url: `${appUrl}/termine/${event.id}` },
+          heading: t("reminders.rsvp.heading", { kind: t(`status.event.${event.kind}`) }),
+          intro: t("reminders.rsvp.intro", { title }),
+          highlight: t("reminders.highlight", {
+            title,
+            when: terminZeile(t, event.date, event.startTime),
+          }),
+          details: event.location
+            ? [t("notify.location", { location: event.location })]
+            : undefined,
+          cta: { label: t("reminders.rsvp.cta"), url: `${appUrl}/termine/${event.id}` },
         },
       });
     }
@@ -164,30 +178,35 @@ export async function planReminders(
           inArray(eventAttendance.status, ["yes", "maybe"])
         )
       );
-    const kindLabel = tDe(`status.event.${event.kind}`);
     const agenda = await agendaZeilen(event.id);
     const bandName = await bandNameFuer(event.bandId);
 
     for (const { userId } of zusagen) {
       const person = empfById.get(userId);
       if (!person) continue; // nicht aktiv, kein Bandmitglied oder reminder=nie
+      const t = uebersetzerFuer(person.locale);
+      const title = event.title;
       geplant.push({
         userId: person.id,
         email: person.email,
         notifyChannel: person.notifyChannel,
         bandName,
+        locale: t.locale,
         refType: "event_soon",
         refId: event.id,
-        subject: `Morgen: ${event.title}`,
+        subject: t("reminders.soon.subject", { title }),
         content: {
-          heading: `${kindLabel} morgen`,
-          intro: `Erinnerung: „${event.title}" ist morgen.`,
-          highlight: `${event.title} — ${terminZeile(event.date, event.startTime)}`,
+          heading: t("reminders.soon.heading", { kind: t(`status.event.${event.kind}`) }),
+          intro: t("reminders.soon.intro", { title }),
+          highlight: t("reminders.highlight", {
+            title,
+            when: terminZeile(t, event.date, event.startTime),
+          }),
           details: [
-            event.location ? `Ort: ${event.location}` : null,
-            agenda.length > 0 ? `Auf der Agenda:\n${agenda.join("\n")}` : null,
+            event.location ? t("notify.location", { location: event.location }) : null,
+            agenda.length > 0 ? t("reminders.soon.agenda", { songs: agenda.join("\n") }) : null,
           ].filter((x): x is string => Boolean(x)),
-          cta: { label: "Zum Termin", url: `${appUrl}/termine/${event.id}` },
+          cta: { label: t("reminders.soon.cta"), url: `${appUrl}/termine/${event.id}` },
         },
       });
     }
@@ -300,7 +319,7 @@ export async function runReminders(
       let letzter: unknown;
       for (let versuch = 1; versuch <= 2; versuch++) {
         try {
-          await mailer.send(p.email, p.subject, p.content);
+          await mailer.send(p.email, p.subject, p.content, createT(p.locale));
           return;
         } catch (err) {
           letzter = err;

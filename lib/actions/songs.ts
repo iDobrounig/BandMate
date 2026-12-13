@@ -128,14 +128,16 @@ export async function createSong(
   notifyBand({
     kind: "suggestion",
     bandId,
-    subject: `Neuer Songvorschlag: ${fields.title}`,
-    heading: "Neuer Songvorschlag",
-    intro: `${user.name} hat einen neuen Song vorgeschlagen:`,
-    highlight: `${fields.title}${fields.artist ? ` – ${fields.artist}` : ""}`,
-    cta: {
-      label: "Jetzt anhören und abstimmen",
-      url: `${process.env.APP_URL ?? ""}/songs/${song.id}`,
-    },
+    content: (t) => ({
+      subject: t("notify.suggestion.subject", { title: fields.title }),
+      heading: t("notify.suggestion.heading"),
+      intro: t("notify.suggestion.intro", { name: user.name }),
+      highlight: `${fields.title}${fields.artist ? ` – ${fields.artist}` : ""}`,
+      cta: {
+        label: t("notify.suggestion.cta"),
+        url: `${process.env.APP_URL ?? ""}/songs/${song.id}`,
+      },
+    }),
     excludeUserId: user.id,
   });
 

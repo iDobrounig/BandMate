@@ -123,24 +123,34 @@ export async function createEvent(
     .returning({ id: events.id });
 
   if (sendMail) {
-    const kindLabel = fields.kind === "gig" ? "Gig" : "Probe";
-    const when =
-      dates.length > 1
-        ? `Wöchentlich ab ${formatDate(dates[0])} bis ${formatDate(dates[dates.length - 1])} (${dates.length} Termine)`
-        : `${formatDate(dates[0])}${fields.startTime ? `, ${fields.startTime} Uhr` : ""}`;
+    const appUrl = process.env.APP_URL ?? "";
     notifyBand({
       kind: "event_new",
       bandId,
-      subject: `Neuer Termin: ${fields.title} (${kindLabel})`,
-      heading: "Neuer Termin",
-      intro: `${user.name} hat einen neuen Termin angelegt:`,
-      highlight: `${fields.title} (${kindLabel})`,
-      details: [when, fields.location ? `Ort: ${fields.location}` : null].filter(
-        (l): l is string => Boolean(l)
-      ),
-      cta: {
-        label: "Zu-/Absagen",
-        url: `${process.env.APP_URL ?? ""}/termine/${inserted[0].id}`,
+      content: (t) => {
+        const kind = t(`status.event.${fields.kind}`);
+        const datum = (d: string) => formatDate(d, t.locale);
+        const when =
+          dates.length > 1
+            ? t("notify.eventNew.weekly", {
+                from: datum(dates[0]),
+                to: datum(dates[dates.length - 1]),
+                count: dates.length,
+              })
+            : fields.startTime
+              ? t("notify.dateTime", { date: datum(dates[0]), time: fields.startTime })
+              : datum(dates[0]);
+        return {
+          subject: t("notify.eventNew.subject", { title: fields.title, kind }),
+          heading: t("notify.eventNew.heading"),
+          intro: t("notify.eventNew.intro", { name: user.name }),
+          highlight: t("notify.eventNew.highlight", { title: fields.title, kind }),
+          details: [
+            when,
+            fields.location ? t("notify.location", { location: fields.location }) : null,
+          ].filter((l): l is string => Boolean(l)),
+          cta: { label: t("notify.eventNew.cta"), url: `${appUrl}/termine/${inserted[0].id}` },
+        };
       },
       excludeUserId: user.id,
     });
@@ -171,20 +181,24 @@ export async function updateEvent(
 
   const sendMail = formData.get("sendMail") === "on";
   if (sendMail && alt) {
-    const changes = describeEventChanges(alt, fields, fields.kind);
     // Nur benachrichtigen, wenn sich Datum/Load-in/Ort/Soundcheck/Auftritt geändert hat.
-    if (changes.length > 0) {
-      const kindLabel = fields.kind === "gig" ? "Gig" : "Probe";
+    // (Die Prüfung ist sprachunabhängig; die Zeilen baut jede Sprachgruppe selbst.)
+    if (describeEventChanges(alt, fields, fields.kind).length > 0) {
       notifyBand({
         kind: "event_changed",
         bandId,
-        subject: `Termin geändert: ${fields.title} (${kindLabel})`,
-        heading: "Termin geändert",
-        intro: `${user.name} hat „${fields.title}" geändert:`,
-        details: changes,
-        cta: {
-          label: "Zum Termin",
-          url: `${process.env.APP_URL ?? ""}/termine/${eventId}`,
+        content: (t) => {
+          const kind = t(`status.event.${fields.kind}`);
+          return {
+            subject: t("notify.eventChanged.subject", { title: fields.title, kind }),
+            heading: t("notify.eventChanged.heading"),
+            intro: t("notify.eventChanged.intro", { name: user.name, title: fields.title }),
+            details: describeEventChanges(alt, fields, fields.kind, t),
+            cta: {
+              label: t("notify.eventChanged.cta"),
+              url: `${process.env.APP_URL ?? ""}/termine/${eventId}`,
+            },
+          };
         },
         excludeUserId: user.id,
       });
@@ -231,23 +245,24 @@ export async function updateEventSeries(
 
   const sendMail = formData.get("sendMail") === "on";
   if (sendMail) {
-    const changes = describeEventChanges(
-      { date: event.date, startTime: event.startTime, location: event.location },
-      { date: event.date, startTime, location },
-      event.kind
-    );
-    if (changes.length > 0) {
-      const kindLabel = event.kind === "gig" ? "Gig" : "Probe";
+    const vorher = { date: event.date, startTime: event.startTime, location: event.location };
+    const nachher = { date: event.date, startTime, location };
+    if (describeEventChanges(vorher, nachher, event.kind).length > 0) {
       notifyBand({
         kind: "event_changed",
         bandId,
-        subject: `Serientermin geändert: ${event.title} (${kindLabel})`,
-        heading: "Serientermin geändert",
-        intro: `${user.name} hat alle kommenden Termine der Serie „${event.title}" geändert:`,
-        details: changes,
-        cta: {
-          label: "Zum Termin",
-          url: `${process.env.APP_URL ?? ""}/termine/${eventId}`,
+        content: (t) => {
+          const kind = t(`status.event.${event.kind}`);
+          return {
+            subject: t("notify.seriesChanged.subject", { title: event.title, kind }),
+            heading: t("notify.seriesChanged.heading"),
+            intro: t("notify.seriesChanged.intro", { name: user.name, title: event.title }),
+            details: describeEventChanges(vorher, nachher, event.kind, t),
+            cta: {
+              label: t("notify.seriesChanged.cta"),
+              url: `${process.env.APP_URL ?? ""}/termine/${eventId}`,
+            },
+          };
         },
         excludeUserId: user.id,
       });

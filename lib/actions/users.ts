@@ -167,7 +167,7 @@ export async function sendTestEmail(
   const to = String(formData.get("to") ?? "").trim();
   if (!to) return { error: t("settings.smtp.addressRequired") };
 
-  const result = await sendTestMail(to);
+  const result = await sendTestMail(to, t);
   if (!result.ok) return { error: result.error };
   return { success: t("settings.smtp.sent", { to }) };
 }

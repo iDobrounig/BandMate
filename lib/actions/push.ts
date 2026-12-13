@@ -33,7 +33,7 @@ export async function savePushSubscription(raw: unknown): Promise<PushActionResu
     return { ok: false, error: t("profile.push.errors.invalidSubscription") };
   }
   const ua = (await headers()).get("user-agent");
-  if (!(await saveSubscription(user.id, sub, deviceLabel(ua)))) {
+  if (!(await saveSubscription(user.id, sub, deviceLabel(ua, t)))) {
     return {
       ok: false,
       error: t("profile.push.errors.otherPerson"),
@@ -80,7 +80,7 @@ export async function sendTestPush(): Promise<
     user.id,
     {
       title: "BandMate",
-      body: "Test-Push: Benachrichtigungen kommen auf diesem Gerät an. 🎸",
+      body: t("notify.testPush"),
       url: "/profil",
       tag: "push-test",
     },

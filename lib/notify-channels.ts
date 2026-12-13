@@ -1,5 +1,6 @@
 import type { NotifyChannel } from "@/lib/db/schema";
 import { NOTIFY_CHANNEL_ORDER } from "@/lib/constants";
+import type { T } from "@/lib/i18n/translate";
 
 /**
  * Reine Kanal-Logik für Web Push (keine DB, kein Netz).
@@ -131,9 +132,13 @@ export function parseSubscription(input: unknown): ValidSubscription | null {
   return { endpoint, p256dh, auth };
 }
 
-/** Lesbare Gerätebezeichnung aus dem User-Agent — einfache Heuristik. */
-export function deviceLabel(userAgent: string | null): string {
-  if (!userAgent) return "Unbekanntes Gerät";
+/**
+ * Lesbare Gerätebezeichnung aus dem User-Agent — einfache Heuristik. Wird
+ * gespeichert, entsteht also in der Sprache der anmeldenden Person (`t`);
+ * ohne `t` Deutsch (bewusst kein Wörterbuch-Import: Modul bleibt rein).
+ */
+export function deviceLabel(userAgent: string | null, t?: T): string {
+  if (!userAgent) return t ? t("notify.device.unknown") : "Unbekanntes Gerät";
   const ua = userAgent;
   const geraet = /iPhone/.test(ua)
     ? "iPhone"
@@ -147,7 +152,9 @@ export function deviceLabel(userAgent: string | null): string {
             ? "Windows"
             : /Linux/.test(ua)
               ? "Linux"
-              : "Gerät";
+              : t
+                ? t("notify.device.generic")
+                : "Gerät";
   const browser = /Edg\//.test(ua)
     ? "Edge"
     : /OPR\/|Opera/.test(ua)

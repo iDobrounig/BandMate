@@ -18,7 +18,8 @@ import { safeNextPath, hashToken } from "@/lib/security";
 import { sendPasswordResetMail } from "@/lib/mail";
 import { clientIp, isLimited, record, reset, LOGIN_LIMIT, RESET_LIMIT } from "@/lib/rate-limit";
 import { saveSettings, readSettingsForm } from "@/lib/notifications";
-import { readLocaleForm } from "@/lib/i18n/config";
+import { readLocaleForm, resolveLocale } from "@/lib/i18n/config";
+import { createT } from "@/lib/i18n/dictionaries";
 import { getT } from "@/lib/i18n/server";
 import { readChannelForm } from "@/lib/notify-channels";
 
@@ -181,7 +182,8 @@ export async function requestPasswordReset(
     .where(eq(users.id, user.id));
 
   const resetUrl = `${process.env.APP_URL ?? ""}/passwort-zuruecksetzen?token=${token}`;
-  await sendPasswordResetMail(user.email, resetUrl);
+  // Sprache der Kontoinhaberin, nicht die des (evtl. fremden) Browsers.
+  await sendPasswordResetMail(user.email, resetUrl, createT(resolveLocale(user.locale)));
 
   return generic;
 }

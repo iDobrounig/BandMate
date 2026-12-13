@@ -17,5 +17,9 @@ import { status } from "./status";
 import { superadmin } from "./superadmin";
 import { trash } from "./trash";
 import { uploads } from "./uploads";
+import { notify } from "./notify";
+import { mail } from "./mail";
+import { digest } from "./digest";
+import { reminders } from "./reminders";
 
-export const en: Dictionary = { common, nav, auth, errors, profile, status, songs, setlists, stage, events, members, settings, superadmin, equipment, trash, uploads, home, help };
+export const en: Dictionary = { common, nav, auth, errors, profile, status, songs, setlists, stage, events, members, settings, superadmin, equipment, trash, uploads, home, help, notify, mail, digest, reminders };
